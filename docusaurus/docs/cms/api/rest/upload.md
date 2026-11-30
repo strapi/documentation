@@ -157,7 +157,6 @@ When `pagination[withCount]` is `false`, the count query is skipped and `total` 
 
 The `/api/upload/folders` endpoints provide read-only access to the [Media Library folders](/cms/features/media-library#organizing-assets-with-folders) from the Content API. Use them to find the `id` of the folder to [upload files to](#upload-files-to-a-specific-folder). You can also use them to display the folder tree in your application.
 
-<!-- source: packages/core/upload/server/src/routes/content-api.ts#L72-L93, packages/core/upload/server/src/controllers/index.ts#L17-L19, packages/core/admin/server/src/strategies/content-api-token.ts#L12 -->
 :::prerequisites
 Each endpoint requires its own action, in the *folder* section of the *Upload* permissions of a [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or a custom [API token](/cms/features/api-tokens#creating-a-new-api-token):
 
@@ -171,7 +170,6 @@ These actions are separate from the permissions on files. They are disabled by d
 Full access and read-only API tokens can call both endpoints without additional configuration, since a read-only token can access every `find` and `findOne` action. Folder names can include client, brand, or campaign names. If they are sensitive, limit who holds these tokens, and do not grant the folder actions to the Public role. Uploading files to a folder does not require the folder actions.
 :::
 
-<!-- source: packages/core/upload/server/src/controllers/content-api-folder.ts#L11-L70, packages/core/upload/server/src/services/folder.ts (getNamePaths) -->
 Both endpoints return folders with the following fields:
 
 | Field | Description |
@@ -287,7 +285,6 @@ To upload files to this folder, use its `id` (`3`) as the `folder` parameter (se
 
 ### Filter folders
 
-<!-- source: packages/core/upload/server/src/utils/folder-query.ts#L6-L28, strapi/strapi#28344 -->
 `GET /api/upload/folders` accepts the standard REST API [filters](/cms/api/rest/filters). The following table lists common use cases:
 
 | Use case | Request |
@@ -401,7 +398,6 @@ You have to send FormData in your request body.
 
 <VersionBadge version="5.63.0" />
 
-<!-- source: packages/core/upload/server/src/controllers/content-api.ts#L47-L70, packages/core/upload/server/src/controllers/validation/content-api/upload.ts#L28-L52 -->
 Use the optional `folder` parameter to choose the Media Library folder that uploaded files are placed in. `folder` accepts the following values:
 
 | Value | Result |
@@ -417,7 +413,6 @@ The following examples upload a file to the `Projects` folder from the [browse f
 <Tabs>
 <TabItem value="browser" label="Browser">
 
-<!-- source: packages/core/upload/server/src/controllers/content-api.ts#L194-L232 -->
 ```html
 <form>
   <input type="file" name="files" />
@@ -444,7 +439,6 @@ The following examples upload a file to the `Projects` folder from the [browse f
 
 <TabItem value="Node.js" label="Node.js">
 
-<!-- source: packages/core/upload/server/src/controllers/content-api.ts#L194-L232 -->
 ```js
 import { FormData } from 'formdata-node';
 import fetch, { blobFrom } from 'node-fetch';

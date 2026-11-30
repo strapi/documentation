@@ -483,7 +483,6 @@ To learn more, see the [use cases and accepted values](/cms/api/document-service
 
 GraphQL exposes read-only queries for the [Media Library folders](/cms/features/media-library#organizing-assets-with-folders). They are similar to the [folder endpoints of the REST API](/cms/api/rest/upload#browse-folders). Folders cannot be created, renamed, moved, or deleted through GraphQL.
 
-<!-- source: packages/core/upload/server/src/graphql.ts#L25-L31, packages/core/upload/server/src/graphql.ts#L171-L187 -->
 The following queries are available:
 
 | Use case | Query | Required action |
@@ -515,7 +514,6 @@ The `UploadFolder` type exposes the following fields:
 
 The following example fetches the folders at the root of the Media Library:
 
-<!-- source: tests/api/core/upload/content-api/folders-graphql.test.api.js, strapi/strapi#28615 -->
 ```graphql title="Example query: Fetch the root folders"
 {
   uploadFolders(filters: { parent: { documentId: { null: true } } }) {
@@ -528,7 +526,6 @@ The following example fetches the folders at the root of the Media Library:
 
 The following example fetches the direct subfolders of a folder, to walk down the folder tree:
 
-<!-- source: tests/api/core/upload/content-api/folders-graphql.test.api.js, strapi/strapi#28615 -->
 ```graphql title="Example query: Fetch the subfolders of a folder"
 {
   uploadFolders(filters: { parent: { documentId: { eq: "h7d2k9m4p1q8r5s3t6v0w2xy" } } }) {
@@ -541,7 +538,6 @@ The following example fetches the direct subfolders of a folder, to walk down th
 
 To fetch a folder and all its subfolders, at any depth, first get the `path` of the folder. Then match the folders whose `path` equals this value, or starts with this value followed by `/`. `startsWith` alone is not enough: `/1` would also match `/10`. The following example fetches the folder whose `path` is `/1` and all its subfolders:
 
-<!-- source: packages/core/upload/server/src/utils/folder-query.ts, strapi/strapi#28344 -->
 ```graphql title="Example query: Fetch a folder and all its subfolders"
 {
   uploadFolders(filters: { or: [{ path: { eq: "/1" } }, { path: { startsWith: "/1/" } }] }) {
@@ -554,7 +550,6 @@ To fetch a folder and all its subfolders, at any depth, first get the `path` of 
 
 The following example fetches a folder and its parent folder:
 
-<!-- source: tests/api/core/upload/content-api/folders-graphql.test.api.js, strapi/strapi#28615 -->
 ```graphql title="Example query: Fetch a folder and its parent"
 {
   uploadFolder(documentId: "n3b8c1f6g4j9k2l7m5p0q8rz") {
