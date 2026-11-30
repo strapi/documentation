@@ -4276,7 +4276,7 @@ strapi.documents.use((context, next) => {
 
 
 ## Users
-Description: The middleware must be registered in the general register() lifecycle method:
+Description: Register the middleware in the general register() lifecycle method:
 (Source: https://docs.strapi.io/cms/api/document-service/middlewares#users)
 
 Language: JavaScript
@@ -4298,7 +4298,7 @@ module.exports = {
 
 
 ## Plugin developers
-Description: The middleware must be registered in the plugin's register() lifecycle method:
+Description: Register the middleware in the plugin's register() lifecycle method:
 (Source: https://docs.strapi.io/cms/api/document-service/middlewares#plugin-developers)
 
 Language: JavaScript
@@ -6699,8 +6699,8 @@ query Query {
 ```
 
 
-## Fetch upload folders
-Description: uploadFolders and uploadFolders_connection require the plugin::upload.folder.find permission scope.
+## Fetch Media Library folders
+Description: The following example fetches the folders at the root of the Media Library:
 (Source: https://docs.strapi.io/cms/api/graphql#upload-folders)
 
 Language: JSON
@@ -6711,22 +6711,49 @@ File path: Example
   uploadFolders(filters: { parent: { documentId: { null: true } } }) {
     documentId
     name
-    path
     namePath
   }
 }
 ```
 
-Language: GRAPHQL
+Language: JSON
 File path: Example
 
-```graphql
-query GetFolder($documentId: ID!) {
-  uploadFolder(documentId: $documentId) {
+```json
+{
+  uploadFolders(filters: { parent: { documentId: { eq: "h7d2k9m4p1q8r5s3t6v0w2xy" } } }) {
     documentId
     name
+    path
+  }
+}
+```
+
+Language: JSON
+File path: Example
+
+```json
+{
+  uploadFolders(filters: { or: [{ path: { eq: "/1" } }, { path: { startsWith: "/1/" } }] }) {
+    documentId
+    name
+    namePath
+  }
+}
+```
+
+Language: JSON
+File path: Example
+
+```json
+{
+  uploadFolder(documentId: "n3b8c1f6g4j9k2l7m5p0q8rz") {
+    name
+    path
+    namePath
     parent {
       documentId
+      name
     }
   }
 }
@@ -6738,7 +6765,7 @@ Description: The following example creates a new document for the "Restaurant" c
 (Source: https://docs.strapi.io/cms/api/graphql#create-a-new-document)
 
 Language: GRAPHQL
-File path: N/A
+File path: /src/index.js
 
 ```graphql
 mutation CreateRestaurant($data: RestaurantInput!) {
@@ -6752,7 +6779,7 @@ mutation CreateRestaurant($data: RestaurantInput!) {
 ```
 
 Language: GRAPHQL
-File path: N/A
+File path: /src/index.js
 
 ```graphql
 mutation CreateCategory {
@@ -12993,8 +13020,8 @@ File path: N/A
 {
   "data": [
     {
-      "id": 1,
-      "documentId": "folder-abc123",
+      "id": 3,
+      "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy",
       "name": "Projects",
       "path": "/1",
       "createdAt": "2026-01-01T00:00:00.000Z",
@@ -13003,15 +13030,15 @@ File path: N/A
       "namePath": "/Projects"
     },
     {
-      "id": 2,
-      "documentId": "folder-def456",
+      "id": 7,
+      "documentId": "n3b8c1f6g4j9k2l7m5p0q8rz",
       "name": "2026",
-      "path": "/1/2",
+      "path": "/1/4",
       "createdAt": "2026-01-15T10:30:00.000Z",
       "updatedAt": "2026-01-15T10:30:00.000Z",
       "parent": {
-        "id": 1,
-        "documentId": "folder-abc123"
+        "id": 3,
+        "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy"
       },
       "namePath": "/Projects/2026"
     }
@@ -13020,8 +13047,8 @@ File path: N/A
     "pagination": {
       "page": 1,
       "pageSize": 10,
-      "pageCount": 2,
-      "total": 15
+      "pageCount": 1,
+      "total": 2
     }
   }
 }
@@ -13034,8 +13061,8 @@ File path: N/A
 {
   "data": [
     {
-      "id": 1,
-      "documentId": "folder-abc123",
+      "id": 3,
+      "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy",
       "name": "Projects",
       "path": "/1",
       "createdAt": "2026-01-01T00:00:00.000Z",
@@ -13044,15 +13071,15 @@ File path: N/A
       "namePath": "/Projects"
     },
     {
-      "id": 2,
-      "documentId": "folder-def456",
+      "id": 7,
+      "documentId": "n3b8c1f6g4j9k2l7m5p0q8rz",
       "name": "2026",
-      "path": "/1/2",
+      "path": "/1/4",
       "createdAt": "2026-01-15T10:30:00.000Z",
       "updatedAt": "2026-01-15T10:30:00.000Z",
       "parent": {
-        "id": 1,
-        "documentId": "folder-abc123"
+        "id": 3,
+        "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy"
       },
       "namePath": "/Projects/2026"
     }
@@ -13061,8 +13088,8 @@ File path: N/A
     "pagination": {
       "page": 1,
       "pageSize": 10,
-      "pageCount": 2,
-      "total": 15
+      "pageCount": 1,
+      "total": 2
     }
   }
 }
@@ -13079,8 +13106,8 @@ File path: N/A
 ```json
 {
   "data": {
-    "id": 1,
-    "documentId": "folder-abc123",
+    "id": 3,
+    "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy",
     "name": "Projects",
     "path": "/1",
     "createdAt": "2026-01-01T00:00:00.000Z",
@@ -13097,8 +13124,8 @@ File path: N/A
 ```json
 {
   "data": {
-    "id": 1,
-    "documentId": "folder-abc123",
+    "id": 3,
+    "documentId": "h7d2k9m4p1q8r5s3t6v0w2xy",
     "name": "Projects",
     "path": "/1",
     "createdAt": "2026-01-01T00:00:00.000Z",
@@ -13173,7 +13200,7 @@ const response = await fetch('http://localhost:1337/api/upload', {
 
 
 ## Upload files to a specific folder
-Description: Use the optional folder parameter to upload files to a specific Media Library folder.
+Description: The following examples upload a file to the Projects folder from the browse folders examples, whose id is 3:
 (Source: https://docs.strapi.io/cms/api/rest/upload#upload-files-to-a-specific-folder)
 
 Language: HTML
@@ -13182,13 +13209,8 @@ File path: N/A
 ```html
 <form>
   <input type="file" name="files" />
-  <input
-    type="hidden"
-    name="fileInfo"
-    value='{"name":"vacation-photo","alternativeText":"Beach sunset"}'
-  />
-  <!-- Upload to folder with ID 42 -->
-  <input type="hidden" name="folder" value="42" />
+  <!-- Upload to the folder whose id is 3 -->
+  <input type="hidden" name="folder" value="3" />
   <input type="submit" value="Submit" />
 </form>
 
@@ -13218,15 +13240,8 @@ const file = await blobFrom('./photo.jpg', 'image/jpeg');
 const form = new FormData();
 
 form.append('files', file, 'photo.jpg');
-form.append(
-  'fileInfo',
-  JSON.stringify({
-    name: 'Vacation photo',
-    alternativeText: 'Beach sunset',
-  })
-);
-// Upload to folder with ID 42
-form.append('folder', '42');
+// Upload to the folder whose id is 3
+form.append('folder', '3');
 
 const response = await fetch('http://localhost:1337/api/upload', {
   method: 'post',
@@ -21278,13 +21293,15 @@ File path: /src/index.js
 
 ```js
 
-module.exports = async () => {
-  await strapi.admin.services.permission.conditionProvider.register({
-    displayName: 'Billing amount under 10K',
-    name: 'billing-amount-under-10k',
-    plugin: 'admin',
-    handler: { amount: { $lt: 10000 } },
-  });
+module.exports = {
+  async bootstrap({ strapi }) {
+    await strapi.service('admin::permission').conditionProvider.register({
+      displayName: 'Billing amount under 10K',
+      name: 'billing-amount-under-10k',
+      plugin: 'admin',
+      handler: { amount: { $lt: 10000 } },
+    });
+  },
 };
 ```
 
@@ -21294,13 +21311,15 @@ File path: /src/index.ts
 
 ```ts
 
-export default async () => {
-  await strapi.admin.services.permission.conditionProvider.register({
-    displayName: 'Billing amount under 10K',
-    name: 'billing-amount-under-10k',
-    plugin: 'admin',
-    handler: { amount: { $lt: 10000 } },
-  });
+export default {
+  async bootstrap({ strapi }) {
+    await strapi.service('admin::permission').conditionProvider.register({
+      displayName: 'Billing amount under 10K',
+      name: 'billing-amount-under-10k',
+      plugin: 'admin',
+      handler: { amount: { $lt: 10000 } },
+    });
+  },
 };
 ```
 
@@ -21328,10 +21347,8 @@ const conditions = [
 ];
 
 module.exports = {
-  async bootstrap(/*{ strapi }*/) {
-  // do your boostrap
-
-    await strapi.admin.services.permission.conditionProvider.registerMany(conditions);
+  async bootstrap({ strapi }) {
+    await strapi.service('admin::permission').conditionProvider.registerMany(conditions);
   },
 };
 ```
@@ -21346,7 +21363,7 @@ const conditions = [
   {
     displayName: "Entity has same name as user",
     name: "same-name-as-user",
-    plugin: "name of a plugin if created in a plugin"
+    plugin: "name of a plugin if created in a plugin",
     handler: (user) => {
       return { name: user.name };
     },
@@ -21360,10 +21377,10 @@ const conditions = [
   }
 ];
 
-export default async () => {
-  // do your boostrap
-
-  await strapi.admin.services.permission.conditionProvider.registerMany(conditions);
+export default {
+  async bootstrap({ strapi }) {
+    await strapi.service('admin::permission').conditionProvider.registerMany(conditions);
+  },
 };
 ```
 
