@@ -6078,7 +6078,7 @@ await strapi.documents('api::restaurant.restaurant').update({
 
 ## `delete()` locale versions {#delete}
 
-Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. Unless a specific `status` parameter is passed, this deletes both the draft and published versions.
+Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. This always deletes both the draft and published versions of the targeted locales: the `status` parameter does not limit the deletion.
 
 ### Delete a locale version
 
