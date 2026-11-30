@@ -154,6 +154,7 @@ fi
 # Title rules:
 #   - Imperative mood, no conventional prefix (no fix:/feat:/chore:)
 #   - Describe what the DOC change does, not the source PR
+#   - Start with a precise verb (Add, Update, Clarify, Fix, Remove…), never "Document"
 #   - The auto-doc-healing label handles identification (no title prefix needed)
 #   - Example: "Clarify admin panel redirect behavior"
 #   - NOT: "fix: use admin basename for 401 redirect path"

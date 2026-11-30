@@ -26,13 +26,14 @@ Anti‑examples (and why)
 
 Pull Request Titles
 - Start with either an action verb or a specific feature noun phrase.
+- Prefer a precise verb (Add, Update, Clarify…) over the generic "Document".
 - Optional bracket qualifier allowed first (e.g., [experimental]) but must be followed by a compliant title.
 - Do not start with feat:/chore:/fix:, ticket IDs, emojis, or bracket tags as the core content.
 - Keep it concise (aim ≤ 80 chars) and capitalize the first word.
 - Place issue references at the end of the description body when needed: “… (#2143) (#2159)”.
 
 Acceptable openings (illustrative, not exhaustive)
-- Action verbs (examples): Add, Update, Improve, Fix, Document, Rework, Clarify, Refactor, Remove, Allow, Introduce
+- Action verbs (examples): Add, Update, Improve, Fix, Rework, Clarify, Refactor, Remove, Allow, Introduce
 - Specific feature noun phrases (examples): SSO configuration, Document Service API, Lifecycle functions, AI tools page
 Note: These examples do not restrict titles. Any clear action verb or specific feature noun is acceptable.
 
@@ -45,13 +46,13 @@ Examples (good)
 - Add AI tools page
 - Add tip about nested page hierarchies in Content-type Builder documentation
 - Add documentation about the strapi-plugin generate command
-- Document auth fix for 5.24.0+
+- Clarify auth fix for 5.24.0+
 - Add openapi.json route documentation (#2143) (#2159)
 
 Anti‑examples (and why) with suggested fixes
 - Plugin documentation → too vague → Improve plugin documentation structure and navigation
 - sugguest using npm for package manager → typo, capitalization → Suggest using npm as the package manager
-- feat(upload): add documentation for new setting → banned prefix → Document new upload setting
+- feat(upload): add documentation for new setting → banned prefix → Add new upload setting
 
 Branch and History Safety
 - Never force‑push, rebase shared branches, or push to `main` without explicit maintainer consent. In case of ambiguity, whether the user or maintainer consent was explicit or implicit, NEVER do it and ask again for user confirmation.
