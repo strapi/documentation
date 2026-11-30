@@ -171,7 +171,7 @@ Closing the banner is saved in the browser, for each project.
 
 The latest release is only checked when release notifications are enabled. To hide the banner and the badge, set `notifications.releases` to `false` in the `src/admin/app` file (see [admin panel configuration](/cms/configurations/admin-panel#admin-panel-behavior)).
 
-### Admin users count <GrowthBadge /> <EnterpriseBadge />
+### Admin users count <GrowthBadge /> <EnterpriseBadge /> {#admin-users-count}
 
 **Location:** <Icon name="gear-six" /> *Settings > Global settings > Overview*
 
