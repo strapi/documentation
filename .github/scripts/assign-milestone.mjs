@@ -20,8 +20,8 @@
  * for 5 minutes, then once more 30 minutes later, then goes on without it.
  *
  * Dates: docs and strapi/strapi both release on Wednesdays. A docs milestone
- * without a due date is assumed to ship on the first Wednesday after the
- * latest docs release.
+ * ships on the first Wednesday on or after its due date, or, without a due
+ * date, on the first Wednesday after the latest docs release.
  *
  * A strapi/strapi PR's ship date comes from where its merge commit sits in
  * git, not from its milestone (strapi/strapi does not maintain milestones):
@@ -99,9 +99,14 @@ export function shipDate(state, today, hasCandidate) {
   return hasCandidate ? nextWednesdayAfter(candidateDate) : nextWednesdayAfter(today);
 }
 
-/** A milestone's ship date: its due date, or the Wednesday after the latest release. */
+/**
+ * A milestone's ship date: the Wednesday on or after its due date, or the
+ * Wednesday after the latest release. GitHub stores a due date sent as
+ * `YYYY-MM-DDT00:00:00Z` as the day before, so the raw date never matches the
+ * Wednesday it was created for.
+ */
 export function milestoneDate(milestone, latestReleaseDate) {
-  if (milestone.due_on) return milestone.due_on.slice(0, 10);
+  if (milestone.due_on) return wednesdayOnOrAfter(milestone.due_on);
   return latestReleaseDate ? nextWednesdayAfter(latestReleaseDate) : null;
 }
 

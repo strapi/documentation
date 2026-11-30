@@ -2584,6 +2584,136 @@
       "number": 28349,
       "reason": "Triage: admin UI enhancement with no behavior or API change",
       "added": "2026-11-25"
+    },
+    {
+      "number": 28765,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3719",
+      "added": "2026-11-25"
+    },
+    {
+      "number": 28804,
+      "reason": "Triage: branch sync, internal maintenance",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28716,
+      "reason": "Triage: test infrastructure, build tooling",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28756,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3721",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28752,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3722",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28795,
+      "reason": "Triage: contributor docs only, no user-facing behavior change",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28783,
+      "reason": "Triage: test infrastructure",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28782,
+      "reason": "Triage: test infrastructure",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28641,
+      "reason": "Triage: UI display fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28618,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28174,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27945,
+      "reason": "Triage: performance optimization, no user-facing behavior change",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27696,
+      "reason": "Triage: bug fix for error handling",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27681,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28831,
+      "reason": "Router: Architecture documentation in strapi/strapi; not part of strapi/documentation",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28816,
+      "reason": "Router: Architecture documentation in strapi/strapi; not part of strapi/documentation",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28731,
+      "reason": "Router: UI-only enhancement; no public API, configuration, or behavior changes",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28706,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3723",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28672,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3724",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28010,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3725",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28844,
+      "reason": "Triage: type correctness fix, no runtime behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28834,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28833,
+      "reason": "Triage: type fix matching runtime, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28820,
+      "reason": "Triage: development-only warning, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28817,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28796,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3727",
+      "added": "2026-11-28"
     }
   ]
 }
