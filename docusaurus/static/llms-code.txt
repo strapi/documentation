@@ -6699,6 +6699,40 @@ query Query {
 ```
 
 
+## Fetch upload folders
+Description: uploadFolders and uploadFolders_connection require the plugin::upload.folder.find permission scope.
+(Source: https://docs.strapi.io/cms/api/graphql#upload-folders)
+
+Language: JSON
+File path: Example
+
+```json
+{
+  uploadFolders(filters: { parent: { documentId: { null: true } } }) {
+    documentId
+    name
+    path
+    namePath
+  }
+}
+```
+
+Language: GRAPHQL
+File path: Example
+
+```graphql
+query GetFolder($documentId: ID!) {
+  uploadFolder(documentId: $documentId) {
+    documentId
+    name
+    parent {
+      documentId
+    }
+  }
+}
+```
+
+
 ## Create a new document
 Description: The following example creates a new document for the "Restaurant" content-type and returns its name and documentId:
 (Source: https://docs.strapi.io/cms/api/graphql#create-a-new-document)
