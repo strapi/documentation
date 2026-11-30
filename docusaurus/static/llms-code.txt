@@ -13172,6 +13172,69 @@ const response = await fetch('http://localhost:1337/api/upload', {
 ```
 
 
+## Upload files to a specific folder
+Description: Use the optional folder parameter to upload files to a specific Media Library folder.
+(Source: https://docs.strapi.io/cms/api/rest/upload#upload-files-to-a-specific-folder)
+
+Language: HTML
+File path: N/A
+
+```html
+<form>
+  <input type="file" name="files" />
+  <input
+    type="hidden"
+    name="fileInfo"
+    value='{"name":"vacation-photo","alternativeText":"Beach sunset"}'
+  />
+  <!-- Upload to folder with ID 42 -->
+  <input type="hidden" name="folder" value="42" />
+  <input type="submit" value="Submit" />
+</form>
+
+<script type="text/javascript">
+  const form = document.querySelector('form');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    await fetch('/api/upload', {
+      method: 'post',
+      body: new FormData(e.target)
+    });
+  });
+</script>
+```
+
+---
+Language: JavaScript
+File path: N/A
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const file = await blobFrom('./photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'photo.jpg');
+form.append(
+  'fileInfo',
+  JSON.stringify({
+    name: 'Vacation photo',
+    alternativeText: 'Beach sunset',
+  })
+);
+// Upload to folder with ID 42
+form.append('folder', '42');
+
+const response = await fetch('http://localhost:1337/api/upload', {
+  method: 'post',
+  body: form,
+});
+```
+
+
 ## Upload entry files
 Description: For example, given the Restaurant model attributes:
 (Source: https://docs.strapi.io/cms/api/rest/upload#upload-entry-files)
