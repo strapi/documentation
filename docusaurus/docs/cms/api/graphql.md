@@ -571,6 +571,7 @@ The following example fetches a folder and its parent folder:
 
 :::note
 - `UploadFolder` does not expose the files or the subfolders of a folder. To walk the folder tree, filter `uploadFolders` by `parent`. The folder of a file is not exposed either.
+- If the `name` attribute of the folder content-type is marked `private: true`, `UploadFolder` exposes neither `name` nor `namePath`.
 - `sort` cannot use the `files` relation of folders, at any depth (for example, `sort: "children.files.name"`). Such queries return an `Invalid key files` error.
 :::
 

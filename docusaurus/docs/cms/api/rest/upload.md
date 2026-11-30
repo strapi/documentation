@@ -410,7 +410,7 @@ Use the optional `folder` parameter to choose the Media Library folder that uplo
 | Numeric `id` of a folder (for example, `3`), not its `documentId` | Files are placed in this folder. |
 | `null`, sent as the string `null` in FormData (for example, `form.append('folder', 'null')`) | Files are placed at the root of the Media Library. |
 
-To find the `id` of a folder, [browse folders](#browse-folders). Uploading to a folder only requires the `upload` action of the *Upload* permissions, not the folder actions.
+To find the `id` of a folder, [browse folders](#browse-folders), or open the folder in the Media Library: the URL shows the `id` in its `folder` parameter (for example, `?folder=3`). Uploading to a folder only requires the `upload` action of the *Upload* permissions, not the folder actions.
 
 The following examples upload a file to the `Projects` folder from the [browse folders](#browse-folders) examples, whose `id` is `3`:
 

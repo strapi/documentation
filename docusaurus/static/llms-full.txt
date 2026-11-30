@@ -4123,7 +4123,7 @@ Strapi AI is powered in one of 2 ways, depending on your plan:
 With Strapi AI Growth, Strapi AI works with both Strapi Cloud and self-hosted deployments. To get started:
 
 1. Upgrade to Strapi v5.30+. AI features are not available on earlier versions.
-2. Activate a Growth license key, or start a 30-day free trial via CLI or Strapi Cloud. The trial includes 10 credits to explore AI features.
+2. Activate a Growth license key.
 3. Access AI features from the Content-Type Builder, Media Library, or Content Manager. The Content-Type Builder assistant and AI metadata generation are enabled by default. AI Translations must be [enabled in the Internationalization settings](/cms/features/internationalization#enabling-ai-powered-internationalization).
 
 To run Strapi AI on your own model, on the Enterprise plan, subscribe to the Strapi AI Enterprise add-on, then install and configure the [Strapi AI Enterprise plugin](/cms/plugins/strapi-ai-enterprise).
@@ -9212,6 +9212,57 @@ Available enum values:
 | `PUBLISHED_WITH_DRAFT` | `published-with-draft` ([diagnostics only](/cms/api/document-service/publication-filter#diagnostics)) |
 
 To learn more, see the [use cases and accepted values](/cms/api/document-service/publication-filter#values) on the Document Service API page.
+
+### Fetch upload folders {#upload-folders}
+
+GraphQL exposes read-only queries for the folders of the [Media Library](/cms/features/media-library#organizing-assets-with-folders), matching the folder discovery available through the REST API. There is no mutation to create, update, or delete a folder through GraphQL.
+
+| Use case                                        | Query                      |
+| ------------------------------------------------ | -------------------------- |
+| Fetch a single folder                           | `uploadFolder`             |
+| Fetch multiple folders                          | `uploadFolders`            |
+| Fetch multiple folders with pagination metadata | `uploadFolders_connection` |
+
+`uploadFolders` and `uploadFolders_connection` require the `plugin::upload.folder.find` permission scope. `uploadFolder` requires `plugin::upload.folder.findOne`.
+
+```graphql title="Example query: Find all root folders"
+{
+  uploadFolders(filters: { parent: { documentId: { null: true } } }) {
+    documentId
+    name
+    path
+    namePath
+  }
+}
+```
+
+The `UploadFolder` type exposes `documentId`, `name`, `path`, `namePath`, and `parent`. `namePath` returns the full ancestor path of the folder, built from folder names instead of `path` ids (e.g. `/Clients/Acme/2026`).
+
+:::note
+`files`, `children`, and `pathId` are not exposed on `UploadFolder`. Use the `parent` filter on `uploadFolders` to walk the folder tree, and the REST API to list a folder's files.
+:::
+
+Fetching the `parent` field requires the `plugin::upload.folder.find` scope, even when calling `uploadFolder`. A token restricted to `plugin::upload.folder.findOne` can fetch a single folder but gets a forbidden error on its `parent` field.
+
+```graphql title="Example query: Fetch a folder and its parent"
+query GetFolder($documentId: ID!) {
+  uploadFolder(documentId: $documentId) {
+    documentId
+    name
+    parent {
+      documentId
+    }
+  }
+}
+```
+
+:::caution
+`filters` and `sort` cannot reference the `files` relation, as files are private on folders. Filtering or sorting `uploadFolders` by a field under `files` returns a validation error.
+:::
+
+:::note Private folder names
+If the folder content-type's `name` attribute is marked `private: true`, `UploadFolder` exposes neither `name` nor `namePath`.
+:::
 
 ## Mutations
 
@@ -16337,7 +16388,8 @@ The [Media Library feature](/cms/features/media-library) is powered in the back-
 | DELETE | `/api/upload/files/:id` | Delete a file       |
 
 :::note Notes
-- [Folders](/cms/features/media-library#organizing-assets-with-folders) can be browsed through the Content API read-only endpoints (`GET /api/upload/folders` and `GET /api/upload/folders/:id`). Files uploaded through REST are located in the automatically created "API Uploads" folder.
+- [Folders](/cms/features/media-library#organizing-assets-with-folders) can be browsed through the Content API read-only endpoints (`GET /api/upload/folders` and `GET /api/upload/folders/:id`).
+- By default, files uploaded through the REST API are placed in the automatically created "API Uploads" folder. Use the optional `folder` parameter in `POST /api/upload` to place files in a different Media Library folder.
 - The GraphQL API does not support uploading media files. To upload files, use the REST API or directly add files from the [Media Library](/cms/features/media-library) in the admin panel. Some GraphQL mutations to update or delete uploaded media files are still possible (see [GraphQL API documentation](/cms/api/graphql#mutations-on-media-files) for details).
 - `GET /api/upload/files/:id`, `DELETE /api/upload/files/:id`, and `POST /api/upload?id=x`, and [update `fileInfo`](#update-fileinfo)) accept either the file's numeric `id` or its `documentId`. Files have no draft and publish, so each file has exactly one `documentId`. An unknown `id` or `documentId` returns the same `404` error.
 - `GET /api/upload/folders/:id` accepts either the folder's numeric `id` or its `documentId`. Folders have no draft and publish, so each folder has exactly one `documentId`. An unknown `id` or `documentId` returns a `404` error.
@@ -16529,7 +16581,13 @@ It accepts the same query parameters as other REST collection endpoints:
 
 Upload one or more files to your application.
 
-`files` is the only accepted parameter, and describes the file(s) to upload. The value(s) can be a Buffer or Stream.
+The following parameters are accepted:
+
+| Parameter | Description |
+| --------- | ----------- |
+| `files` | The file(s) to upload. The value(s) can be a Buffer or Stream. |
+| `folder` (optional)  | The ID of the Media Library folder where files will be uploaded. If omitted, files are placed in the "API Uploads" folder. Pass `null` to upload to the library root. The folder applies to every file in the request. An unknown folder ID, or a value that is not a positive integer or `null`, returns a `400` ValidationError and no file is uploaded. |
+| `fileInfo` (optional) | File metadata: `name`, `alternativeText`, `caption`, and `focalPoint`. |
 
 :::info Signed URLs with private S3 buckets
 When using AWS S3 with the `ACL` parameter set to `"private"`, file URLs returned by the upload endpoints are automatically signed. Signed URLs include `X-Amz-Signature` query parameters and an `isUrlSigned: true` flag in the response, making them accessible despite the private bucket ACL. Signed URLs expire based on your `signedUrlExpires` configuration (default: 15 minutes).
@@ -16595,6 +16653,68 @@ const response = await fetch('http://localhost:1337/api/upload', {
 You have to send FormData in your request body.
 :::
 
+### Upload files to a specific folder
+
+Use the optional `folder` parameter to upload files to a specific Media Library folder. The `folder` parameter takes the folder's numeric `id`. To find it, [browse folders](#browse-folders) through the Content API, or open the folder in the Media Library: the URL shows the ID in its `folder` parameter (for example, `?folder=42`).
+
+<Tabs>
+<TabItem value="browser" label="Browser">
+
+```html
+<form>
+  <input type="file" name="files" />
+  <input
+    type="hidden"
+    name="fileInfo"
+    value='{"name":"vacation-photo","alternativeText":"Beach sunset"}'
+  />
+  <!-- Upload to folder with ID 42 -->
+  <input type="hidden" name="folder" value="42" />
+  <input type="submit" value="Submit" />
+</form>
+
+<script type="text/javascript">
+  const form = document.querySelector('form');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    await fetch('/api/upload', {
+      method: 'post',
+      body: new FormData(e.target)
+    });
+  });
+</script>
+```
+
+```js
+
+const file = await blobFrom('./photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'photo.jpg');
+form.append(
+  'fileInfo',
+  JSON.stringify({
+    name: 'Vacation photo',
+    alternativeText: 'Beach sunset',
+  })
+);
+// Upload to folder with ID 42
+form.append('folder', '42');
+
+const response = await fetch('http://localhost:1337/api/upload', {
+  method: 'post',
+  body: form,
+});
+```
+
+To upload to the library root instead of a folder, pass `null` for the `folder` parameter.
+
+:::note
+The `folder` parameter only applies to new uploads. When [replacing a file](#update-fileinfo) with `POST /api/upload?id=x`, `folder` is ignored and the file stays in its current folder.
+:::
+
 ## Upload entry files
 
 Upload one or more files that will be linked to a specific entry.
@@ -16609,6 +16729,7 @@ The following parameters are accepted:
 | `ref` | The unique ID (uid) of the model which the file(s) will be linked to (see more below). |
 | `source` (optional) | The name of the plugin where the model is located. |
 | `field` | The field of the entry which the file(s) will be precisely linked to. |
+| `folder` (optional)  | The ID of the Media Library folder where the file(s) will be uploaded (see [Upload files to a specific folder](#upload-files-to-a-specific-folder)). |
 
 For example, given the `Restaurant` model attributes:
 
@@ -24132,6 +24253,7 @@ General settings for API calls can be set in the `./config/api.js` (or `./config
 | `rest.strictParams`           | When `true`, only allowed query and body parameters are accepted on Content API routes; unknown top-level keys are rejected. Add allowed parameters via [Custom Content API parameters](/cms/backend-customization/routes#custom-content-api-parameters) in `register`. | Boolean      | -       |
 | `documents`                   | Document Service configuration                                                                                                                                                                                                                        | Object       | -       |
 | `documents.strictParams`      | When `true`, Document Service methods reject parameters with unrecognized root-level keys (e.g., invalid `status`, `locale`). When `false` or unset, unknown parameters are ignored. See [Document Service API](/cms/api/document-service#configuration). | Boolean      | -       |
+| `documents.strictRelations`   | When `true`, the Document Service enforces `required` on media and relation fields at publish time. When `false` or unset, publishing entries with empty required relations or media is allowed. When `strictRelations` is off, the Content-Type Builder disables the Required checkbox for relation attributes with a tooltip explaining how to enable enforcement. | Boolean      | -       |
 
 :::note
 `rest.defaultLimit` and `rest.maxLimit` interact in 2 ways:
@@ -24162,6 +24284,7 @@ module.exports = ({ env }) => ({
   },
   documents: {
     strictParams: true, // reject unrecognized root-level parameters in strapi.documents() calls
+    strictRelations: true, // enforce required on media and relation fields at publish time
   },
 });
 ```
@@ -24179,6 +24302,7 @@ module.exports = ({ env }) => ({
   },
   documents: {
     strictParams: true, // reject unrecognized root-level parameters in strapi.documents() calls
+    strictRelations: true, // enforce required on media and relation fields at publish time
   },
 });
 ```
@@ -29986,7 +30110,7 @@ The use of `ngrok` is not needed.
 - [CAS](https://github.com/apereo/cas) is an SSO server that supports many different methods of verifying a users identity,
   retrieving attributes out the user and communicating that information to applications via protocols such as SAML, OIDC, and the CAS protocol. Strapi can use a CAS server for authentication if CAS is deployed with support for OIDC.
 - [CAS](https://github.com/apereo/cas) could already be used by your company or organization or you can setup a local CAS server by cloning the [CAS Overlay](https://github.com/apereo/cas-overlay-template) project or using the newer [CAS Initializr](https://github.com/apereo/cas-initializr) to create an overlay project.
-- The CAS server must be configured so it can act as an [OpenID Connect Provider](https://apereo.github.io/cas/6.6.x/installation/OIDC-Authentication.html)
+- The CAS server must be configured so it can act as an [OpenID Connect Provider](https://apereo.github.io/cas/development/authentication/OIDC-Authentication.html)
 - CAS version 6.3.x and higher is known to work with Strapi but older versions that support OIDC may work.
 - Define a CAS OIDC service for Strapi and store it in whichever CAS service registry is being used.
 - The CAS service definition might look something like this for a local strapi deployment:
@@ -30245,7 +30369,7 @@ You have read the [Users & Permissions providers documentation](/cms/configurati
 :::
 
 :::caution Deprecated provider
-The Instagram Basic Display API was shut down by Meta on December 4, 2024. Strapi's built-in Instagram provider relies on this API and **no longer works**. Meta's replacement is the [Instagram Business Login](https://developers.facebook.com/docs/instagram-business-login), which requires a different authentication flow. Until Strapi updates the provider implementation, Instagram authentication is not available out of the box. The setup steps below are kept for reference only.
+The Instagram Basic Display API was shut down by Meta on December 4, 2024. Strapi's built-in Instagram provider relies on this API and **no longer works**. Meta's replacement is the [Instagram Business Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login), which requires a different authentication flow. Until Strapi updates the provider implementation, Instagram authentication is not available out of the box. The setup steps below are kept for reference only.
 :::
 
 ## Instagram configuration
@@ -34521,6 +34645,24 @@ With Content History, you can browse your content through:
 The main view of Content History clearly states whether a field was inexistent, deleted, or renamed in other versions of the content-type. Fields that are unknown for the selected version will be displayed under an _Unknown fields_ heading below the other fields.
 :::
 
+### Version source and author
+
+Each version records its source and author:
+
+| Source | Meaning |
+|--------|---------|
+| **admin-panel** | The version was created by a user logged into the admin panel |
+| **admin-api** | The version was created using an Admin API token on the Content Manager routes |
+
+The author is tracked separately from the source. Each version stores the type of author (person or token) and an identifier:
+
+- **Person**: An admin panel user. The version shows the user's current name. If the user is deleted, the version shows "Deleted user".
+- **Token**: An admin token. The version shows the token's current name. If the token is deleted, the version shows "Deleted token".
+
+An author reference persists after deletion. If a user or token is recreated later with the same identifier, it does not reuse the reference.
+
+Versions created before source and author tracking was added show the source as `admin-panel` and their author is the admin panel user from the `createdBy` field.
+
 ### Restoring a previous version
 
 You can choose to restore a previous version of a document. When restoring a version, the content of this version will override the content of the current draft version. The document switches to the Modified status and you will then be able to publish the content whenever you want (see [Publishing a draft](/cms/features/draft-and-publish#publishing-a-draft)).
@@ -38302,6 +38444,17 @@ module.exports = {
   }
 };
 ```
+
+##### Size limit errors
+
+A file that exceeds one of the 2 size limits is rejected with a `413` error. The error code tells which limit rejected it:
+
+| Error code | Limit exceeded | Setting to increase |
+|-----------|----------------|---------------------|
+| `FileTooBig` | Request size limit of the `strapi::body` middleware, checked while parsing the request | `formidable.maxFileSize` in `/config/middlewares` |
+| `SizeLimitExceeded` | File size limit of the Upload plugin, checked after parsing | `sizeLimit` in `/config/plugins` |
+
+The `strapi::body` middleware checks the size first, so a file that exceeds both limits only returns `FileTooBig`. In the admin panel, the error message shows the limit value and the setting to increase.
 
 #### Security
 
@@ -42482,9 +42635,7 @@ Follow the steps below to create a new Strapi project, being sure to use the app
     pnpm create strapi
     ```
 
-2. The terminal will ask you whether you want to `Login/Signup` or `Skip` this step. Use arrow keys and press `Enter` to make your choice. If you choose to login, you'll receive a 30-day trial of the  plan that will be automatically applied to your created project. If you skip this step, the project will fall back to the CMS Free plan.
-
-3. The terminal will ask you a few questions. For each of them, if you press `Enter` instead of typing something, the default answer will be used. Most questions default to Yes, but the question about starting with an example structure and data defaults to No:
+2. The terminal will ask you a few questions. For each of them, if you press `Enter` instead of typing something, the default answer will be used. Most questions default to Yes, but the question about starting with an example structure and data defaults to No:
 
   ![Terminal prompts at installation](/img/assets/installation/prompts.png)
 
@@ -42492,7 +42643,7 @@ Follow the steps below to create a new Strapi project, being sure to use the app
   You can skip these questions using various options passed to the installation command. Please refer to the [table](#cli-installation-options) for the full list of available options.
   :::
 
-4. _(optional)_ If you answered `n` for "no" to the default (SQLite) database question, the CLI will ask for more questions about the database:
+3. _(optional)_ If you answered `n` for "no" to the default (SQLite) database question, the CLI will ask for more questions about the database:
 
     * Use arrow keys to select the database type you want, then press `Enter`.
     * Give the database a name, define the database host address and port, define the database admin username and password, and define whether the database will use a SSL connection.<br/>For any of these questions, if you press `Enter` without typing anything, the default value (indicated in parentheses in the terminal output) will be used.
@@ -42517,7 +42668,6 @@ The above installation guide only covers the basic installation option using the
 | `--no-git-init`                     | Do not initialize a git repository, skipping the related CLI prompt                                                                                                                                                                             |
 | `--example`                         | Add example data, skipping the related CLI prompt                                                                                                                                                                                               |
 | `--no-example`                      | Do not add example data, skipping the related CLI prompt                                                                                                                                                                                        |
-| `--skip-cloud`                      | Skip [Strapi login and project creation steps](#skipping-the-strapi-login-step)                                                                                                                                                     |
 | `--non-interactive`                 | Skip all interactive prompts and use defaults (TypeScript, install dependencies, initialize git, SQLite database, no example data). The `<directory>` argument is required when using this flag.                                        |
 | `--agent <name>`                    | Name the coding agent that runs the command, for anonymous [usage information](/cms/usage-information). You can also set the `STRAPI_AGENT` environment variable instead. If both are set, `--agent` is used. |
 | `--skip-db`                         | Skip all database-related prompts and create a project with the default (SQLite) database                                                                                                                                                       |
@@ -42530,7 +42680,7 @@ The above installation guide only covers the basic installation option using the
 | `--dbpassword <dbpassword>`         | Define the database password to use by replacing `<dbpassword>` in the command by the value of your choice                                                                                                                                      |
 | `--dbssl <dbssl>`                   | Define that SSL is used with the database, by passing `--dbssl=true` (No SSL by default)                                                                                                                                                        |
 | `--dbfile <dbfile>`                 | For SQLite databases, define the database file path to use by replacing `<dbfile>` in the command by the value of your choice. Defaults to `.tmp/data.db`. If an empty value is passed, it also falls back to `.tmp/data.db`.                                                                                                                 |
-| `--quickstart`                      | (**Deprecated in Strapi 5**)<br/>Directly create the project in quickstart mode. Unlike `--non-interactive`, it still asks you to log in to Strapi Cloud unless you also pass `--skip-cloud`. Use `--non-interactive` instead.                                                                                                                             |
+| `--quickstart`                      | (**Deprecated in Strapi 5**)<br/>Directly create the project in quickstart mode. Use `--non-interactive` instead.                                                                                                                             |
 
 :::note Notes
 * If you do not pass a `--use-npm|pnpm|yarn` option, the installation script will use whatever package manager was used with the create command to install all dependencies (e.g., `npm create strapi` will install all the project's dependencies with npm).
@@ -42541,18 +42691,14 @@ The above installation guide only covers the basic installation option using the
   * `--example` with `--template`,
   * more than one of `--use-npm`, `--use-pnpm`, and `--use-yarn`,
   * `--quickstart` or `--non-interactive` without a `<directory>` argument.
-* The `--enable-ab-tests` and `--no-enable-ab-tests` options are still accepted so that existing scripts keep working, but they have no effect.
+* The `--enable-ab-tests`, `--no-enable-ab-tests`, and `--skip-cloud` options are still accepted so that existing scripts keep working, but they have no effect. The CLI no longer asks you to log in to Strapi Cloud.
 * For additional information about database configuration, please refer to the [database configuration documentation](/cms/configurations/database).
 * Experimental Strapi versions are released every Tuesday through Saturday at midnight GMT. You can create a new Strapi application based on the latest experimental release using `npx create-strapi@experimental`. Please use these experimental builds at your own risk. It is not recommended to use them in production.
 :::
 
-### Skipping the Strapi login step
+### Choosing a plan
 
-When the installation script runs, the terminal will first ask you if you want to login/signup. Choosing `Login/signup` will provide you with a 30-day trial of the  that will be automatically applied to your created project. This will give you access to advanced CMS features.
-
-If you prefer skipping this Strapi login part, use the arrow keys to select `Skip`. The script will resume and create a local project using the CMS Free plan.
-
-You will be able to purchase a CMS license later by checking out our [pricing page](https://strapi.io/pricing-self-hosted).
+A new project uses the CMS Community plan. To use the  or  features, buy a license on the [pricing page](https://strapi.io/pricing-self-hosted).
 
 ### Hosting your project
 
@@ -56888,7 +57034,7 @@ We will first create a new Strapi project on your machine by running a command i
 
 Follow the steps below by clicking on the togglable content to read more instructions.
 
-**Step 1: Run the installation script and create a Strapi Cloud account**
+**Step 1: Run the installation script**
 
 1. Run the following command in a terminal:
 
@@ -56896,15 +57042,7 @@ Follow the steps below by clicking on the togglable content to read more instruc
     npx create-strapi@latest my-strapi-project
     ```
 
-2. The terminal will prompt you to log in or sign up. Once you do, a 30-day trial of the  plan will be automatically applied to your project. For the purpose of this tutorial, ensure `Login/Sign up` is selected in the terminal, or use arrow keys to select it, and press Enter.
-
-3. In the new browser tab that opens, ensure the confirmation code is the same as in the terminal and click **Confirm**.
-
-4. Still in the browser tab, click **Continue with GitHub**. If you are not already logged in into GitHub with your current browser session, you might be redirected to a GitHub login page.
-
-5. Once logged in, the browser will display a "Congratulations, you're all set!" message and you can safely close the browser tab and get back to the terminal.
-
-6. The terminal will now ask you a few questions. Press `Enter` to accept the default answer to all questions.
+2. The terminal will now ask you a few questions. Press `Enter` to accept the default answer to all questions.
 
     ![Questions and answers from the terminal](/img/assets/quick-start-guide/qsg-questions-answers-terminal.png)
 
@@ -56912,7 +57050,6 @@ As you will see in the terminal, your project is now building locally.
 
 :::info
 
-* The folder of your project will include a `.strapi-cloud.json` file used to link the local Strapi project on your machine to the Strapi servers.
 * Many more installation options are available. Please refer to the [installation documentation](/cms/installation) for details.
 :::
 

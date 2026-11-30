@@ -6699,6 +6699,40 @@ query Query {
 ```
 
 
+## Fetch upload folders
+Description: uploadFolders and uploadFolders_connection require the plugin::upload.folder.find permission scope.
+(Source: https://docs.strapi.io/cms/api/graphql#upload-folders)
+
+Language: JSON
+File path: Example
+
+```json
+{
+  uploadFolders(filters: { parent: { documentId: { null: true } } }) {
+    documentId
+    name
+    path
+    namePath
+  }
+}
+```
+
+Language: GRAPHQL
+File path: Example
+
+```graphql
+query GetFolder($documentId: ID!) {
+  uploadFolder(documentId: $documentId) {
+    documentId
+    name
+    parent {
+      documentId
+    }
+  }
+}
+```
+
+
 ## Create a new document
 Description: The following example creates a new document for the "Restaurant" content-type and returns its name and documentId:
 (Source: https://docs.strapi.io/cms/api/graphql#create-a-new-document)
@@ -13138,6 +13172,69 @@ const response = await fetch('http://localhost:1337/api/upload', {
 ```
 
 
+## Upload files to a specific folder
+Description: Use the optional folder parameter to upload files to a specific Media Library folder.
+(Source: https://docs.strapi.io/cms/api/rest/upload#upload-files-to-a-specific-folder)
+
+Language: HTML
+File path: N/A
+
+```html
+<form>
+  <input type="file" name="files" />
+  <input
+    type="hidden"
+    name="fileInfo"
+    value='{"name":"vacation-photo","alternativeText":"Beach sunset"}'
+  />
+  <!-- Upload to folder with ID 42 -->
+  <input type="hidden" name="folder" value="42" />
+  <input type="submit" value="Submit" />
+</form>
+
+<script type="text/javascript">
+  const form = document.querySelector('form');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    await fetch('/api/upload', {
+      method: 'post',
+      body: new FormData(e.target)
+    });
+  });
+</script>
+```
+
+---
+Language: JavaScript
+File path: N/A
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const file = await blobFrom('./photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'photo.jpg');
+form.append(
+  'fileInfo',
+  JSON.stringify({
+    name: 'Vacation photo',
+    alternativeText: 'Beach sunset',
+  })
+);
+// Upload to folder with ID 42
+form.append('folder', '42');
+
+const response = await fetch('http://localhost:1337/api/upload', {
+  method: 'post',
+  body: form,
+});
+```
+
+
 ## Upload entry files
 Description: For example, given the Restaurant model attributes:
 (Source: https://docs.strapi.io/cms/api/rest/upload#upload-entry-files)
@@ -18768,6 +18865,7 @@ module.exports = ({ env }) => ({
   },
   documents: {
     strictParams: true, // reject unrecognized root-level parameters in strapi.documents() calls
+    strictRelations: true, // enforce required on media and relation fields at publish time
   },
 });
 ```
@@ -18791,6 +18889,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Api => ({
   },
   documents: {
     strictParams: true, // reject unrecognized root-level parameters in strapi.documents() calls
+    strictRelations: true, // enforce required on media and relation fields at publish time
   },
 });
 ```
@@ -40801,7 +40900,7 @@ File path: N/A
 
 ---
 Language: Bash
-File path: .strapi-cloud.js
+File path: N/A
 
 ```bash
 cd my-strapi-project && npm run develop
