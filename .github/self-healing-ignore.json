@@ -2354,6 +2354,366 @@
       "number": 28112,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3703",
       "added": "2026-11-14"
+    },
+    {
+      "number": 28659,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28657,
+      "reason": "Triage: test infrastructure fix",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28577,
+      "reason": "Triage: internal optimization, no behavior change",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28180,
+      "reason": "Triage: performance optimization, output unchanged",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28130,
+      "reason": "Triage: type tightening, no runtime behavior change",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28609,
+      "reason": "Router: PR includes documentation updates in diff (docs/docs/architecture/06-http-request-path.md). Self-documenting.",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28607,
+      "reason": "Router: Internal schema fix that corrects state consistency. Does not change user-facing behavior or API surface. No documentation needed.",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28560,
+      "reason": "Router: Error handling fix for race condition edge case. Changes 500 to 400 error response. This is a correctness fix, not a user-facing feature or API change.",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28471,
+      "reason": "Router: PR includes documentation updates in diff (docs/docs/packages/core/database/01-relations/polymorphic-relations.md). Self-documenting. Bug fix for morphMany relations.",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28428,
+      "reason": "Router: UI behavior fix for image insertion in Blocks editor. This is an internal UX improvement that corrects unexpected behavior (text deletion). Not a new feature or API change requiring documentation.",
+      "added": "2026-11-17"
+    },
+    {
+      "number": 28674,
+      "reason": "Triage: error becomes explicit but behavior unchanged",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28666,
+      "reason": "Triage: types-only fix, no runtime change",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28654,
+      "reason": "Triage: admin UI polish with no behavior change",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28647,
+      "reason": "Triage: internal transaction fix",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28645,
+      "reason": "Triage: admin UI display fix",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 27941,
+      "reason": "Triage: internal optimization, behavior unchanged",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28671,
+      "reason": "Router: Internal bug fix: the preview handler now correctly omits null locale values. No user-facing API change or new documentation needed.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28669,
+      "reason": "Router: Internal bug fix: batch delete endpoint now skips missing IDs instead of throwing 500. No user-facing documentation needed.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28664,
+      "reason": "Router: Internal bug fix: missing user update now returns 404 instead of 500. No user-facing documentation needed.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28661,
+      "reason": "Router: Bug fix for deprecated internal Entity Service method. The Entity Service is documented as deprecated in favor of Document Service API. No user-facing documentation updates needed.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28653,
+      "reason": "Router: Bug fix preventing silent data loss from duplicate component IDs. Architecture docs are updated in the PR. No user-facing API surface changes requiring documentation.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28631,
+      "reason": "Router: Validation fix that rejects invalid filter syntax that previously returned 500. No user-facing documentation needed; filtering documentation already explains valid operators.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28629,
+      "reason": "Router: Internal admin permission cleanup logic fix. No user-facing documentation changes needed.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28622,
+      "reason": "Router: Internal implementation improvement adding heartbeat mechanism for multi-server job tracking. No user-facing API or feature change requires documentation.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28518,
+      "reason": "Router: TypeScript type-level improvement that catches filter typos at compile time. No runtime API changes or new user-facing features requiring documentation.",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28615,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3711",
+      "added": "2026-11-18"
+    },
+    {
+      "number": 28714,
+      "reason": "Triage: packaging metadata fix for internal types path, no runtime changes",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28705,
+      "reason": "Triage: CI/build tooling fix",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28698,
+      "reason": "Triage: crash fixes that restore intended behavior",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28697,
+      "reason": "Triage: bug fix restoring intended behavior without behavior changes",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28680,
+      "reason": "Triage: types-only fix, no runtime behavior change",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28583,
+      "reason": "Triage: test infrastructure, not user-facing",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28582,
+      "reason": "Triage: test infrastructure, not user-facing",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28710,
+      "reason": "Router: Internal upload plugin bug fix. No public API or behavior changes requiring documentation.",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28694,
+      "reason": "Router: Internal fallback mechanism for upload providers. Provider contract is documented separately in PR 28691.",
+      "added": "2026-11-19"
+    },
+    {
+      "number": 28719,
+      "reason": "Triage: bug fix restoring intended API behavior",
+      "added": "2026-11-20"
+    },
+    {
+      "number": 28713,
+      "reason": "Triage: internal utility bug fix",
+      "added": "2026-11-20"
+    },
+    {
+      "number": 28740,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28737,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28728,
+      "reason": "Triage: bug fix preventing crash",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28442,
+      "reason": "Triage: documentation/agent instructions only",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28235,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28747,
+      "reason": "Router: Removes internal tooling feature (Cloud login prompt from CLI). Not a user-facing documentation change.",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 27650,
+      "reason": "Router: Internal admin component fix (Pagination.Root). No public API or user-facing feature change.",
+      "added": "2026-11-21"
+    },
+    {
+      "number": 28781,
+      "reason": "Triage: comment fix for internal documentation",
+      "added": "2026-11-25"
+    },
+    {
+      "number": 28349,
+      "reason": "Triage: admin UI enhancement with no behavior or API change",
+      "added": "2026-11-25"
+    },
+    {
+      "number": 28765,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3719",
+      "added": "2026-11-25"
+    },
+    {
+      "number": 28804,
+      "reason": "Triage: branch sync, internal maintenance",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28716,
+      "reason": "Triage: test infrastructure, build tooling",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28756,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3721",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28752,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3722",
+      "added": "2026-11-26"
+    },
+    {
+      "number": 28795,
+      "reason": "Triage: contributor docs only, no user-facing behavior change",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28783,
+      "reason": "Triage: test infrastructure",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28782,
+      "reason": "Triage: test infrastructure",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28641,
+      "reason": "Triage: UI display fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28618,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28174,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27945,
+      "reason": "Triage: performance optimization, no user-facing behavior change",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27696,
+      "reason": "Triage: bug fix for error handling",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 27681,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28831,
+      "reason": "Router: Architecture documentation in strapi/strapi; not part of strapi/documentation",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28816,
+      "reason": "Router: Architecture documentation in strapi/strapi; not part of strapi/documentation",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28731,
+      "reason": "Router: UI-only enhancement; no public API, configuration, or behavior changes",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28706,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3723",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28672,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3724",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28010,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3725",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28844,
+      "reason": "Triage: type correctness fix, no runtime behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28834,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28833,
+      "reason": "Triage: type fix matching runtime, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28820,
+      "reason": "Triage: development-only warning, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28817,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28796,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3727",
+      "added": "2026-11-28"
     }
   ]
 }
