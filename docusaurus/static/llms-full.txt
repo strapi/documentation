@@ -4123,7 +4123,7 @@ Strapi AI is powered in one of 2 ways, depending on your plan:
 With Strapi AI Growth, Strapi AI works with both Strapi Cloud and self-hosted deployments. To get started:
 
 1. Upgrade to Strapi v5.30+. AI features are not available on earlier versions.
-2. Activate a Growth license key, or start a 30-day free trial via CLI or Strapi Cloud. The trial includes 10 credits to explore AI features.
+2. Activate a Growth license key.
 3. Access AI features from the Content-Type Builder, Media Library, or Content Manager. The Content-Type Builder assistant and AI metadata generation are enabled by default. AI Translations must be [enabled in the Internationalization settings](/cms/features/internationalization#enabling-ai-powered-internationalization).
 
 To run Strapi AI on your own model, on the Enterprise plan, subscribe to the Strapi AI Enterprise add-on, then install and configure the [Strapi AI Enterprise plugin](/cms/plugins/strapi-ai-enterprise).
@@ -38445,6 +38445,17 @@ module.exports = {
 };
 ```
 
+##### Size limit errors
+
+A file that exceeds one of the 2 size limits is rejected with a `413` error. The error code tells which limit rejected it:
+
+| Error code | Limit exceeded | Setting to increase |
+|-----------|----------------|---------------------|
+| `FileTooBig` | Request size limit of the `strapi::body` middleware, checked while parsing the request | `formidable.maxFileSize` in `/config/middlewares` |
+| `SizeLimitExceeded` | File size limit of the Upload plugin, checked after parsing | `sizeLimit` in `/config/plugins` |
+
+The `strapi::body` middleware checks the size first, so a file that exceeds both limits only returns `FileTooBig`. In the admin panel, the error message shows the limit value and the setting to increase.
+
 #### Security
 
 The Upload plugin validates files based on their actual MIME type rather than the declared file extension.
@@ -42624,9 +42635,7 @@ Follow the steps below to create a new Strapi project, being sure to use the app
     pnpm create strapi
     ```
 
-2. The terminal will ask you whether you want to `Login/Signup` or `Skip` this step. Use arrow keys and press `Enter` to make your choice. If you choose to login, you'll receive a 30-day trial of the  plan that will be automatically applied to your created project. If you skip this step, the project will fall back to the CMS Free plan.
-
-3. The terminal will ask you a few questions. For each of them, if you press `Enter` instead of typing something, the default answer will be used. Most questions default to Yes, but the question about starting with an example structure and data defaults to No:
+2. The terminal will ask you a few questions. For each of them, if you press `Enter` instead of typing something, the default answer will be used. Most questions default to Yes, but the question about starting with an example structure and data defaults to No:
 
   ![Terminal prompts at installation](/img/assets/installation/prompts.png)
 
@@ -42634,7 +42643,7 @@ Follow the steps below to create a new Strapi project, being sure to use the app
   You can skip these questions using various options passed to the installation command. Please refer to the [table](#cli-installation-options) for the full list of available options.
   :::
 
-4. _(optional)_ If you answered `n` for "no" to the default (SQLite) database question, the CLI will ask for more questions about the database:
+3. _(optional)_ If you answered `n` for "no" to the default (SQLite) database question, the CLI will ask for more questions about the database:
 
     * Use arrow keys to select the database type you want, then press `Enter`.
     * Give the database a name, define the database host address and port, define the database admin username and password, and define whether the database will use a SSL connection.<br/>For any of these questions, if you press `Enter` without typing anything, the default value (indicated in parentheses in the terminal output) will be used.
@@ -42659,7 +42668,6 @@ The above installation guide only covers the basic installation option using the
 | `--no-git-init`                     | Do not initialize a git repository, skipping the related CLI prompt                                                                                                                                                                             |
 | `--example`                         | Add example data, skipping the related CLI prompt                                                                                                                                                                                               |
 | `--no-example`                      | Do not add example data, skipping the related CLI prompt                                                                                                                                                                                        |
-| `--skip-cloud`                      | Skip [Strapi login and project creation steps](#skipping-the-strapi-login-step)                                                                                                                                                     |
 | `--non-interactive`                 | Skip all interactive prompts and use defaults (TypeScript, install dependencies, initialize git, SQLite database, no example data). The `<directory>` argument is required when using this flag.                                        |
 | `--agent <name>`                    | Name the coding agent that runs the command, for anonymous [usage information](/cms/usage-information). You can also set the `STRAPI_AGENT` environment variable instead. If both are set, `--agent` is used. |
 | `--skip-db`                         | Skip all database-related prompts and create a project with the default (SQLite) database                                                                                                                                                       |
@@ -42672,7 +42680,7 @@ The above installation guide only covers the basic installation option using the
 | `--dbpassword <dbpassword>`         | Define the database password to use by replacing `<dbpassword>` in the command by the value of your choice                                                                                                                                      |
 | `--dbssl <dbssl>`                   | Define that SSL is used with the database, by passing `--dbssl=true` (No SSL by default)                                                                                                                                                        |
 | `--dbfile <dbfile>`                 | For SQLite databases, define the database file path to use by replacing `<dbfile>` in the command by the value of your choice. Defaults to `.tmp/data.db`. If an empty value is passed, it also falls back to `.tmp/data.db`.                                                                                                                 |
-| `--quickstart`                      | (**Deprecated in Strapi 5**)<br/>Directly create the project in quickstart mode. Unlike `--non-interactive`, it still asks you to log in to Strapi Cloud unless you also pass `--skip-cloud`. Use `--non-interactive` instead.                                                                                                                             |
+| `--quickstart`                      | (**Deprecated in Strapi 5**)<br/>Directly create the project in quickstart mode. Use `--non-interactive` instead.                                                                                                                             |
 
 :::note Notes
 * If you do not pass a `--use-npm|pnpm|yarn` option, the installation script will use whatever package manager was used with the create command to install all dependencies (e.g., `npm create strapi` will install all the project's dependencies with npm).
@@ -42683,18 +42691,14 @@ The above installation guide only covers the basic installation option using the
   * `--example` with `--template`,
   * more than one of `--use-npm`, `--use-pnpm`, and `--use-yarn`,
   * `--quickstart` or `--non-interactive` without a `<directory>` argument.
-* The `--enable-ab-tests` and `--no-enable-ab-tests` options are still accepted so that existing scripts keep working, but they have no effect.
+* The `--enable-ab-tests`, `--no-enable-ab-tests`, and `--skip-cloud` options are still accepted so that existing scripts keep working, but they have no effect. The CLI no longer asks you to log in to Strapi Cloud.
 * For additional information about database configuration, please refer to the [database configuration documentation](/cms/configurations/database).
 * Experimental Strapi versions are released every Tuesday through Saturday at midnight GMT. You can create a new Strapi application based on the latest experimental release using `npx create-strapi@experimental`. Please use these experimental builds at your own risk. It is not recommended to use them in production.
 :::
 
-### Skipping the Strapi login step
+### Choosing a plan
 
-When the installation script runs, the terminal will first ask you if you want to login/signup. Choosing `Login/signup` will provide you with a 30-day trial of the  that will be automatically applied to your created project. This will give you access to advanced CMS features.
-
-If you prefer skipping this Strapi login part, use the arrow keys to select `Skip`. The script will resume and create a local project using the CMS Free plan.
-
-You will be able to purchase a CMS license later by checking out our [pricing page](https://strapi.io/pricing-self-hosted).
+A new project uses the CMS Community plan. To use the  or  features, buy a license on the [pricing page](https://strapi.io/pricing-self-hosted).
 
 ### Hosting your project
 
@@ -57030,7 +57034,7 @@ We will first create a new Strapi project on your machine by running a command i
 
 Follow the steps below by clicking on the togglable content to read more instructions.
 
-**Step 1: Run the installation script and create a Strapi Cloud account**
+**Step 1: Run the installation script**
 
 1. Run the following command in a terminal:
 
@@ -57038,15 +57042,7 @@ Follow the steps below by clicking on the togglable content to read more instruc
     npx create-strapi@latest my-strapi-project
     ```
 
-2. The terminal will prompt you to log in or sign up. Once you do, a 30-day trial of the  plan will be automatically applied to your project. For the purpose of this tutorial, ensure `Login/Sign up` is selected in the terminal, or use arrow keys to select it, and press Enter.
-
-3. In the new browser tab that opens, ensure the confirmation code is the same as in the terminal and click **Confirm**.
-
-4. Still in the browser tab, click **Continue with GitHub**. If you are not already logged in into GitHub with your current browser session, you might be redirected to a GitHub login page.
-
-5. Once logged in, the browser will display a "Congratulations, you're all set!" message and you can safely close the browser tab and get back to the terminal.
-
-6. The terminal will now ask you a few questions. Press `Enter` to accept the default answer to all questions.
+2. The terminal will now ask you a few questions. Press `Enter` to accept the default answer to all questions.
 
     ![Questions and answers from the terminal](/img/assets/quick-start-guide/qsg-questions-answers-terminal.png)
 
@@ -57054,7 +57050,6 @@ As you will see in the terminal, your project is now building locally.
 
 :::info
 
-* The folder of your project will include a `.strapi-cloud.json` file used to link the local Strapi project on your machine to the Strapi servers.
 * Many more installation options are available. Please refer to the [installation documentation](/cms/installation) for details.
 :::
 

@@ -40900,7 +40900,7 @@ File path: N/A
 
 ---
 Language: Bash
-File path: .strapi-cloud.js
+File path: N/A
 
 ```bash
 cd my-strapi-project && npm run develop
