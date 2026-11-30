@@ -405,16 +405,16 @@ export default {
 
 </Tabs>
 
-#### Understanding size limit errors
+##### Size limit errors
 
-When a file exceeds the size limits, the upload fails with an error. Two limits can reject an upload:
+A file that exceeds one of the 2 size limits is rejected with a `413` error. The error code tells which limit rejected it:
 
-| Error code | Cause | Setting |
-|-----------|-------|---------|
-| `FileTooBig` | The request exceeds the `strapi::body` middleware limit (`formidable.maxFileSize`), enforced while parsing the request. | `/config/middlewares.js`: `formidable.maxFileSize` |
-| `SizeLimitExceeded` | The file exceeds the Upload plugin's file size limit (`sizeLimit`), checked after parsing. | `/config/plugins.js`: `sizeLimit` |
+| Error code | Limit exceeded | Setting to increase |
+|-----------|----------------|---------------------|
+| `FileTooBig` | Request size limit of the `strapi::body` middleware, checked while parsing the request | `formidable.maxFileSize` in `/config/middlewares` |
+| `SizeLimitExceeded` | File size limit of the Upload plugin, checked after parsing | `sizeLimit` in `/config/plugins` |
 
-The body parser limit is checked first, so if both limits are configured and a file exceeds the lower one, only that error will be shown. The admin panel displays a helpful message describing which limit was exceeded and what the limit value is.
+The `strapi::body` middleware checks the size first, so a file that exceeds both limits only returns `FileTooBig`. In the admin panel, the error message shows the limit value and the setting to increase.
 
 #### Security
 
