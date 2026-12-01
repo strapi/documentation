@@ -2779,6 +2779,21 @@
       "number": 28766,
       "reason": "Router: Internal Content-Type Builder bug fixes. Fixes validation logic and data integrity issues but does not add new features or change documented API behavior. Users will not notice a user-facing API change.",
       "added": "2026-12-01"
+    },
+    {
+      "number": 28905,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3734",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28902,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3735",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28123,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3736",
+      "added": "2026-12-01"
     }
   ]
 }
