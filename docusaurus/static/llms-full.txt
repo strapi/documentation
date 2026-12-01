@@ -4259,13 +4259,13 @@ To leave AI mode, switch back to **Elegant mode** or **Markdown mode** with the 
 
 | File | URL | Content | Best for |
 |------|-----|---------|----------|
-| `llms.txt` | [/llms.txt](https://docs.strapi.io/llms.txt) | Concise, link-rich overview of all pages | High-level context, navigation, RAG pipelines |
+| `llms.txt` | [/llms.txt](https://docs.strapi.io/llms.txt) | Index of the documentation sections, each linking to its own `llms.txt` that lists the section's pages with a one-line summary | High-level context, navigation, RAG pipelines |
 | `llms-full.txt` | [/llms-full.txt](https://docs.strapi.io/llms-full.txt) | Entire documentation in a single file | Full-site context when token limits allow |
 | `llms-code.txt` | [/llms-code.txt](https://docs.strapi.io/llms-code.txt) | All code examples, grouped by page | Code-centric work, migrations, API discovery |
 
 ### When to use each file
 
-- **`llms.txt`**: Use this to give an AI model an overview of what Strapi documentation covers, without consuming too many tokens. Ideal for RAG (Retrieval-Augmented Generation) systems or as a first pass before diving deeper.
+- **`llms.txt`**: Use this to give an AI model an overview of what Strapi documentation covers, without consuming too many tokens. Ideal for RAG (Retrieval-Augmented Generation) systems or as a first pass before diving deeper. The file lists the sections of the documentation; each section has its own `llms.txt` (for example [/cms/api/llms.txt](https://docs.strapi.io/cms/api/llms.txt)) with the list of its pages.
 - **`llms-full.txt`**: Use this when you need the AI to have access to the complete documentation content. This is a large file; make sure your model's context window can handle it.
 - **`llms-code.txt`**: Use this when you're working on code and want to give an AI all of Strapi's documented code examples. Each snippet includes the source page URL and anchor for traceability.
 
