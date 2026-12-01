@@ -2714,6 +2714,41 @@
       "number": 28796,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3727",
       "added": "2026-11-28"
+    },
+    {
+      "number": 28867,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28824,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28823,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28822,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28812,
+      "reason": "Triage: test infrastructure only",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28774,
+      "reason": "Triage: documentation fix only",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28843,
+      "reason": "Router: Future flag documentation for Media Library asset usage. The feature is experimental (behind unstableMediaLibraryAssetUsage flag) and not yet shipped to users. User-facing documentation for the asset usage filter will be needed when the flag is removed and the feature becomes public.",
+      "added": "2026-12-01"
     }
   ]
 }
