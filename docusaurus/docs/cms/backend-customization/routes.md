@@ -180,6 +180,7 @@ Creating custom routers consists in creating a file that exports an array of obj
 | `path`                     | Path to reach, starting with a forward-leading slash (e.g. `/articles`)| `String` |
 | `handler`                  | Function to execute when the route is reached.<br/>Use the fully-qualified syntax `api::api-name.controllerName.actionName` (or `plugin::plugin-name.controllerName.actionName`). The short `<controllerName>.<actionName>` form for legacy projects also works. | `String` |
 | `config`<br /><br />_Optional_ | Configuration to handle [policies](#policies), [middlewares](#middlewares) and [public availability](#public-routes) for the route<br/><br/>           | `Object` |
+| `responseStatus`<br /><br/>_Optional_ | HTTP status documented as the success response for the route in the [generated OpenAPI specification](/cms/api/openapi) (e.g. `201`, `204`). Accepts an integer between `100` and `599`. It does not change the status code the handler actually sends. See [Documenting the response status for OpenAPI](#response-status). | `Integer` |
 
 <br/>
 
@@ -188,6 +189,56 @@ Dynamic routes can be created using parameters and regular expressions. These pa
 :::caution
 Routes files are loaded in alphabetical order. To load custom routes before core routes, make sure to name custom routes appropriately (e.g. `01-custom-routes.js` and `02-core-routes.js`).
 :::
+
+#### Documenting the response status for OpenAPI {#response-status}
+
+By default, Strapi documents a route's response schema under the `200` HTTP status in the [generated OpenAPI specification](/cms/api/openapi). Set the optional `responseStatus` field on a route to document a different status, for example `201` for a route whose handler answers "Created", or `204` for a route whose handler sends an empty body.
+
+The following example documents a custom route that creates a sub-resource and answers `201`:
+
+<Tabs groupId="js-ts">
+
+<TabItem value="js" label="JavaScript">
+
+```js title="./src/api/restaurant/routes/custom-restaurant.js"
+module.exports = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+```
+
+</TabItem>
+
+<TabItem value="ts" label="TypeScript">
+
+```ts title="./src/api/restaurant/routes/custom-restaurant.ts"
+import type { Core } from '@strapi/strapi';
+
+const config: Core.RouterConfig = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+
+export default config;
+```
+
+</TabItem>
+
+</Tabs>
+
+A route that sets `responseStatus` without a `response` schema is documented with no content under that status, as is the case for the core `delete` routes (`204`).
 
 :::info Controller handler naming reference
 The `handler` string acts as a pointer to the controller action that should run for the route. Strapi supports the following formats:
