@@ -2749,6 +2749,11 @@
       "number": 28843,
       "reason": "Router: Future flag documentation for Media Library asset usage. The feature is experimental (behind unstableMediaLibraryAssetUsage flag) and not yet shipped to users. User-facing documentation for the asset usage filter will be needed when the flag is removed and the feature becomes public.",
       "added": "2026-12-01"
+    },
+    {
+      "number": 28741,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3731",
+      "added": "2026-12-01"
     }
   ]
 }
