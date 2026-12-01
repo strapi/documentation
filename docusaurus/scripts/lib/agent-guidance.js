@@ -28,7 +28,7 @@ function agentGuidanceSections(baseUrl) {
     '',
     '## How to access this documentation',
     '',
-    `- Index of every page with a one-line summary: ${base}/llms.txt`,
+    `- Index of the documentation sections: ${base}/llms.txt. Each section has its own llms.txt listing its pages with a one-line summary (for example ${base}/cms/api/llms.txt).`,
     `- The full documentation in a single Markdown file: ${base}/llms-full.txt`,
     `- Code examples only, with their source page: ${base}/llms-code.txt`,
     `- Markdown for a single page: append \`.md\` to its URL (for example ${base}/cms/api/rest.md), or request the page URL with the \`Accept: text/markdown\` header.`,

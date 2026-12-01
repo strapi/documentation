@@ -8,6 +8,17 @@ const apiComponents = require('./lib/api-components');
 const { agentInstructionsBlock } = require('./lib/agent-instructions');
 const { agentGuidanceSections } = require('./lib/agent-guidance');
 
+// A cms/<folder> with fewer pages than this is not worth its own llms.txt:
+// its pages are listed in the root index instead.
+const MIN_SECTION_PAGES = 4;
+
+// Titles of sections that have no landing page of their own to take it from.
+const SECTION_TITLES = {
+  cloud: 'Strapi Cloud',
+  'cms/api': 'APIs',
+  'cms/migration': 'Migration',
+};
+
 class DocusaurusLlmsGenerator {
   constructor(config = {}) {
     this.docsDir = config.docsDir || 'docs';
@@ -27,6 +38,7 @@ class DocusaurusLlmsGenerator {
       const llmsTxt = this.generateLlmsTxt(pages);
       await fs.ensureDir(this.outputDir);
       await fs.writeFile(path.join(this.outputDir, 'llms.txt'), llmsTxt);
+      const sectionFiles = await this.writeSectionLlmsTxt(pages);
 
       console.log('📚 Generating llms-full.txt...');
       const llmsFullTxt = this.generateLlmsFullTxt(pages);
@@ -37,6 +49,7 @@ class DocusaurusLlmsGenerator {
 
       console.log('✅ LLMs files successfully generated !');
       console.log(`   - ${this.outputDir}/llms.txt`);
+      console.log(`   - ${sectionFiles.length} section llms.txt files`);
       console.log(`   - ${this.outputDir}/llms-full.txt`);
       console.log(`   - ${mdCount} per-page .md files`);
     } catch (error) {
@@ -1008,7 +1021,63 @@ class DocusaurusLlmsGenerator {
     }
   }
 
+  /**
+   * The root llms.txt is a navigation index: agents truncate long llms.txt
+   * files, and a single list of every page with its summary outgrew the
+   * recommended 30,000 characters. So pages are grouped into sections (all of
+   * cloud/, and each cms/<folder>/), each with its own <section>/llms.txt
+   * listing its pages with their summary. The root index links to every
+   * section and lists the pages of folders too small to be a section.
+   */
+  groupPagesIntoSections(pages) {
+    const base = this.baseUrl.replace(/\/+$/, '');
+    const keyOf = (page) => {
+      const rel = page.url.replace(base, '').replace(/^\/+|\/+$/g, '');
+      const [root, folder] = rel.split('/');
+      if (root === 'cloud') return 'cloud';
+      if (root === 'cms' && folder) return `cms/${folder}`;
+      return null;
+    };
+
+    const byKey = new Map();
+    for (const page of pages) {
+      const key = keyOf(page);
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(page);
+    }
+
+    const sections = [];
+    const loosePages = [];
+    for (const [key, sectionPages] of byKey) {
+      if (key === null || sectionPages.length < MIN_SECTION_PAGES) {
+        loosePages.push(...sectionPages);
+        continue;
+      }
+      const rootPage = sectionPages.find((p) => p.url.replace(/\/+$/, '') === `${base}/${key}`);
+      sections.push({
+        key,
+        title: (rootPage && rootPage.title) || SECTION_TITLES[key] || key,
+        url: `${base}/${key}/llms.txt`,
+        pages: sectionPages,
+      });
+    }
+
+    sections.sort((a, b) => a.key.localeCompare(b.key));
+    loosePages.sort((a, b) => a.url.localeCompare(b.url));
+    return { sections, loosePages };
+  }
+
+  /** One `- [title](page.md): summary` line, pointing at the Markdown twin. */
+  pageLine(page) {
+    const description = page.description || 'No description available';
+    // Point at the clean Markdown twin (<page>.md) rather than the HTML page,
+    // so agents following llms.txt fetch parseable Markdown directly. Pages
+    // without a path (e.g. the homepage) keep their original URL.
+    return `- [${page.title}](${this.toMarkdownUrl(page.url)}): ${description}`;
+  }
+
   generateLlmsTxt(pages) {
+    const { sections, loosePages } = this.groupPagesIntoSections(pages);
     const lines = [
       `# ${this.siteName}`,
       '',
@@ -1016,20 +1085,62 @@ class DocusaurusLlmsGenerator {
       '',
       ...agentGuidanceSections(this.baseUrl),
       '',
-      '## Pages',
+      '## Sections',
+      '',
+      'Each section has its own llms.txt listing its pages, with a one-line summary and a link to the Markdown version of each page.',
       '',
     ];
 
-    pages.forEach(page => {
-      const description = page.description || 'No description available';
-      // Point at the clean Markdown twin (<page>.md) rather than the HTML page,
-      // so agents following llms.txt fetch parseable Markdown directly. Pages
-      // without a path (e.g. the homepage) keep their original URL.
-      const mdUrl = this.toMarkdownUrl(page.url);
-      lines.push(`- [${page.title}](${mdUrl}): ${description}`);
-    });
+    for (const section of sections) {
+      const titles = section.pages.map((p) => p.title).join('; ');
+      lines.push(`- [${section.title}](${section.url}): ${section.pages.length} pages: ${titles}`);
+    }
+
+    if (loosePages.length > 0) {
+      lines.push('', '## Other pages', '');
+      loosePages.forEach((page) => lines.push(this.pageLine(page)));
+    }
 
     return lines.join('\n');
+  }
+
+  /** The llms.txt of one section: its pages, each with its summary. */
+  generateSectionLlmsTxt(section) {
+    const base = this.baseUrl.replace(/\/+$/, '');
+    return [
+      `# ${this.siteName}: ${section.title}`,
+      '',
+      `> The ${section.pages.length} pages of the ${section.title} section, each with a one-line summary and a link to its Markdown version. The index of every section is ${base}/llms.txt.`,
+      '',
+      agentInstructionsBlock(),
+      '',
+      '## Pages',
+      '',
+      ...section.pages.map((page) => this.pageLine(page)),
+    ].join('\n');
+  }
+
+  /**
+   * Write <outputDir>/<section>/llms.txt for every section, and delete the
+   * llms.txt of a folder that is no longer a section: the files are committed,
+   * so a stale one would otherwise stay published.
+   */
+  async writeSectionLlmsTxt(pages) {
+    const { sections } = this.groupPagesIntoSections(pages);
+    const current = new Set(sections.map((section) => section.key));
+    const cmsDir = path.join(this.outputDir, 'cms');
+    const folders = (await fs.pathExists(cmsDir)) ? await fs.readdir(cmsDir) : [];
+    for (const key of ['cloud', ...folders.map((folder) => `cms/${folder}`)]) {
+      const file = path.join(this.outputDir, key, 'llms.txt');
+      if (!current.has(key) && (await fs.pathExists(file))) await fs.remove(file);
+    }
+
+    for (const section of sections) {
+      const outFile = path.join(this.outputDir, section.key, 'llms.txt');
+      await fs.ensureDir(path.dirname(outFile));
+      await fs.writeFile(outFile, this.generateSectionLlmsTxt(section));
+    }
+    return sections.map((section) => path.join(this.outputDir, section.key, 'llms.txt'));
   }
 
   /** Map a page URL to its .md twin, leaving path-less URLs (homepage) as-is. */
