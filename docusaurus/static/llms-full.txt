@@ -4153,7 +4153,7 @@ module.exports = {
 
 Strapi AI Growth consumes AI credits.
 
-Strapi AI Growth includes 1,000 credits per month on the  plan, and 10 credits during the free trial. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
+Strapi AI Growth includes 1,000 credits per month on the  plan. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
 
 Lightweight actions use fewer credits, while more complex ones use more.
 
@@ -35398,7 +35398,7 @@ The more precise your prompts, the more accurate your created schemas are likely
 
 :::note AI credits
 
-Strapi AI Growth includes 1,000 credits per month on the  plan, and 10 credits during the free trial. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
+Strapi AI Growth includes 1,000 credits per month on the  plan. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
 
 Lightweight actions use fewer credits, while more complex ones use more.
 
@@ -38201,7 +38201,7 @@ AI-powered internationalization only works one way, keeping the default locale c
 
 :::note AI credits
 
-Strapi AI Growth includes 1,000 credits per month on the  plan, and 10 credits during the free trial. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
+Strapi AI Growth includes 1,000 credits per month on the  plan. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
 
 Lightweight actions use fewer credits, while more complex ones use more.
 
@@ -39052,7 +39052,7 @@ Metadata can also be generated for images that already exist in the library, eit
 
 :::note AI credits
 
-Strapi AI Growth includes 1,000 credits per month on the  plan, and 10 credits during the free trial. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
+Strapi AI Growth includes 1,000 credits per month on the  plan. On the  plan, Strapi AI runs on your own AI provider through [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), and your provider bills the requests.
 
 Lightweight actions use fewer credits, while more complex ones use more.
 
