@@ -116,7 +116,7 @@ The Email feature can be extended via the installation and configuration of addi
 
 Providers add an extension to the core capabilities of the plugin, for example to use Amazon SES for emails instead of Sendmail.
 
-There are both official providers maintained by Strapi — discoverable via the [Marketplace](/cms/plugins/installing-plugins-via-marketplace) — and many community maintained providers available via <ExternalLink to="https://www.npmjs.com/" text="npm"/>.
+There are both official providers maintained by Strapi (discoverable via the [Marketplace](/cms/plugins/installing-plugins-via-marketplace)) and many community maintained providers available via <ExternalLink to="https://www.npmjs.com/" text="npm"/>.
 
 ##### Installing providers
 
@@ -314,16 +314,16 @@ The Email feature has an `email` [service](/cms/backend-customization/services) 
 
 To trigger an email in response to a user action add the `send()` function to a [controller](/cms/backend-customization/controllers) or [service](/cms/backend-customization/services). The send function has the following properties:
 
-| Property      | Type                          | Description                                                                                      |
-|---------------|-------------------------------|--------------------------------------------------------------------------------------------------|
-| `from`        | `string` (email address)      | Sender address. If not specified, uses `defaultFrom` from `plugins.js`.                          |
-| `to`          | `string` (email address)      | Recipient address. Required.                                                                     |
-| `cc`          | `string` (email address)      | Carbon copy recipients. Optional.                                                                |
-| `bcc`         | `string` (email address)      | Blind carbon copy recipients. Optional.                                                          |
-| `replyTo`     | `string` (email address)      | Reply-to address. If not specified, uses `defaultReplyTo` from `plugins.js`.                     |
-| `subject`     | `string`                      | Email subject. Required.                                                                         |
-| `text`        | `string`                      | Plain-text body. Either `text` or `html` is required.                                            |
-| `html`        | `string`                      | HTML body. Either `text` or `html` is required.                                                  |
+| Property      | Type                                        | Description                                                                                      |
+|---------------|----------------------------------------------|--------------------------------------------------------------------------------------------------|
+| `from`        | `string` or address object                   | Sender address. If not specified, uses `defaultFrom` from `plugins.js`.                          |
+| `to`          | `string`, address object, or array of either  | Recipient address(es). Required.                                                                 |
+| `cc`          | `string`, address object, or array of either  | Carbon copy recipient(s). Optional.                                                               |
+| `bcc`         | `string`, address object, or array of either  | Blind carbon copy recipient(s). Optional.                                                         |
+| `replyTo`     | `string`, address object, or array of either  | Reply-to address(es). If not specified, uses `defaultReplyTo` from `plugins.js`.                  |
+| `subject`     | `string`                                      | Email subject. Optional for an html-only send (`html` without `text`) or a template send (e.g. `templateId` + `dynamicTemplateData`).|
+| `text`        | `string`                                      | Plain-text body. Optional for an html-only send or a template send.                              |
+| `html`        | `string`                                      | HTML body. Optional for a plain-text or template send.                                            |
 | `attachments` | `object[]`                    | Array of attachment objects.                                                                     |
 | `headers`     | `object`                      | Custom SMTP headers, for example `{ 'X-Custom-Header': 'value' }`.                               |
 | `priority`    | `'high' \| 'normal' \| 'low'` | Email priority flag.                                                                             |
@@ -334,8 +334,12 @@ To trigger an email in response to a user action add the `send()` function to a 
 | `icalEvent`   | `object`                      | Calendar event invitation in iCalendar format. Attach with `{ method, content }`.                |
 | `dsn`         | `object`                      | Delivery Status Notification settings. Requests bounce or delivery confirmation reports.         |
 
+:::note Address object format
+An address object takes `{ name?, address }` (the shape the Nodemailer provider expects) or `{ name?, email }` (the shape the SendGrid provider expects). Unknown keys on the object are kept, so provider-specific fields still pass through.
+:::
+
 :::note When using the Nodemailer provider
-The Nodemailer provider uses an explicit allowlist for all `send()` fields. Unknown properties are silently dropped. For the complete list of supported fields — including `dkim`, `amp`, `raw`, `auth` (per-message OAuth2), and others — see the <ExternalLink to="https://www.npmjs.com/package/@strapi/provider-email-nodemailer" text="provider README on npm"/>.
+The Nodemailer provider uses an explicit allowlist for all `send()` fields. Unknown properties are silently dropped. For the complete list of supported fields, including `dkim`, `amp`, `raw`, `auth` (per-message OAuth2), and others, see the <ExternalLink to="https://www.npmjs.com/package/@strapi/provider-email-nodemailer" text="provider README on npm"/>.
 :::
 
 The following code example can be used in a controller or a service:
