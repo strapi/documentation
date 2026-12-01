@@ -20,7 +20,10 @@ Read these files once:
 
 - Router prompt: `$DOC_REPO/claude-plugins/inki/skills/inki-references/prompts/router.md`
 - Sidebars: `$DOC_REPO/docusaurus/sidebars.js`
-- Page index: `$DOC_REPO/docusaurus/static/llms.txt`
+- Page index: `$DOC_REPO/docusaurus/static/llms.txt` lists the sections and the pages outside them.
+  The pages of each section, with their summary, are in the section files: read them all with
+  `cat "$DOC_REPO"/docusaurus/static/cloud/llms.txt "$DOC_REPO"/docusaurus/static/cms/*/llms.txt 2>/dev/null`.
+  If no section file exists yet, `llms.txt` itself still lists every page: use it alone.
 
 ## Step 2 — Get the PR list
 
@@ -292,7 +295,7 @@ Update `/tmp/router-results.json` to include a `doc_pr` field for micro PRs you 
 - **For full complexity:** do NOT modify files or create PRs — leave that for Sonnet
 - **Route by diff path, not by method name.** See the API surface table in Step 3. A method that exists on one Strapi API is not automatically on another, and a reference page only documents the methods its own surface exposes.
 - **Never draft a section.** A micro-edit is a link, a mention, or a tip. If the change needs a new section, a rewritten section, a new page, or a new category, it is `full` and you stop at the routing decision.
-- **ONLY read diffs, the Router prompt, sidebars.js, llms.txt, and write the result file** (plus doc files for micro-edits)
+- **ONLY read diffs, the Router prompt, sidebars.js, the llms.txt files, and write the result file** (plus doc files for micro-edits)
 - **Max 5 PRs per run.** Log extras to stdout for the next run.
 - **Always run `style-lint.sh` before committing** and fix what it reports, but never let it stop you from opening the PR (Step 5)
 - **Never paste a canned PR description:** write it from the actual edit

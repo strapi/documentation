@@ -12,7 +12,7 @@ Before answering:
 5. Cite the exact docs URL(s) used.
 6. Do not answer from memory for version-specific behavior, configuration, APIs, or release notes.
 
-The same instructions are prepended to every generated agent-facing file (`llms.txt`, `llms-full.txt`, `llms-code.txt`, and the per-page `.md` files) from `docusaurus/scripts/lib/agent-instructions.js`. Keep this section, the ones in `README.md` and `.github/copilot-instructions.md`, and that file in sync.
+The same instructions are prepended to every generated agent-facing file (`llms.txt`, the section `llms.txt` files, `llms-full.txt`, `llms-code.txt`, and the per-page `.md` files) from `docusaurus/scripts/lib/agent-instructions.js`. Keep this section, the ones in `README.md` and `.github/copilot-instructions.md`, and that file in sync.
 
 ## Scope and precedence
 
@@ -46,7 +46,7 @@ All development is done in the `/docusaurus` subdirectory (`cd docusaurus`).
 
 
 ### Content generation and validation
-- `yarn generate-llms` — Generate LLM-specific content files (`docusaurus/scripts/generate-llms.js` → generates `llms.txt`, uses `<Tldr>` when present)
+- `yarn generate-llms` — Generate LLM-specific content files (`docusaurus/scripts/generate-llms.js` → generates `llms.txt`, the section indexes `docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`, and `llms-full.txt`; uses `<Tldr>` when present)
 - `yarn llms:generate-and-validate` — Generate and validate LLM code examples (`docusaurus/scripts/generate-llms-code.js --anchors --check-files` → generates `llms-code.txt`)
 - `yarn validate:llms-code` — Validate existing LLM code examples
 - `docusaurus/scripts/validate-prompts.js` — Validates prompt placeholders/structure
@@ -120,7 +120,7 @@ Path‑based policy (applies to folders and all subfolders):
 - Use numbered lists for procedures, bullet points for features/options
 
 ### Content validation
-- Auto-generated files: `llms.txt`, `llms-full.txt`, `llms-code.txt` — content is optimized for AI consumption while maintaining human readability
+- Auto-generated files: `llms.txt`, the section indexes `docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`, `llms-full.txt`, `llms-code.txt` — content is optimized for AI consumption while maintaining human readability
 - All code examples produced by AI agents MUST be validated against the actual [strapi/strapi](https://github.com/strapi/strapi) codebase
 - Include both JavaScript and TypeScript variants when applicable
 - Build process: LLM content generation → code example validation → link checking → static site generation

@@ -28,7 +28,7 @@ For the confidence model, risk assessment, and annotation format, see the parent
 These files provide a cheap overview of the entire docs structure. Fetch them first, before any individual page.
 
 - **`sidebars.js`**: The Docusaurus sidebar configuration. Contains the full page tree with all file paths. Allows verifying that cross-reference targets exist without fetching each page individually. Also identifies sidebar siblings (pages in the same section that are likely to share terminology).
-- **`llms.txt`**: An auto-generated file listing every page with its title and description. Allows checking page titles, detecting overlapping topics, and verifying link targets by title match.
+- **`llms.txt` files**: Auto-generated files listing every page with its title and description. `docusaurus/static/llms.txt` lists the sections and the pages outside them; each section file (`docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`) lists the pages of that section. Allows checking page titles, detecting overlapping topics, and verifying link targets by title match.
 
 If these files are already loaded (e.g., the Router fetched them earlier in the pipeline), reuse them. Do not re-fetch.
 
@@ -74,7 +74,7 @@ Inbound anchor links matter for coherence because they reveal how the rest of th
 **This is the equivalent of the Code Verifier's "entry-point first" strategy.** Before fetching any individual page, use the structural inputs to verify link targets cheaply:
 
 1. **Load `sidebars.js`** (1 fetch, or reuse from Router). Extract all documented page paths.
-2. **Load `llms.txt`** (1 fetch, or reuse from Router). Extract all page titles and descriptions.
+2. **Load the `llms.txt` files** (the root index and every section file, or reuse from Router). Extract all page titles and descriptions.
 3. **Verify cross-reference targets** against these files:
    - For each internal link (`/cms/path/to/page`), check if the path exists in `sidebars.js`.
    - For each link with display text, cross-check the text against `llms.txt` titles (flag if the link text doesn't match the page title).

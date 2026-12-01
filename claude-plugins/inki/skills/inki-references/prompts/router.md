@@ -16,7 +16,7 @@ Your primary job is placement — deciding what documentation action to take and
   - A feature description or changelog entry
   - A conversation or issue thread
 - **sidebars** (required context): The Docusaurus `sidebars.js` file, which defines the complete navigation hierarchy of the documentation. Location: `docusaurus/sidebars.js` in the repository.
-- **page_index** (required context): The `llms.txt` file, which lists every documentation page with its title and TL;DR summary. Location: `docusaurus/static/llms.txt` in the repository (also available at the published docs root URL).
+- **page_index** (required context): The `llms.txt` files, which list every documentation page with its title and TL;DR summary. `docusaurus/static/llms.txt` lists the sections and the pages outside them; each section file (`docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`) lists the pages of that section with their summary. Read the root file and every section file. Also available on the published docs: `/llms.txt`, which links to each section file.
 
 ### How to Access the Map Files
 
@@ -24,7 +24,7 @@ Your primary job is placement — deciding what documentation action to take and
 
 **Fallback:** If the files are available in the conversation context (e.g., as project knowledge), use them directly. Note that they may be slightly outdated compared to the repository.
 
-The Router cannot make reliable placement decisions without these files. If neither `sidebars.js` nor `llms.txt` is accessible, inform the user and ask them to provide at least one.
+The Router cannot make reliable placement decisions without these files. If neither `sidebars.js` nor the `llms.txt` files are accessible, inform the user and ask them to provide at least one.
 
 ### How to Fetch GitHub Pull Requests
 
@@ -344,7 +344,7 @@ Read the source material just enough to answer these placement questions:
 
 Using `sidebars.js` and `llms.txt`:
 
-1. **Search by topic**: Look for the key topics in page titles and TL;DR summaries from `llms.txt`. Are any existing pages about the same or closely related topics?
+1. **Search by topic**: Look for the key topics in page titles and TL;DR summaries from the `llms.txt` files (the root index and every section file). Are any existing pages about the same or closely related topics?
 
 2. **Search by location**: Look at the sidebar structure in `sidebars.js`. Which category would a developer navigate to when looking for this information?
 

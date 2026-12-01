@@ -11,7 +11,7 @@ user-invocable: true
 
 For the target file, find related pages by:
 - Walking links from the target file
-- Searching `docusaurus/static/llms.txt` for entries on the same topic
+- Searching `docusaurus/static/llms.txt` and the section indexes `docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt` for entries on the same topic
 
 Logging: unless `--no-log` is passed, write this skill's report to the run log per `../inki-references/logging.md` (`--log-dir <path>` and `--short-log` are also accepted). When invoked as part of an orchestrator (e.g. `/inki-review`), write into that run's existing directory instead of creating a new one.
 

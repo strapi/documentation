@@ -27,7 +27,8 @@ test('llms.txt follows the llmstxt.org layout with when-to-use guidance', () => 
   assert.deepEqual(h2, [
     '## When to use this documentation',
     '## How to access this documentation',
-    '## Pages',
+    '## Sections',
+    '## Other pages',
   ]);
   assert.ok(txt.includes('https://strapi-docs.mcp.kapa.ai'));
   assert.ok(txt.includes('Accept: text/markdown'));
@@ -101,5 +102,62 @@ test('generated-index categories become pages listing their children', async () 
     assert.ok(!generator.generateLlmsFullTxt(pages).includes('# Account management'));
   } finally {
     await fs.remove(root);
+  }
+});
+
+test('folders with enough pages get their own llms.txt, linked from the root index', async () => {
+  const apiPages = ['rest', 'graphql', 'client', 'document-service'].map((slug) => ({
+    title: slug,
+    url: `${BASE}/cms/api/${slug}`,
+    description: `Summary of ${slug}.`,
+    content: 'Body.',
+  }));
+  const quickStart = {
+    title: 'Quick Start',
+    url: `${BASE}/cms/quick-start`,
+    description: 'Create a project.',
+    content: 'Body.',
+  };
+  const pages = [...apiPages, quickStart];
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'llms-sections-'));
+  try {
+    const generator = new DocusaurusLlmsGenerator({ baseUrl: BASE, outputDir: outDir, siteName: 'Strapi Documentation' });
+    const root = generator.generateLlmsTxt(pages);
+
+    assert.ok(root.includes(`- [APIs](${BASE}/cms/api/llms.txt): 4 pages: rest; graphql; client; document-service`));
+    assert.ok(!root.includes(`- [rest](${BASE}/cms/api/rest.md)`), 'section pages are not listed in the root index');
+    assert.ok(root.endsWith(`- [Quick Start](${BASE}/cms/quick-start.md): Create a project.`));
+
+    await generator.writeSectionLlmsTxt(pages);
+    const section = await fs.readFile(path.join(outDir, 'cms/api/llms.txt'), 'utf-8');
+    assert.equal(section.split('\n')[0], '# Strapi Documentation: APIs');
+    assert.ok(section.includes(`- [rest](${BASE}/cms/api/rest.md): Summary of rest.`));
+    assert.ok(!(await fs.pathExists(path.join(outDir, 'cms/quick-start/llms.txt'))));
+
+    // A folder that falls below the section threshold loses its llms.txt.
+    await generator.writeSectionLlmsTxt([apiPages[0], quickStart]);
+    assert.ok(!(await fs.pathExists(path.join(outDir, 'cms/api/llms.txt'))));
+  } finally {
+    await fs.remove(outDir);
+  }
+});
+
+test('every llms.txt generated from the real docs stays under 30,000 characters', async () => {
+  const docusaurusDir = path.resolve(__dirname, '..');
+  const generator = new DocusaurusLlmsGenerator({
+    docsDir: path.join(docusaurusDir, 'docs'),
+    sidebarPath: path.join(docusaurusDir, 'sidebars.js'),
+    baseUrl: BASE,
+    siteName: 'Strapi Documentation',
+  });
+  const pages = await generator.extractAllPages();
+  const { sections } = generator.groupPagesIntoSections(pages);
+  const files = [
+    ['llms.txt', generator.generateLlmsTxt(pages)],
+    ...sections.map((section) => [`${section.key}/llms.txt`, generator.generateSectionLlmsTxt(section)]),
+  ];
+
+  for (const [name, text] of files) {
+    assert.ok(text.length < 30000, `${name} is ${text.length} characters`);
   }
 });
