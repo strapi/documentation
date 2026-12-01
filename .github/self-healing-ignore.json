@@ -2754,6 +2754,31 @@
       "number": 28741,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3731",
       "added": "2026-12-01"
+    },
+    {
+      "number": 28841,
+      "reason": "Triage: test infrastructure fix",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28819,
+      "reason": "Triage: error message clarification with no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28928,
+      "reason": "Router: Internal bug fix that improves error handling for malformed component UIDs. The endpoint still serves the same information for valid UIDs; no new documented API capability added.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28921,
+      "reason": "Router: Admin panel UI implementation fix. Widget visibility logic is internal to the admin panel and not documented in user-facing documentation.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28766,
+      "reason": "Router: Internal Content-Type Builder bug fixes. Fixes validation logic and data integrity issues but does not add new features or change documented API behavior. Users will not notice a user-facing API change.",
+      "added": "2026-12-01"
     }
   ]
 }
