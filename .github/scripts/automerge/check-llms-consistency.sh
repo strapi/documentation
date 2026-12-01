@@ -47,7 +47,9 @@ if ! yarn llms:generate-and-validate > /tmp/llms-regen.log 2>&1; then
   unknown "regeneration failed: $(tail -3 /tmp/llms-regen.log | tr '\n' ' ')"
 fi
 
-DRIFT=$(git diff --name-only -- 'static/llms*.txt')
+# Root llms*.txt files and per-section <section>/llms.txt indexes, including
+# sections added or removed by the regeneration.
+DRIFT=$(git status --porcelain -- ':(glob)static/**/llms*.txt' | cut -c4-)
 
 if [ -n "$DRIFT" ]; then
   fail "committed llms files differ from a fresh regeneration: $(echo "$DRIFT" | tr '\n' ' ')"

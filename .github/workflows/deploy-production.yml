@@ -42,7 +42,9 @@ jobs:
       - name: 🔍 Check for changes
         id: check-changes
         run: |
-          if git diff --quiet HEAD -- docusaurus/static/llms.txt docusaurus/static/llms-full.txt docusaurus/static/llms-code.txt; then
+          # Every llms*.txt under static/: the 3 root files and the per-section
+          # <section>/llms.txt indexes, including new and removed sections.
+          if [ -z "$(git status --porcelain -- ':(glob)docusaurus/static/**/llms*.txt')" ]; then
             echo "changed=false" >> $GITHUB_OUTPUT
             echo "🔄 No changes in LLMs files"
           else
@@ -55,7 +57,7 @@ jobs:
         run: |
           git config --local user.email "noreply@github.com"
           git config --local user.name "GitHub Actions"
-          git add docusaurus/static/llms.txt docusaurus/static/llms-full.txt docusaurus/static/llms-code.txt
+          git add -A -- ':(glob)docusaurus/static/**/llms*.txt'
           git commit -m "🤖 Update LLMs files [skip ci]"
           git push
 

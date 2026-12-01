@@ -41,5 +41,8 @@ llms*.txt
 !static/llms.txt
 !static/llms-full.txt
 !static/llms-code.txt
+# Per-section indexes linked from static/llms.txt (see scripts/generate-llms.js)
+!static/cloud/llms.txt
+!static/cms/*/llms.txt
 pr-*.diff
 *-results.json
