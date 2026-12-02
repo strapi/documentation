@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["decision", "reason"],
+  "properties": {
+    "decision": { "type": "string", "enum": ["create-pr", "needs-writing", "not-docs"] },
+    "reason": { "type": "string" },
+    "not_docs_kind": { "type": "string", "enum": ["product", "feature-request", "usage-question", "injection"] },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "suggested_pages": { "type": "array", "items": { "type": "string" } },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "branch_slug": { "type": "string" }
+  }
+}
