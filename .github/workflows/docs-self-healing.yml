@@ -455,7 +455,7 @@ jobs:
             - Input directory: ${{ runner.temp }}/self-healing-input
           claude_args: >-
             --model claude-haiku-4-5-20251001
-            --max-turns 50
+            --max-turns 100
             --restricted
             --tools "Read,Glob,Grep"
             --allowedTools "Read,Glob,Grep"
@@ -664,7 +664,7 @@ jobs:
 
           # ── Not routed ──
           #
-          # The Router prompt caps a run at 5 PRs. A Triage "yes" beyond the cap
+          # The Router prompt caps a run at 10 PRs. A Triage "yes" beyond the cap
           # gets no decision at all: it is neither drafted nor ignored, and once
           # it leaves the 24-hour window no scheduled run sees it again. Routed
           # PRs are either in the ignore list or already have a doc PR, so a
@@ -676,12 +676,12 @@ jobs:
           echo "unrouted=$UNROUTED" >> $GITHUB_OUTPUT
 
           if [ "$UNROUTED" -gt 0 ]; then
-            echo "::warning::$UNROUTED Triage candidate(s) were never routed (5-PR cap). Rerun within 24 hours to route them."
+            echo "::warning::$UNROUTED Triage candidate(s) were never routed (10-PR cap). Rerun within 24 hours to route them."
 
             {
               echo "### ⚠️ Not routed"
               echo ""
-              echo "Triage kept these PRs, but the Router stopped at its 5-PR cap."
+              echo "Triage kept these PRs, but the Router stopped at its 10-PR cap."
               echo "They are **not** in the ignore list: rerun the workflow within"
               echo "24 hours and it routes only these."
               echo ""
@@ -692,9 +692,9 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
 
-          # One draft job per routed PR, capped at the Router's 5. Each runs in
+          # One draft job per routed PR, capped at the Router's 10. Each runs in
           # its own checkout, so one PR's edits can never leak into another's.
-          DRAFTS=$(jq -c '[.prs[] | select(.decision == "has_targets") | {number, complexity}] | .[:5]' "$RESULTS_FILE")
+          DRAFTS=$(jq -c '[.prs[] | select(.decision == "has_targets") | {number, complexity}] | .[:10]' "$RESULTS_FILE")
           echo "drafts=$DRAFTS" >> $GITHUB_OUTPUT
           if [ "$(printf '%s' "$DRAFTS" | jq 'length')" -gt 0 ]; then
             echo "has_drafts=true" >> $GITHUB_OUTPUT
@@ -1130,7 +1130,7 @@ jobs:
                 '.processed += [{"number": $n, "title": $t, "doc_pr": $p, "branch": $b}]' \
                 "$SUMMARY_FILE" > "$SUMMARY_FILE.tmp" && mv "$SUMMARY_FILE.tmp" "$SUMMARY_FILE"
             fi
-          done < <(jq -c '.prs[] | select(.decision == "has_targets")' "$RESULTS_FILE" 2>/dev/null | head -5)
+          done < <(jq -c '.prs[] | select(.decision == "has_targets")' "$RESULTS_FILE" 2>/dev/null | head -10)
 
           git checkout -q -f main
           git reset -q --hard origin/main
@@ -1480,14 +1480,14 @@ jobs:
             fi
           fi
 
-          # Kept by Triage, never examined by the Router: over its 5-PR cap.
+          # Kept by Triage, never examined by the Router: over its 10-PR cap.
           UNROUTED="${{ steps.check-router.outputs.unrouted }}"
           UNROUTED="${UNROUTED:-0}"
           if [ "$UNROUTED" -gt 0 ] && [ -f "$UNROUTED_FILE" ]; then
             LIST=$(jq -r '.[] | "• <https://github.com/strapi/strapi/pull/\(.number)|strapi/strapi#\(.number): \(.title)>"' \
               "$UNROUTED_FILE" 2>/dev/null || true)
             if [ -n "$LIST" ]; then
-              DEAD_ZONE="${DEAD_ZONE}\n\n:pepe_alarm: *Not routed, over the 5-PR cap:*\n${LIST}\nThey stay out of the ignore list. Rerun within 24h to route them."
+              DEAD_ZONE="${DEAD_ZONE}\n\n:pepe_alarm: *Not routed, over the 10-PR cap:*\n${LIST}\nThey stay out of the ignore list. Rerun within 24h to route them."
             fi
           fi
 
