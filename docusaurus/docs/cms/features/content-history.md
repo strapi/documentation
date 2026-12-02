@@ -117,7 +117,7 @@ With Content History, you can browse your content through:
 - The sidebar on the right, which lists the total number of versions available, and for each version:
   - the date and time when the version was created,
   - the user who created it,
-  - a tag for the source of the write: Admin panel, Admin API, or Content API,
+  - a tag for the source of the write: Admin panel, Admin API, Content API, or MCP,
   - and whether its status is Draft, Modified, or Published (see [Draft & Publish](/cms/features/draft-and-publish) for more information about document statuses).
 
 
@@ -142,11 +142,12 @@ Each version records its source and author:
 | **admin-panel** | The version was created by a user logged into the admin panel |
 | **admin-api** | The version was created using an Admin API token on the Content Manager routes |
 | **content-api** | The version was created through a Content API route (REST or GraphQL) |
+| **mcp** | The version was created using an Admin API token on the [MCP server](/cms/features/strapi-mcp-server) |
 
 The author is tracked separately from the source. Each version stores the type of author (person or token) and an identifier:
 
-- **Person**: An admin panel user, or, for a Content API write, the end user logged in with the [Users & Permissions](/cms/features/users-permissions) plugin. The version shows the user's current name. If the user is deleted, the version shows "Deleted user".
-- **Token**: An admin token, or, for a Content API write, an [API token](/cms/features/api-tokens). The version shows the token's current name. If the token is deleted, the version shows "Deleted token".
+- **Person**: An admin panel user, or, for a Content API write, the end user logged in with the [Users & Permissions](/cms/features/users-permissions) plugin. A write made with an Admin API token, on the Content Manager routes or on the MCP server, is attributed to the admin who owns the token. The version shows the user's current name. If the user is deleted, the version shows "Deleted user".
+- **Token**: An [API token](/cms/features/api-tokens) used for a Content API write. The version shows the token's current name. If the token is deleted, the version shows "Deleted token".
 
 A Content API write has no author when the request is not authenticated, for example a write allowed for the Public role. The version then shows no author.
 
