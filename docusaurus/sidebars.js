@@ -578,6 +578,7 @@ const sidebars = {
             'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
             'cms/plugins-development/admin-hooks',
+            'cms/plugins-development/list-extensions',
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
