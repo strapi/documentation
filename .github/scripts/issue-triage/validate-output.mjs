@@ -48,9 +48,21 @@ const PUBLIC_TEXT_FORBIDDEN = [
   [/\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b\s*:?\s*[\w./-]*#/i, 'contains a closing keyword'],
 ];
 
+// Absolute and protocol-relative links, in Markdown or HTML. Relative links
+// between doc pages are not matched and stay allowed.
+const LINK = /\bhttps?:\/\/[^\s)<>"'`\]]+|(?:\]\(|href=["']?)\/\/[^\s)<>"'`]+/gi;
+
+// Links present in the agent's version of a page but not in the original.
+// Moving or keeping an existing link is fine; adding one is not, because a
+// link is the one thing in a docs edit that can send readers somewhere else.
+export function newLinks(original, edited) {
+  const before = new Set(original.match(LINK) ?? []);
+  return [...new Set(edited.match(LINK) ?? [])].filter((l) => !before.has(l));
+}
+
 function stripControl(s, { keepNewlines = false } = {}) {
-  const re = keepNewlines ? /[\u0000-\u0009\u000B-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g
-                          : /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g;
+  const re = keepNewlines ? /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g
+                          : /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
   return s.replace(re, keepNewlines ? '' : ' ');
 }
 
@@ -239,9 +251,12 @@ export function validate({ rawText, candidateDir, repoRoot }) {
   if (diffErrors.length) return refuse(diffErrors.join('; '));
 
   for (const rel of changed) {
-    if (SECRET.test(fs.readFileSync(path.join(candidateDir, rel), 'utf8'))) {
+    const edited = fs.readFileSync(path.join(candidateDir, rel), 'utf8');
+    if (SECRET.test(edited)) {
       return { result: null, fatal: `${rel} contains something shaped like a credential; nothing published` };
     }
+    const added = newLinks(fs.readFileSync(path.join(docsDir, rel), 'utf8'), edited);
+    if (added.length) return refuse(`${rel} adds links not in the original page: ${added.join(', ')}`);
   }
 
   const listed = [...decision.files].sort();

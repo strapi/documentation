@@ -88,6 +88,27 @@ test('refuses more than 50 changed lines and leaves the checkout clean', () => {
   assert.equal(fs.readFileSync(path.join(docs, PAGE), 'utf8'), ORIGINAL);
 });
 
+test('refuses an edit that adds a link, in any form', () => {
+  for (const link of ['https://example.com/x', '[docs](http://example.com)', '<a href="//example.com">x</a>', '[x](//example.com)']) {
+    const { repo, docs, candidate } = fixture();
+    fs.writeFileSync(path.join(candidate, PAGE), ORIGINAL + `See ${link}.\n`);
+    const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+    assert.equal(result.decision, 'needs-writing', link);
+    assert.match(result.refused, /adds links/, link);
+    assert.equal(fs.readFileSync(path.join(docs, PAGE), 'utf8'), ORIGINAL, link);
+  }
+});
+
+test('accepts an edit that keeps an existing link or adds a relative one', () => {
+  const { repo, docs, candidate } = fixture();
+  const withLink = '# Sample\n\nSee https://docs.strapi.io/cms/quick-start.\nLine two.\n';
+  fs.writeFileSync(path.join(docs, PAGE), withLink);
+  execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'link'], { cwd: repo });
+  fs.writeFileSync(path.join(candidate, PAGE), withLink.replace('Line two.', 'Line two, see [setup](/cms/setup) and https://docs.strapi.io/cms/quick-start.'));
+  const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+  assert.equal(result.decision, 'create-pr', result.refused);
+});
+
 test('refuses create-pr with no change', () => {
   const { repo, candidate } = fixture();
   const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
