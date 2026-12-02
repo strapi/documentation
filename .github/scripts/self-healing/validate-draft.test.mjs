@@ -109,6 +109,92 @@ test('refuses public text that pings, links or references issues', () => {
   assert.match(run(f, drafted({ summary: 'This PR adds https://example.com' })).reason, /link/);
 });
 
+test('refuses an edit or a new page that fails the auto-merge text rules', () => {
+  for (const [line, why] of [
+    ['Set it to {count}.', /MDX would run.*braces/],
+    ['<script>alert(1)</script>', /MDX would run.*tag/],
+    ['[x](javascript:alert(1))', /MDX would run.*script URL/],
+    ['<span onclick="x()">x</span>', /MDX would run.*event handler/],
+    ['See [x](https://strapi.io.example.org/x).', /external link.*strapi\.io\.example\.org/],
+    ['See [x](//example.org/x).', /external link/],
+  ]) {
+    let f = fixture();
+    fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + line + '\n');
+    let r = run(f, drafted());
+    assert.equal(r.status, 'refused', line);
+    assert.match(r.reason, why, line);
+    assert.equal(fs.readFileSync(path.join(f.docs, PAGE), 'utf8'), ORIGINAL, line);
+
+    f = fixture();
+    const page = 'cms/features/new.md';
+    fs.writeFileSync(path.join(f.candidate, page), '# New\n\n' + line + '\n');
+    r = run(f, drafted({ files: [page] }));
+    assert.equal(r.status, 'refused', `new page: ${line}`);
+    assert.match(r.reason, why, `new page: ${line}`);
+    assert.equal(fs.existsSync(path.join(f.docs, page)), false, `new page: ${line}`);
+  }
+});
+
+test('refuses a page with a NUL byte, invalid UTF-8, or no line diff', () => {
+  let f = fixture();
+  fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + '<script>x</script>\0\n');
+  assert.match(run(f, drafted()).reason, /NUL byte/);
+  assert.equal(fs.readFileSync(path.join(f.docs, PAGE), 'utf8'), ORIGINAL);
+
+  f = fixture();
+  fs.writeFileSync(path.join(f.candidate, PAGE), Buffer.concat([Buffer.from(ORIGINAL), Buffer.from([0xff, 0x0a])]));
+  assert.match(run(f, drafted()).reason, /not valid UTF-8/);
+
+  // An original git treats as binary: the edit cannot be diffed line by line.
+  f = fixture();
+  fs.writeFileSync(path.join(f.docs, PAGE), ORIGINAL + '\0\n');
+  execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'bin'], { cwd: f.repo });
+  fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + '<script>x</script>\n');
+  assert.match(run(f, drafted()).reason, /could not be compared/);
+});
+
+test('refuses a new page with a script tag without calling git', () => {
+  const f = fixture();
+  const page = 'cms/features/new.md';
+  fs.writeFileSync(path.join(f.candidate, page), '# New\n\n<script>alert(1)</script>\n');
+  const savedPath = process.env.PATH;
+  process.env.PATH = '';
+  let r;
+  try {
+    r = run(f, drafted({ files: [page] }));
+  } finally {
+    process.env.PATH = savedPath;
+  }
+  assert.equal(r.status, 'refused');
+  assert.match(r.reason, /MDX would run.*tag/);
+  assert.equal(fs.existsSync(path.join(f.docs, page)), false);
+});
+
+test('ignores lines the draft did not add', () => {
+  const f = fixture();
+  const withBraces = '# Sample\n\nOld {value} and https://example.com.\n';
+  fs.writeFileSync(path.join(f.docs, PAGE), withBraces);
+  execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'old'], { cwd: f.repo });
+  fs.writeFileSync(path.join(f.candidate, PAGE), withBraces + 'New line.\n');
+  const r = run(f, drafted());
+  assert.equal(r.status, 'ok', r.reason);
+});
+
+test('accepts plain Markdown, code, heading IDs and allowed links', () => {
+  const f = fixture();
+  const added = [
+    '## Options {#options}',
+    'Use `{ "a": 1 }` and **bold** text, see [docs](https://docs.strapi.io/cms/quick-start).',
+    'Source: https://github.com/strapi/strapi and https://www.strapi.io.',
+    '```js',
+    'const x = { onclick: 1 };',
+    '```',
+  ].join('\n');
+  fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + added + '\n');
+  const r = run(f, drafted());
+  assert.equal(r.status, 'ok', r.reason);
+});
+
 test('refuses too many changed lines and leaves the checkout clean', () => {
   const f = fixture();
   fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + 'x\n'.repeat(1501));

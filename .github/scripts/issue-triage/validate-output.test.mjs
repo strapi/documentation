@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { validate, validateDecision, branchPrefix } from './validate-output.mjs';
+import { textRuleProblem } from '../lib/text-rules.mjs';
 
 const PAGE = 'cms/features/sample.md';
 const ORIGINAL = '# Sample\n\nLine one.\nLine two.\n';
@@ -107,6 +108,79 @@ test('accepts an edit that keeps an existing link or adds a relative one', () =>
   fs.writeFileSync(path.join(candidate, PAGE), withLink.replace('Line two.', 'Line two, see [setup](/cms/setup) and https://docs.strapi.io/cms/quick-start.'));
   const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
   assert.equal(result.decision, 'create-pr', result.refused);
+});
+
+test('refuses an edit that fails the auto-merge text rules', () => {
+  for (const [line, why] of [
+    ['Set it to {count}.', /MDX would run.*braces/],
+    ['<script>alert(1)</script>', /MDX would run.*tag/],
+    ['[x](javascript:alert(1))', /MDX would run.*script URL/],
+    ['<span onclick="x()">x</span>', /MDX would run.*event handler/],
+  ]) {
+    const { repo, docs, candidate } = fixture();
+    fs.writeFileSync(path.join(candidate, PAGE), ORIGINAL + line + '\n');
+    const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+    assert.equal(result.decision, 'needs-writing', line);
+    assert.match(result.refused, why, line);
+    assert.equal(fs.readFileSync(path.join(docs, PAGE), 'utf8'), ORIGINAL, line);
+  }
+});
+
+test('refuses an added external link', () => {
+  const { repo, candidate } = fixture();
+  fs.writeFileSync(path.join(candidate, PAGE), ORIGINAL + 'See https://strapi.io.example.org/x.\n');
+  const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+  assert.equal(result.decision, 'needs-writing');
+  assert.match(result.refused, /adds links|external link/);
+});
+
+test('accepts plain Markdown, code, and heading IDs under the text rules', () => {
+  const { repo, candidate } = fixture();
+  const added = [
+    '## Options {#options}',
+    'Use `{ "a": 1 }` and **bold** text.',
+    '```js',
+    'const x = { onclick: 1 }; // see https://example.com',
+    '```',
+  ].join('\n');
+  fs.writeFileSync(path.join(candidate, PAGE), ORIGINAL + added + '\n');
+  const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+  assert.equal(result.decision, 'needs-writing');
+  // Rejected for the new link only (issue triage adds no links), not for MDX.
+  assert.match(result.refused, /adds links/);
+  assert.doesNotMatch(result.refused, /MDX/);
+
+  const g = fixture();
+  fs.writeFileSync(path.join(g.candidate, PAGE), ORIGINAL + added.replace(' // see https://example.com', '') + '\n');
+  const ok = validate({ rawText: JSON.stringify(createPr()), candidateDir: g.candidate, repoRoot: g.repo });
+  assert.equal(ok.result.decision, 'create-pr', ok.result.refused);
+});
+
+test('refuses an edit with a NUL byte or invalid UTF-8', () => {
+  for (const [tail, why] of [
+    [Buffer.from('<script>x</script>\0\n'), /NUL byte/],
+    [Buffer.from([0x3c, 0x73, 0xff, 0x0a]), /not valid UTF-8/],
+  ]) {
+    const { repo, docs, candidate } = fixture();
+    fs.writeFileSync(path.join(candidate, PAGE), Buffer.concat([Buffer.from(ORIGINAL), tail]));
+    const { result } = validate({ rawText: JSON.stringify(createPr()), candidateDir: candidate, repoRoot: repo });
+    assert.equal(result.decision, 'needs-writing');
+    assert.match(result.refused, why);
+    assert.equal(fs.readFileSync(path.join(docs, PAGE), 'utf8'), ORIGINAL);
+  }
+});
+
+test('text rules check every line of a new page without calling git', () => {
+  const { candidate } = fixture();
+  const page = path.join(candidate, 'cms', 'new.md');
+  fs.writeFileSync(page, '# New\n\n<script>alert(1)</script>\n');
+  const savedPath = process.env.PATH;
+  process.env.PATH = '';
+  try {
+    assert.match(textRuleProblem(null, page), /MDX would run.*tag/);
+  } finally {
+    process.env.PATH = savedPath;
+  }
 });
 
 test('refuses create-pr with no change', () => {

@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { textRuleProblem } from '../lib/text-rules.mjs';
 
 export const LIMITS = {
   maxFiles: 3,
@@ -257,6 +258,8 @@ export function validate({ rawText, candidateDir, repoRoot }) {
     }
     const added = newLinks(fs.readFileSync(path.join(docsDir, rel), 'utf8'), edited);
     if (added.length) return refuse(`${rel} adds links not in the original page: ${added.join(', ')}`);
+    const problem = textRuleProblem(path.join(docsDir, rel), path.join(candidateDir, rel));
+    if (problem) return refuse(`${rel} ${problem}`);
   }
 
   const listed = [...decision.files].sort();

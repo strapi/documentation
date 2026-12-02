@@ -13,6 +13,8 @@
 #
 # Fences are tracked over the whole file at the PR's head, not over the diff:
 # a hunk can start inside a code block whose opening fence it does not show.
+#
+# Mirrored in ../lib/text-rules.mjs.
 
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

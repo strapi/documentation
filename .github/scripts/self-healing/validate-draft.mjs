@@ -30,6 +30,7 @@ import {
   branchPrefix,
   walk,
 } from '../issue-triage/validate-output.mjs';
+import { textRuleProblem } from '../lib/text-rules.mjs';
 
 export const LIMITS = {
   maxFiles: 10,
@@ -161,6 +162,12 @@ export function validateDraft({ rawText, candidateDir, repoRoot, number }) {
     if (SECRET.test(fs.readFileSync(path.join(candidateDir, rel), 'utf8'))) {
       return result('refused', `${rel} contains something shaped like a credential`);
     }
+  }
+
+  for (const rel of files) {
+    const original = changed.includes(rel) ? path.join(docsDir, rel) : null;
+    const problem = textRuleProblem(original, path.join(candidateDir, rel));
+    if (problem) return result('refused', `${rel} ${problem}`);
   }
 
   for (const rel of files) {
