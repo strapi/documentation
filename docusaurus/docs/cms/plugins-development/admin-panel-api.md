@@ -5,7 +5,7 @@ pagination_prev: cms/plugins-development/plugin-sdk
 pagination_next: cms/plugins-development/admin-navigation-settings
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
-description: Overview of the Admin Panel API for Strapi plugins, with entry file, lifecycle hooks, and available actions for customizing the admin panel UI.
+description: Overview of the Admin Panel API for Strapi plugins, with entry file, lifecycle hooks, and available actions for customizing the admin panel UI and the requests it sends.
 tags:
 - admin panel
 - admin panel customization
@@ -21,7 +21,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 # Admin Panel API for plugins: An overview
 
 <Tldr>
-The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions.
+The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends.
 </Tldr>
 
 A Strapi plugin can interact with both the back end and the front end of a Strapi application. The Admin Panel API covers the front-end part: it allows a plugin to customize Strapi's [admin panel](/cms/intro). The admin panel is a <ExternalLink to="https://reactjs.org/" text="React"/> application, and each plugin contributes its own React application to it. Customization consists of editing an [entry file](#entry-file) to export the required interface and choosing which [actions](#available-actions) to perform.
@@ -54,6 +54,7 @@ Within the `register()` function, a plugin can:
 * [create a new settings section](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section)
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
+* add headers to the requests sent to the Strapi server (see [Request headers](/cms/plugins-development/admin-request-headers))
 
 **Example:**
 
@@ -227,6 +228,7 @@ Use the following table to find which function to use and where to declare it. C
 | Add columns and filters to Settings lists | [`registerHook()`](/cms/plugins-development/list-extensions) | [`bootstrap()`](#bootstrap) |
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
+| Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
 <br/>
@@ -241,6 +243,7 @@ Click on any of the following cards to get more details about a specific topic:
 <CustomDocCard icon="funnel" title="Settings list columns and filters" description="Add columns and filters to the API tokens, roles, users, and audit logs lists in Settings." link="/cms/plugins-development/list-extensions" />
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
+<CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />
 </CustomDocCardsWrapper>
 
 :::tip Replacing the WYSIWYG
@@ -254,3 +257,4 @@ All variables defined in a `.env` file and prefixed by `STRAPI_ADMIN_` are avail
 
 This dotenv exposure does not apply to Strapi Cloud projects.
 :::
+
