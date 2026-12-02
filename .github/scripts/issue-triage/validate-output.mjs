@@ -34,11 +34,11 @@ export const LIMITS = {
 export const DECISIONS = ['create-pr', 'needs-writing', 'not-docs'];
 export const NOT_DOCS_KINDS = ['product', 'feature-request', 'usage-question', 'injection'];
 
-const DOC_PATH = /^(?!.*(?:^|\/)\.)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9/_.-]*\.mdx?$/;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const DOC_PATH = /^(?!.*(?:^|\/)\.)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9/_.-]*\.mdx?$/;
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Strings shaped like API keys or GitHub tokens. Output containing one is not
 // published.
-const SECRET = /(sk-ant-[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/;
+export const SECRET = /(sk-ant-[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/;
 // Public text (PR title, PR body) must not ping people, reference or close
 // other issues, or carry links.
 const PUBLIC_TEXT_FORBIDDEN = [
@@ -60,7 +60,7 @@ export function newLinks(original, edited) {
   return [...new Set(edited.match(LINK) ?? [])].filter((l) => !before.has(l));
 }
 
-function stripControl(s, { keepNewlines = false } = {}) {
+export function stripControl(s, { keepNewlines = false } = {}) {
   const re = keepNewlines ? /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g
                           : /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
   return s.replace(re, keepNewlines ? '' : ' ');
@@ -70,7 +70,7 @@ function str(value) {
   return typeof value === 'string' ? value : '';
 }
 
-function publicTextProblem(text) {
+export function publicTextProblem(text) {
   for (const [re, why] of PUBLIC_TEXT_FORBIDDEN) {
     if (re.test(text)) return why;
   }
@@ -154,7 +154,7 @@ export function validateDecision(raw) {
   return { decision: out, errors };
 }
 
-function walk(dir, base = dir, acc = []) {
+export function walk(dir, base = dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     const rel = path.relative(base, full).split(path.sep).join('/');
