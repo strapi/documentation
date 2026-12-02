@@ -5,7 +5,7 @@ pagination_prev: cms/plugins-development/plugin-sdk
 pagination_next: cms/plugins-development/admin-navigation-settings
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
-description: Overview of the Admin Panel API for Strapi plugins, with entry file, lifecycle hooks, and available actions for customizing the admin panel UI.
+description: Overview of the Admin Panel API for Strapi plugins, with entry file, lifecycle hooks, and available actions for customizing the admin panel UI and the requests it sends.
 tags:
 - admin panel
 - admin panel customization
@@ -21,7 +21,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 # Admin Panel API for plugins: An overview
 
 <Tldr>
-The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions.
+The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends.
 </Tldr>
 
 A Strapi plugin can interact with both the back end and the front end of a Strapi application. The Admin Panel API covers the front-end part: it allows a plugin to customize Strapi's [admin panel](/cms/intro). The admin panel is a <ExternalLink to="https://reactjs.org/" text="React"/> application, and each plugin contributes its own React application to it. Customization consists of editing an [entry file](#entry-file) to export the required interface and choosing which [actions](#available-actions) to perform.
@@ -54,6 +54,7 @@ Within the `register()` function, a plugin can:
 * [create a new settings section](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section)
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
+* add headers to the requests sent to the Strapi server (see [Request headers](#request-headers))
 
 **Example:**
 
