@@ -2794,6 +2794,16 @@
       "number": 28123,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3736",
       "added": "2026-12-01"
+    },
+    {
+      "number": 28903,
+      "reason": "Triage: bug fix: schema corrected to match handler behavior already in place",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28836,
+      "reason": "Triage: bug fix: restores functionality for array-based API routers that was crashing",
+      "added": "2026-12-02"
     }
   ]
 }
