@@ -11,7 +11,7 @@
   },
   "issue-to-pr": {
     "assignee": "pwizla",
-    "labels": ["auto-doc-healing"],
+    "labels": ["issue-to-pr"],
     "title_prefix": ""
   }
 }
