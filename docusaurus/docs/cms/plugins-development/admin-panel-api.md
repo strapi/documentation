@@ -256,7 +256,7 @@ This dotenv exposure does not apply to Strapi Cloud projects.
 
 ## Request headers {#request-headers}
 
-A plugin can add headers to the requests that the admin panel sends to the Strapi server, for example the space a browser tab works in. The plugin registers a provider: a function that returns the headers to add.
+A plugin can add headers to the requests that the admin panel sends to the Strapi server, for example to tell the server which context the current browser tab works in. To do so, the plugin registers a provider: a function that returns the headers to add.
 
 :::caution
 This API is unstable: it can change in a minor release.
@@ -268,9 +268,12 @@ This API is unstable: it can change in a minor release.
 ```js title="my-plugin/admin/src/index.js"
 export default {
   register(app) {
+    // getCurrentContext() stands for the plugin's own logic
     const removeHeaders = app.unstable_addRequestHeaders(() => ({
-      'x-strapi-space': getSelectedSpace(),
+      'x-my-plugin-context': getCurrentContext(),
     }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
   },
 };
 ```
@@ -283,9 +286,12 @@ import type { StrapiApp } from '@strapi/admin/strapi-admin';
 
 export default {
   register(app: StrapiApp) {
+    // getCurrentContext() stands for the plugin's own logic
     const removeHeaders = app.unstable_addRequestHeaders(() => ({
-      'x-strapi-space': getSelectedSpace(),
+      'x-my-plugin-context': getCurrentContext(),
     }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
   },
 };
 ```
@@ -293,34 +299,16 @@ export default {
 </TabItem>
 </Tabs>
 
-`unstable_addRequestHeaders()` returns a function that removes the provider. The same function and `unstable_getRequestHeaders()` are also exported from `@strapi/admin/strapi-admin`, for code that does not call `app.unstable_addRequestHeaders()` directly.
+`unstable_addRequestHeaders()` returns a function that removes the provider.
 
-### Which requests get the headers
+`unstable_addRequestHeaders()`, `unstable_getRequestHeaders()`, and `RequestHeadersError` can also be imported from `@strapi/strapi/admin`. `unstable_getRequestHeaders()` returns the provider headers as a `Headers` object, for requests that don't go through the fetch client (see [Affected requests](#affected-requests)).
 
-* Every request made through the fetch client: `get()`, `post()`, `put()` and `del()` of `getFetchClient()` and `useFetchClient()` (see [Fetch client](/cms/plugins-development/admin-fetch-client)). The RTK Query `adminApi` uses the fetch client in its base query, so its endpoints get the headers too.
-* Media Library uploads. They don't use the fetch client, so they call `unstable_getRequestHeaders()` directly.
+### CORS configuration
 
-Login, logout, and other pre-login requests (for example `/admin/login` or `/admin/register`) don't get the headers: they carry no context such as a space, so a failing provider can't block a login or a logout.
+When the admin panel is served from a different origin than the server (see [Deploy on different servers](/cms/configurations/admin-panel#deploy-on-different-servers)), the browser blocks the requests unless the header names are listed in the `headers` option of the [`strapi::cors` middleware](/cms/configurations/middlewares#cors):
 
-### How the headers are merged
-
-The fetch client builds the request headers in this order, with a later source replacing an earlier one that has the same name (header names are case-insensitive):
-
-1. The defaults: `Authorization`, plus `Accept` and `Content-Type` except for a `get()` with a `responseType` other than `json`.
-2. The provider headers, in the order the providers were registered.
-3. The `headers` option of the call.
-
-A provider can't replace `Authorization`, `Content-Type` or `Accept`. A value of `undefined` or `null` only skips that provider's entry for the header: the request still carries the value from an earlier provider, or goes out with no value for that header if none exists.
-
-The provider is read once per call, before any retry. A retry after a 401 response sends the same values as the first attempt, so a write cannot move to another space while the token refreshes.
-
-### Error handling
-
-If a provider throws, or returns a header name or value the browser cannot send (for example a non-Latin-1 value, or a result that is not a plain object), the request fails with a `RequestHeadersError` and is not sent. Sending the request without the header could run it in the wrong context, for example the default space.
-
-### CORS
-
-When the admin panel is hosted on another origin than the server, add the header names to the `headers` option of the `strapi::cors` middleware, or the browser blocks the requests:
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
 
 ```js title="config/middlewares.js"
 module.exports = [
@@ -328,11 +316,68 @@ module.exports = [
   {
     name: 'strapi::cors',
     config: {
-      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-strapi-space'],
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
     },
   },
   // ...
 ];
 ```
 
-This option replaces the default list instead of adding to it, so keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`) in the list.
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="config/middlewares.ts"
+export default [
+  // ...
+  {
+    name: 'strapi::cors',
+    config: {
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+    },
+  },
+  // ...
+];
+```
+
+</TabItem>
+</Tabs>
+
+This option replaces the default list instead of adding to it. Keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`) in the list.
+
+### Affected requests
+
+The headers are added to:
+
+* Every request made through the fetch client: `get()`, `post()`, `put()`, and `del()` of `getFetchClient()` and `useFetchClient()` (see [Fetch client](/cms/plugins-development/admin-fetch-client)). The Redux Toolkit Query (RTK Query) `adminApi` uses the fetch client in its base query, so its endpoints get the headers too.
+* Media Library uploads. They don't use the fetch client, so they call `unstable_getRequestHeaders()` directly.
+
+The headers are not added to:
+
+* Login, logout, and other pre-login requests, for example `/admin/login` or `/admin/register`. These requests carry no context, so a failing provider can't block a login or a logout.
+* Requests sent with a plain `fetch()` or `XMLHttpRequest`, including the plugin's own requests. To add the headers to such a request, call `unstable_getRequestHeaders()` and pass the returned `Headers` object to the request.
+
+### Header merging
+
+The fetch client builds the request headers in the following order. A later source replaces an earlier one with the same name, and header names are case-insensitive:
+
+1. The defaults: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`.
+2. The provider headers, in the order the providers were registered.
+3. The `headers` option of the call.
+
+A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value of `undefined` or `null` skips only that provider's entry for the header. The request then keeps the value from an earlier provider, or has no value for that header if none exists.
+
+The provider is read once per call, before any retry. A retry after a 401 response therefore sends the same values as the first attempt, so a request can't switch context while the token refreshes.
+
+### Error handling {#request-headers-errors}
+
+The request fails with a `RequestHeadersError` and is not sent when a provider:
+
+* throws an error,
+* returns something other than a plain object, for example a promise from an `async` function,
+* or returns an invalid header name or value, for example a value that is not a string, is not Latin-1, or contains a line break.
+
+The request is not sent because, without the header, the server could run it in the wrong context.
+
+A forbidden header name, such as `Cookie` or `Origin`, does not cause an error: the browser drops the header silently.
+
+`isFetchError()` returns `false` for a `RequestHeadersError`. With RTK Query endpoints, the error is serialized, so check its `name` property (`'RequestHeadersError'`) instead of using `instanceof`.
