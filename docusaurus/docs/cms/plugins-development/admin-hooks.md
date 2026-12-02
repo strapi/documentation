@@ -2,7 +2,7 @@
 title: Admin hooks
 description: Create and register hooks in Strapi plugins to let other plugins add personalized behavior to your application.
 pagination_prev: cms/plugins-development/admin-redux-store
-pagination_next: cms/plugins-development/admin-localization
+pagination_next: cms/plugins-development/list-extensions
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel
@@ -157,7 +157,7 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views.
+Strapi includes predefined hooks for the Content Manager's List and Edit views. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions).
 
 ### `INJECT-COLUMN-IN-TABLE`
 
