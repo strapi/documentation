@@ -2859,6 +2859,11 @@
       "number": 28900,
       "reason": "Router: Documentation already updated in HTTP request path architecture docs explaining new Strategy type exports and type inference behavior",
       "added": "2026-12-02"
+    },
+    {
+      "number": 28904,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3741",
+      "added": "2026-12-02"
     }
   ]
 }
