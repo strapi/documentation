@@ -3,7 +3,7 @@ title: Admin fetch client
 description: Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient.
 sidebar_label: Fetch client
 pagination_prev: cms/plugins-development/admin-localization
-pagination_next: cms/plugins-development/server-api
+pagination_next: cms/plugins-development/admin-request-headers
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel
@@ -185,7 +185,7 @@ All methods accept an options object as their last argument:
 | Option | Type | Description |
 |---|---|---|
 | `params` | `object` | Query string parameters. Serialized automatically. |
-| `headers` | `Record<string, string>` | Additional request headers. Merged with the defaults and the [provider headers](/cms/plugins-development/admin-panel-api#header-merging), and replaces them on matching names. |
+| `headers` | `Record<string, string>` | Additional request headers. Merged with the defaults and the [provider headers](/cms/plugins-development/admin-request-headers#header-merging), and replaces them on matching names. |
 | `signal` | `AbortSignal` | Used to cancel requests. `useFetchClient` provides one automatically. |
 | `validateStatus` | `(status: number) => boolean \| null` | Custom function that determines which HTTP statuses should throw. |
 | `responseType` | `'json' \| 'blob' \| 'text' \| 'arrayBuffer'` | Controls response parsing (see [Response types](#response-types)). Only effective on `get`. |
@@ -309,7 +309,7 @@ const MyComponent = () => {
 </TabItem>
 </Tabs>
 
-When a [request header provider](/cms/plugins-development/admin-panel-api#request-headers) fails, the request is not sent and fails with a `RequestHeadersError` instead of a `FetchError` (see [Error handling for request headers](/cms/plugins-development/admin-panel-api#request-headers-errors)). `isFetchError()` returns `false` for this error.
+When a [request header provider](/cms/plugins-development/admin-request-headers) fails, the request is not sent and fails with a `RequestHeadersError` instead of a `FetchError` (see [Error handling for request headers](/cms/plugins-development/admin-request-headers#error-handling)). `isFetchError()` returns `false` for this error.
 
 :::note
 When a request returns a 401 status, the fetch client automatically refreshes the authentication token and retries the request before throwing an error. This automatic retry does not apply to authentication endpoints themselves.

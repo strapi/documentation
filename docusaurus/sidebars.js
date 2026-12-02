@@ -584,6 +584,11 @@ const sidebars = {
               id: 'cms/plugins-development/admin-fetch-client',
               label: 'Fetch client',
             },
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/admin-request-headers',
+              label: 'Request headers',
+            },
           ],
         },
         {
