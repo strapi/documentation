@@ -61,7 +61,6 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 
 #### Repository
 - [Split llms.txt into a section index and per-section llms.txt files](https://github.com/strapi/documentation/pull/3733)
-- [Mark llms files as generated to hide from PR diffs](https://github.com/strapi/documentation/pull/3058)
 
 ### <Icon name='broom' /> Chore, fixes, typos, and other improvements
 
