@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["prs"],
+  "properties": {
+    "prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "decision"],
+        "properties": {
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "decision": { "type": "string", "enum": ["has_targets", "skip", "ask_user"] },
+          "complexity": { "type": "string", "enum": ["micro", "full", ""] },
+          "reason": { "type": "string" },
+          "targets_yaml": { "type": "string" }
+        }
+      }
+    }
+  }
+}

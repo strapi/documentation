@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["status"],
+  "properties": {
+    "status": { "type": "string", "enum": ["drafted", "error"] },
+    "error": { "type": "string" },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "branch_slug": { "type": "string" },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "string" }
+  }
+}

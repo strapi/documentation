@@ -27,18 +27,23 @@ require_pr_number "$PR"
 
 DIFF=$(pr_diff "$PR") || unknown "cannot read the diff of $REPO#$PR"
 
+# Mirrored in ../lib/text-rules.mjs.
 FOUND=$(echo "$DIFF" | awk -v allowed="$ALLOWED_HOSTS" '
+  BEGIN {
+    url_re = "(https?:|//)[^] \")><\047`]+"
+    allowed_re = "^(https?:)?//(www[.])?(" allowed ")(:[0-9]+)?([/?#]|$)"
+  }
   /^diff --git/ { skip = ($0 ~ /llms.*\.txt/); next }
   skip { next }
   /^\+\+\+/ { next }
   /^\+/ {
-    line = substr($0, 2)
-    rest = line
-    # Report every http(s) URL on the line that is not on an allowed host.
-    while (match(rest, /https?:\/\/[^ ")><\]]+/)) {
+    rest = tolower(substr($0, 2))
+    # Report every URL on the line that is not on an allowed host.
+    while (match(rest, url_re)) {
       url = substr(rest, RSTART, RLENGTH)
       rest = substr(rest, RSTART + RLENGTH)
-      if (url !~ ("^https?://(www\\.)?(" allowed ")")) { print url }
+      sub(/[.,;:!?]+$/, "", url)
+      if (url !~ allowed_re) { print url }
     }
   }
 ')

@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "required": ["prs"],
+  "properties": {
+    "prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "triage"],
+        "properties": {
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "triage": { "type": "string", "enum": ["yes", "no"] },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

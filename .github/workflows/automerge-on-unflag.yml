@@ -56,7 +56,8 @@ jobs:
       - name: Check the PR is a merge candidate
         id: scope
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          # Reading labels only: the workflow's token, with `pull-requests: read`.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
         shell: bash {0}
         run: |
@@ -105,6 +106,7 @@ jobs:
           # one at the end of `unflag-released-prs.yml`.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
         shell: bash {0}
         run: |
           set -uo pipefail
@@ -152,7 +154,7 @@ jobs:
           {
             echo "## Auto-merge triggered by an unflag"
             echo ""
-            echo "\`flag: merge pending release\` came off [#$PR](${{ github.event.pull_request.html_url }})."
+            echo "\`flag: merge pending release\` came off [#$PR]($PR_URL)."
             echo ""
             echo "\`automerge-cron.yml\` was dispatched rather than waiting for the 08:00 UTC run."
             echo "It keeps all of its own gates, so this does not merge anything by itself."

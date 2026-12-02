@@ -62,6 +62,12 @@ env:
   # still block the merge through block-labeled-prs.yml.
   APPROVED_LABEL: 'automerge: approved by piwi'
   SCOPE_LABEL: auto-doc-healing
+  # The account behind PAT_TOKEN_PIWI, which the self-healing pipeline opens its
+  # PRs with. Same value as in automerge-cron.yml.
+  PIPELINE_AUTHOR: pwizla
+  # Commit status recording the verdict on the exact head commit it was reached
+  # on. automerge-cron.yml merges only a head that carries a success here.
+  STATUS_CONTEXT: 'automerge/eligibility'
   QUIET_PERIOD_MINUTES: 5
   # Only used to tell the maintainer when the merge will happen. The cron owns
   # the actual quarantine; this copy must be kept in step with the value in
@@ -86,17 +92,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          SENDER: ${{ github.event.sender.login }}
         run: |
           set -euo pipefail
 
           # Only pipeline output is in scope. Community and contributor PRs are
           # reviewed by a human, permanently — that is not a limitation of the
           # gate, it is a decision about what should stay human.
-          LABELS=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name] | join("\n")')
+          INFO=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels,author,isCrossRepository,headRefOid)
+          LABELS=$(jq -r '[.labels[].name] | join("\n")' <<< "$INFO")
+          AUTHOR=$(jq -r '.author.login' <<< "$INFO")
+          CROSS=$(jq -r '.isCrossRepository' <<< "$INFO")
+          HEAD_SHA=$(jq -r '.headRefOid' <<< "$INFO")
+          echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
-          if ! echo "$LABELS" | grep -Fxq "$SCOPE_LABEL"; then
-            echo "PR #$PR does not carry '$SCOPE_LABEL' — out of scope"
+          if ! echo "$LABELS" | grep -Fxq "$SCOPE_LABEL" || [ "$AUTHOR" != "$PIPELINE_AUTHOR" ] || [ "$CROSS" != "false" ]; then
+            echo "PR #$PR is not a pipeline PR (label, author or fork) — out of scope"
             echo "in_scope=false" >> "$GITHUB_OUTPUT"
+            # An eligibility label on a PR out of scope can only have been added
+            # by hand. Nothing here ever judged it, so it goes.
+            if echo "$LABELS" | grep -Fxq "$ELIGIBLE_LABEL"; then
+              gh api --method DELETE --silent \
+                "repos/$GITHUB_REPOSITORY/issues/$PR/labels/$(jq -rn --arg l "$ELIGIBLE_LABEL" '$l|@uri')"
+              echo "Removed '$ELIGIBLE_LABEL' from an out-of-scope PR"
+            fi
             exit 0
           fi
 
@@ -109,6 +130,17 @@ jobs:
             echo "PR #$PR carries '$APPROVED_LABEL' — form checks skipped"
             echo "in_scope=false" >> "$GITHUB_OUTPUT"
             echo "approved=true" >> "$GITHUB_OUTPUT"
+
+            # The approval covers the head commit the maintainer read, so it is
+            # pinned to that commit at the moment the label goes on, and only
+            # when the maintainer is the one adding it. A later push leaves the
+            # new head without the status, and the cron holds the PR until the
+            # label is applied again.
+            if [ "$EVENT_ACTION" = "labeled" ] && [ "$EVENT_LABEL" = "$APPROVED_LABEL" ] && [ "$SENDER" = "$PIPELINE_AUTHOR" ]; then
+              gh api --method POST --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+                -f state=success -f context="$STATUS_CONTEXT" -f description="Approved by the maintainer"
+              echo "Approval recorded on $HEAD_SHA"
+            fi
 
             # The approval is the human review that label asked for.
             if echo "$LABELS" | grep -Fxq "$REVIEW_LABEL"; then
@@ -127,6 +159,9 @@ jobs:
               echo "The quarantine, the required CI checks and the absence period"
               echo "still apply. To stop the merge, remove that label or add"
               echo "\`flag: don't merge\`."
+              echo ""
+              echo "The approval covers the head commit at the time the label was"
+              echo "added. After a new push, apply the label again."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -160,7 +195,7 @@ jobs:
         if: steps.scope.outputs.in_scope == 'true'
         id: checks
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTOMERGE_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
         # A check exiting 1 is this step's normal output — it means a criterion
@@ -195,6 +230,7 @@ jobs:
             check-no-content-removal
             check-no-import
             check-no-em-dash
+            check-no-executable-mdx
           )
 
           VIOLATED=""
@@ -304,9 +340,27 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
           ELIGIBLE: ${{ steps.checks.outputs.eligible }}
+          EVALUATED_SHA: ${{ steps.scope.outputs.head_sha }}
         shell: bash {0}
         run: |
           set -uo pipefail
+
+          # Pin the verdict to the commit it was reached on. If the head moved
+          # while the checks ran, the verdict is about a commit that is no longer
+          # the head: record nothing, the push has started a new evaluation.
+          HEAD_NOW=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq '.headRefOid')
+          if [ "$HEAD_NOW" = "$EVALUATED_SHA" ]; then
+            if [ "$ELIGIBLE" = "true" ]; then
+              STATE=success DESCRIPTION="Form checks passed"
+            else
+              STATE=failure DESCRIPTION="Form checks failed"
+            fi
+            gh api --method POST --silent "repos/$GITHUB_REPOSITORY/statuses/$EVALUATED_SHA" \
+              -f state="$STATE" -f context="$STATUS_CONTEXT" -f description="$DESCRIPTION"
+            echo "Status '$STATE' recorded on $EVALUATED_SHA"
+          else
+            echo "::warning::Head moved during evaluation ($EVALUATED_SHA -> $HEAD_NOW), no status recorded"
+          fi
 
           # The label always reflects the most recent evaluation. That is what
           # lets the cron stay simple: it trusts the label for form and only
@@ -383,7 +437,7 @@ jobs:
       - name: Post the veto window to Slack
         if: steps.label.outputs.newly_eligible == 'true' && github.event_name != 'workflow_dispatch'
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL: ${{ secrets.SLACK_DOCUMENTATION_OPS_CHANNEL_ID }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
@@ -407,7 +461,8 @@ jobs:
             | sed 's|^docusaurus/docs/||')
           SOURCE=$(echo "$META" | jq -r '.body' | grep -oE 'strapi/strapi/pull/[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
 
-          SHORT_TITLE=$(printf '%s' "$TITLE" | cut -c1-70)
+          # Escaped for Slack, so the title renders as text.
+          SHORT_TITLE=$(printf '%s' "$TITLE" | cut -c1-70 | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
           if [ "${#TITLE}" -gt 70 ]; then SHORT_TITLE="${SHORT_TITLE}…"; fi
 
           # Slack link syntax is <url|text>, not Markdown.

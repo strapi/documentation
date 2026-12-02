@@ -73,14 +73,23 @@ jobs:
         working-directory: ./docusaurus
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          # Through the environment, never interpolated into the script: the
+          # value is free text typed at dispatch time.
+          MILESTONE: ${{ inputs.milestone }}
         run: |
           set -euo pipefail
 
+          # Milestone titles are versions such as 7.5.0, v6.0.0 or 6.5.0-beta.1.
+          if ! [[ "$MILESTONE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::'$MILESTONE' does not look like a milestone title (letters, digits, dots, hyphens, underscores)"
+            exit 1
+          fi
+
           node scripts/badges/update-sidebar-badges.js \
-            --milestone "${{ inputs.milestone }}" | tee /tmp/badges.log
+            --milestone "$MILESTONE" | tee /tmp/badges.log
 
           {
-            echo '### Sidebar badges for ${{ inputs.milestone }}'
+            echo "### Sidebar badges for $MILESTONE"
             echo ''
             echo '```'
             cat /tmp/badges.log

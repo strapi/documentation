@@ -20,23 +20,35 @@ on:
           - needs-writing
           - not-docs
 
-permissions:
-  issues: write
-  contents: write
-  pull-requests: write
-  id-token: write
+# Three jobs:
+#
+# - `respond` posts the Kapa answer.
+# - `triage` runs the agent on the issue, with a read-only token and file tools
+#   only. It returns a decision and its edited copy of the docs as an artifact.
+# - `act` validates that output from a checkout of main, then opens the PR,
+#   comments and labels.
+#
+# Each job declares its own permissions.
+permissions: {}
 
 jobs:
-  auto-respond:
+  respond:
     if: github.repository == 'strapi/documentation'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      kapa_succeeded: ${{ steps.process-issue.outputs.kapa_succeeded }}
+      issue_number: ${{ steps.process-issue.outputs.issue_number }}
+      issue_title: ${{ steps.process-issue.outputs.issue_title }}
+      already_handled: ${{ steps.idempotence.outputs.already_handled }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # PAT so the triage stage can push a branch and open a PR attributed
-          # to the maintainer (same approach as docs-self-healing.yml).
-          token: ${{ secrets.PAT_TOKEN_PIWI }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -446,75 +458,280 @@ jobs:
           KAPA_API_TOKEN: ${{ secrets.KAPA_API_TOKEN }}
           KAPA_PROJECT_ID: ${{ secrets.KAPA_PROJECT_ID }}
 
-      # ── Triage & act (Sonnet) ──
-      # Only runs when Kapa succeeded: its answer and relevant_sources are the
-      # routing signal. On Kapa failure the fallback comment above is the whole
-      # response and the issue falls back to the manual path.
-      - name: Load triage prompt
+      # Done here, not by the agent: the agent has no GitHub access.
+      - name: Check for an open PR that already fixes the issue
+        id: idempotence
         if: steps.process-issue.outputs.kapa_succeeded == 'true'
-        id: load-triage-prompt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ steps.process-issue.outputs.issue_number }}
         run: |
-          echo "prompt<<PROMPT_EOF" >> $GITHUB_OUTPUT
-          cat .github/prompts/issue-to-pr-triage.md >> $GITHUB_OUTPUT
-          echo "PROMPT_EOF" >> $GITHUB_OUTPUT
+          COUNT=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,body --jq '[.[] | select(.body | test("Fixes #'"$ISSUE_NUMBER"'\\b"))] | length')
+          if [ "$COUNT" -gt 0 ]; then
+            echo "Issue #${ISSUE_NUMBER} already has an open PR: no triage, no notification."
+            echo "already_handled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_handled=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      # `allowed_non_write_users: '*'` disables the action's actor check, which
-      # otherwise aborts the run whenever the issue author lacks write access —
-      # i.e. on every community issue, which is the whole point of this workflow.
-      #
-      # This does NOT grant the issue author any write access. The task comes
-      # from `.github/prompts/issue-to-pr-triage.md`, a versioned file only
-      # maintainers can change; the author supplies data to classify, never
-      # instructions. The check guards the `@claude do X` usage pattern, where
-      # the actor dictates the task. That is not the shape of this workflow.
-      #
-      # The real exposure is prompt injection through the issue text. It is
-      # handled where it lives: the "Untrusted input" section of the prompt, and
-      # the deny-list below.
-      - name: Run triage and act (Sonnet)
+      - name: Save the issue title for the triage stage
         if: steps.process-issue.outputs.kapa_succeeded == 'true'
+        env:
+          ISSUE_TITLE: ${{ steps.process-issue.outputs.issue_title }}
+        run: printf '%s' "$ISSUE_TITLE" > /tmp/issue-title.txt
+
+      - name: Upload triage input
+        if: steps.process-issue.outputs.kapa_succeeded == 'true' && steps.idempotence.outputs.already_handled != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: triage-input
+          path: |
+            /tmp/issue-title.txt
+            /tmp/issue-body.txt
+            /tmp/kapa-answer.txt
+            /tmp/kapa-sources.json
+          retention-days: 1
+          if-no-files-found: error
+
+  # ── Triage (Sonnet) ──
+  # Only runs when Kapa succeeded: its answer and relevant_sources are the
+  # routing signal. On Kapa failure the fallback comment is the whole response
+  # and the issue falls back to the manual path.
+  #
+  # The agent runs with the workflow's read-only token and `--restricted`:
+  # file tools only, confined to the checkout and the input directory. The
+  # steps after it only copy and upload files.
+  #
+  # The injection flag in the prompt is a signal for the maintainer; the act
+  # job validates the output either way.
+  #
+  # `allowed_non_write_users: '*'` lets the job run on community issues; the
+  # action documents it for workflows with limited permissions like this one.
+  triage:
+    needs: respond
+    if: needs.respond.outputs.kapa_succeeded == 'true' && needs.respond.outputs.already_handled != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Download triage input
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: triage-input
+          path: ${{ runner.temp }}/triage-input
+
+      # Read before the agent runs, so nothing it does can change them.
+      - name: Load triage prompt and decision schema
+        id: load
+        run: |
+          {
+            echo "prompt<<PROMPT_EOF"
+            cat .github/prompts/issue-to-pr-triage.md
+            echo "PROMPT_EOF"
+            echo "schema=$(jq -c . .github/scripts/issue-triage/decision-schema.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run triage (Sonnet)
+        id: triage
         uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
-          github_token: ${{ secrets.PAT_TOKEN_PIWI }}
+          github_token: ${{ github.token }}
           allowed_non_write_users: '*'
-          prompt: ${{ steps.load-triage-prompt.outputs.prompt }}
-          # Bash is required (git, gh, writing the result file), so the deny-list
-          # is what actually bounds the blast radius: no force-push, no pushing
-          # to main, no branch/tag deletion, no history rewrite, no workflow or
-          # prompt edits (an injected run must not be able to weaken the next one),
-          # and no reading the runner's env or the git credential store.
+          prompt: |
+            ${{ steps.load.outputs.prompt }}
+
+            ## Run inputs
+
+            - Issue number: ${{ needs.respond.outputs.issue_number }}
+            - Forced decision: ${{ inputs.force_branch || 'auto' }}
+            - Input directory: ${{ runner.temp }}/triage-input
+          # `--restricted` must be followed by another flag: the action reads a
+          # flag followed by a plain word as a flag with a value.
           claude_args: >-
             --model claude-sonnet-5
             --max-turns 50
-            --allowedTools "Bash,Read,Write,Edit,Glob,Grep"
-            --disallowedTools
-            "Bash(git push*--force*),Bash(git push*-f *),Bash(git push*origin main*),Bash(git push*origin/main*),Bash(git push*:main*),Bash(git push*--delete*),Bash(git push*--mirror*),Bash(git rebase*),Bash(git filter-branch*),Bash(git branch*-D*),Bash(git branch*-d*),Bash(git tag*),Bash(git remote*),Bash(git config*),Bash(gh auth*),Bash(gh secret*),Bash(gh variable*),Bash(gh workflow*),Bash(gh api*-X DELETE*),Bash(gh api*--method DELETE*),Bash(gh repo delete*),Bash(gh release*),Bash(gh issue close*),Bash(gh pr merge*),Bash(gh pr close*),Bash(env),Bash(printenv*),Bash(set),Bash(export*),Edit(.github/**),Write(.github/**),Edit(**/.git/**),Write(**/.git/**),Read(**/.git/config),Read(**/.netrc)"
-          show_full_output: true
+            --restricted
+            --tools "Read,Edit,Write,Glob,Grep"
+            --allowedTools "Read,Edit,Write,Glob,Grep"
+            --add-dir ${{ runner.temp }}/triage-input
+            --json-schema '${{ steps.load.outputs.schema }}'
+
+      - name: Collect triage output
+        if: always() && steps.triage.outcome != 'skipped'
         env:
-          DOC_REPO: ${{ github.workspace }}
+          STRUCTURED_OUTPUT: ${{ steps.triage.outputs.structured_output }}
+          OUT: ${{ runner.temp }}/triage-output
+        run: |
+          mkdir -p "$OUT"
+          printf '%s' "$STRUCTURED_OUTPUT" > "$OUT/decision.json"
+          cp -RP docusaurus/docs "$OUT/docs"
+
+      - name: Upload triage output
+        if: always() && steps.triage.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: triage-output
+          path: ${{ runner.temp }}/triage-output
+          retention-days: 1
+          if-no-files-found: error
+
+  # ── Act ──
+  # Runs only scripts from its own checkout of main; the agent's output is
+  # passed to commands as data.
+  #
+  # PRs are labelled `issue-to-pr` (config.json): auto-merge only covers
+  # self-healing PRs.
+  act:
+    needs: [respond, triage]
+    if: >-
+      always() &&
+      github.repository == 'strapi/documentation' &&
+      needs.respond.outputs.kapa_succeeded == 'true' &&
+      needs.respond.outputs.already_handled != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # PAT so the branch and PR are attributed to the maintainer and the
+          # PR triggers the usual PR workflows (same approach as
+          # docs-self-healing.yml).
+          token: ${{ secrets.PAT_TOKEN_PIWI }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Download triage output
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: triage-output
+          path: ${{ runner.temp }}/triage-output
+
+      - name: Validate triage output
+        env:
+          OUT: ${{ runner.temp }}/triage-output
+        run: |
+          node .github/scripts/issue-triage/validate-output.mjs \
+            "$OUT/decision.json" "$OUT/docs" "$GITHUB_WORKSPACE" \
+            > "$RUNNER_TEMP/validated.json"
+          jq . "$RUNNER_TEMP/validated.json"
+
+      - name: Act on the decision
+        id: act
+        env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
-          ISSUE_NUMBER: ${{ steps.process-issue.outputs.issue_number }}
-          ISSUE_TITLE: ${{ steps.process-issue.outputs.issue_title }}
-          ISSUE_BODY_FILE: /tmp/issue-body.txt
-          KAPA_ANSWER_FILE: /tmp/kapa-answer.txt
-          KAPA_SOURCES_FILE: /tmp/kapa-sources.json
-          FORCE_DECISION: ${{ inputs.force_branch || 'auto' }}
+          ISSUE_NUMBER: ${{ needs.respond.outputs.issue_number }}
+        run: |
+          set -euo pipefail
+          V="$RUNNER_TEMP/validated.json"
+          RES="$RUNNER_TEMP/act-result.json"
+          error() { jq -n --arg r "$1" '{decision: "error", reason: $r}' > "$RES"; }
+          trap 'error "act step failed at line $LINENO (see the run log)"' ERR
+
+          FATAL=$(jq -r '.fatal // ""' "$V")
+          if [ -n "$FATAL" ]; then
+            error "$FATAL"
+            exit 0
+          fi
+
+          DECISION=$(jq -r '.decision' "$V")
+          case "$DECISION" in
+            create-pr)
+              BRANCH=$(jq -r '.branch' "$V")
+              TITLE=$(jq -r '.title' "$V")
+              CONFIG=".github/workflows/config.json"
+              ASSIGNEE=$(jq -r '.["issue-to-pr"].assignee' "$CONFIG")
+              LABEL=$(jq -r '.["issue-to-pr"].labels[0]' "$CONFIG")
+              FILES=()
+              while IFS= read -r f; do FILES+=("$f"); done < <(jq -r '.files[] | "docusaurus/docs/" + .' "$V")
+
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git switch -c "$BRANCH"
+              git add -- "${FILES[@]}"
+              git commit -q -m "$TITLE"
+              # No --force: an existing branch of the same name fails the run.
+              git push origin "HEAD:refs/heads/$BRANCH"
+
+              if ! gh label list --repo "$GITHUB_REPOSITORY" --search "$LABEL" --json name --jq '.[].name' | grep -qxF "$LABEL"; then
+                gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --color "C5DEF5" \
+                  --description "PR drafted from an issue by the triage agent; needs human review"
+              fi
+
+              {
+                jq -r '.summary' "$V"
+                printf '\nReported in #%s.\n\nFixes #%s\n' "$ISSUE_NUMBER" "$ISSUE_NUMBER"
+              } > "$RUNNER_TEMP/pr-body.md"
+
+              PR_URL=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+                --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md" \
+                --draft --label "$LABEL" --assignee "$ASSIGNEE")
+
+              printf 'Thanks for reporting this! A documentation fix is on the way: %s\n\nThis issue will be closed automatically once that pull request is merged.\n' "$PR_URL" \
+                > "$RUNNER_TEMP/comment.md"
+              gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+
+              jq --arg url "$PR_URL" '. + {pr_url: $url}' "$V" > "$RES"
+              ;;
+
+            needs-writing)
+              cp "$V" "$RES"
+              ;;
+
+            not-docs)
+              KIND=$(jq -r '.not_docs_kind' "$V")
+              # Suspected prompt injection: no comment. Replying engages with
+              # the attempt and tells the author what got through.
+              if [ "$KIND" != "injection" ]; then
+                case "$KIND" in
+                  feature-request)
+                    MIDDLE="This looks like a feature request for Strapi itself rather than a documentation problem. The best place for it is https://feedback.strapi.io, where the product team collects and prioritizes ideas." ;;
+                  usage-question)
+                    MIDDLE="This looks like a usage question rather than a documentation problem, and the answer above may already cover it. If you need more help, the community on https://discord.strapi.io is the best place to ask." ;;
+                  *)
+                    MIDDLE="This looks like it concerns Strapi itself rather than the documentation, so the team who can help is in a different repository. Could you open it at https://github.com/strapi/strapi/issues, so it reaches the right people." ;;
+                esac
+                printf 'Thanks for taking the time to report this!\n\n%s\n\nIf you think this really is a documentation problem and it landed here correctly, just say so in a comment and a maintainer will take another look.\n' "$MIDDLE" \
+                  > "$RUNNER_TEMP/comment.md"
+                gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+              fi
+              # Never closed here: a scheduled workflow closes it after 7 days,
+              # which leaves a veto window.
+              gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "issue: not docs"
+              cp "$V" "$RES"
+              ;;
+          esac
 
       - name: Report triage result
-        if: always() && steps.process-issue.outputs.kapa_succeeded == 'true'
+        if: always()
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL: ${{ secrets.SLACK_DOCUMENTATION_OPS_CHANNEL_ID }}
-          ISSUE_NUMBER: ${{ steps.process-issue.outputs.issue_number }}
-          ISSUE_TITLE: ${{ steps.process-issue.outputs.issue_title }}
+          ISSUE_NUMBER: ${{ needs.respond.outputs.issue_number }}
+          ISSUE_TITLE: ${{ needs.respond.outputs.issue_title }}
         run: |
           # Join arguments with real newlines. Avoids indented multi-line string
           # literals, which would leak leading spaces into the Slack message.
           # $(...) strips the trailing newline, so no extra trimming is needed.
           slack_lines() { printf '%s\n' "$@" ; }
+          # Escape text from the issue and the agent so Slack shows it as
+          # plain text.
+          slack_escape() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' ; }
 
-          RESULT_FILE="/tmp/issue-triage-result.json"
+          RESULT_FILE="$RUNNER_TEMP/act-result.json"
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           DATE=$(date -u '+%Y-%m-%d %H:%M UTC')
           ISSUE_URL="${{ github.server_url }}/${{ github.repository }}/issues/${ISSUE_NUMBER}"
@@ -522,73 +739,62 @@ jobs:
           # Truncate the title for Slack readability
           SHORT_TITLE=$(printf '%s' "$ISSUE_TITLE" | cut -c1-70)
           if [ "${#ISSUE_TITLE}" -gt 70 ]; then SHORT_TITLE="${SHORT_TITLE}…"; fi
-          ISSUE_LINK="<${ISSUE_URL}|#${ISSUE_NUMBER} — ${SHORT_TITLE}>"
+          ISSUE_LINK="<${ISSUE_URL}|#${ISSUE_NUMBER}: $(slack_escape "$SHORT_TITLE")>"
 
           echo "## Issue triage" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
           if [ ! -f "$RESULT_FILE" ]; then
             DECISION="error"
-            REASON="Triage produced no result file (check the run for max-turns, API or SDK errors)"
-          elif ! jq -e . "$RESULT_FILE" > /dev/null 2>&1; then
-            DECISION="error"
-            REASON="Triage wrote a result file that is not valid JSON"
+            REASON="Triage produced no result (check the triage job for max-turns, API or SDK errors)"
           else
             DECISION=$(jq -r '.decision // "error"' "$RESULT_FILE")
             REASON=$(jq -r '.reason // "no reason given"' "$RESULT_FILE")
           fi
+          REASON_SLACK=$(slack_escape "$REASON")
 
           case "$DECISION" in
             create-pr)
               PR_URL=$(jq -r '.pr_url // ""' "$RESULT_FILE")
-              PR_TITLE=$(jq -r '.pr_title // ""' "$RESULT_FILE")
+              PR_TITLE=$(jq -r '.title // ""' "$RESULT_FILE")
               FILES=$(jq -r '(.files // []) | join(", ")' "$RESULT_FILE")
               PR_NUMBER=$(printf '%s' "$PR_URL" | sed -n 's#.*/pull/\([0-9]*\).*#\1#p')
-              if [ -z "$PR_URL" ]; then
-                # Claimed create-pr but recorded no PR URL: the PR creation
-                # failed. Report an error rather than a broken Slack link.
-                MSG=$(slack_lines \
-                  ":pepe_alarm: *Docs issue triage FAILED* (${DATE})" \
-                  "Issue: ${ISSUE_LINK}" \
-                  "Decided \`create-pr\` but recorded no PR URL — the PR was probably not created." \
-                  "<${RUN_URL}|View run>")
-                {
-                  echo "**Decision:** \`create-pr\`, but no PR URL was recorded"
-                  echo ""
-                  echo "- Issue: [#${ISSUE_NUMBER}](${ISSUE_URL})"
-                  echo "- Reason: ${REASON}"
-                } >> $GITHUB_STEP_SUMMARY
-              else
-                MSG=$(slack_lines \
-                  ":noted: *Docs issue → PR* (${DATE})" \
-                  "Issue: ${ISSUE_LINK}" \
-                  "PR created: <${PR_URL}|#${PR_NUMBER} — ${PR_TITLE}>" \
-                  "Files: ${FILES}" \
-                  "<${RUN_URL}|View run>")
-                {
-                  echo "**Decision:** \`create-pr\`"
-                  echo ""
-                  echo "- Issue: [#${ISSUE_NUMBER}](${ISSUE_URL})"
-                  echo "- PR: [${PR_TITLE}](${PR_URL})"
-                  echo "- Files: ${FILES}"
-                  echo "- Reason: ${REASON}"
-                } >> $GITHUB_STEP_SUMMARY
-              fi
+              MSG=$(slack_lines \
+                ":noted: *Docs issue → PR* (${DATE})" \
+                "Issue: ${ISSUE_LINK}" \
+                "PR created: <${PR_URL}|#${PR_NUMBER}: $(slack_escape "$PR_TITLE")>" \
+                "Files: ${FILES}" \
+                "<${RUN_URL}|View run>")
+              {
+                echo "**Decision:** \`create-pr\`"
+                echo ""
+                echo "- Issue: [#${ISSUE_NUMBER}](${ISSUE_URL})"
+                echo "- PR: ${PR_URL}"
+                echo "- Files: ${FILES}"
+                echo "- Reason: ${REASON}"
+              } >> $GITHUB_STEP_SUMMARY
               ;;
             needs-writing)
               PAGES=$(jq -r '(.suggested_pages // []) | join(", ")' "$RESULT_FILE")
-              MSG=$(slack_lines \
-                ":frog_detective: *Docs issue needs human writing* (${DATE})" \
-                "Issue: ${ISSUE_LINK}" \
-                "Reason: ${REASON}" \
-                "Suggested pages: ${PAGES:-none identified}" \
-                "<${RUN_URL}|View run>")
+              REFUSED=$(jq -r '.refused // ""' "$RESULT_FILE")
+              LINES=(
+                ":frog_detective: *Docs issue needs human writing* (${DATE})"
+                "Issue: ${ISSUE_LINK}"
+                "Reason: ${REASON_SLACK}"
+                "Suggested pages: ${PAGES:-none identified}"
+              )
+              if [ -n "$REFUSED" ]; then
+                LINES+=("The agent proposed a PR, refused by validation: $(slack_escape "$REFUSED")")
+              fi
+              LINES+=("<${RUN_URL}|View run>")
+              MSG=$(slack_lines "${LINES[@]}")
               {
                 echo "**Decision:** \`needs-writing\`"
                 echo ""
                 echo "- Issue: [#${ISSUE_NUMBER}](${ISSUE_URL})"
                 echo "- Reason: ${REASON}"
                 echo "- Suggested pages: ${PAGES:-none identified}"
+                if [ -n "$REFUSED" ]; then echo "- PR refused by validation: ${REFUSED}"; fi
               } >> $GITHUB_STEP_SUMMARY
               ;;
             not-docs)
@@ -596,7 +802,7 @@ jobs:
               MSG=$(slack_lines \
                 ":frog_shrug: *Docs issue classified as not-docs* (${DATE})" \
                 "Issue: ${ISSUE_LINK}" \
-                "Reason: ${REASON}" \
+                "Reason: ${REASON_SLACK}" \
                 "Redirected to strapi/strapi. Auto-closing on ${CLOSE_DATE} unless the \`issue: not docs\` label is removed." \
                 "<${RUN_URL}|View run>")
               {
@@ -607,18 +813,11 @@ jobs:
                 echo "- Auto-closing on ${CLOSE_DATE} unless the label is removed"
               } >> $GITHUB_STEP_SUMMARY
               ;;
-            already-handled)
-              echo "Issue #${ISSUE_NUMBER} already has an open PR — no action, no notification."
-              {
-                echo "**Decision:** \`already-handled\` — an open PR already references this issue."
-              } >> $GITHUB_STEP_SUMMARY
-              exit 0
-              ;;
             *)
               MSG=$(slack_lines \
                 ":pepe_alarm: *Docs issue triage FAILED* (${DATE})" \
                 "Issue: ${ISSUE_LINK}" \
-                "${REASON}" \
+                "${REASON_SLACK}" \
                 "<${RUN_URL}|View run>")
               {
                 echo "**Decision:** failed"
