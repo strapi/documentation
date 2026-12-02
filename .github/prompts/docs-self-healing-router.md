@@ -142,7 +142,7 @@ still makes the whole PR `full`. The workflow re-checks this and overwrites a
 - **Route by diff path, not by method name.** See the API surface table in Step 3. A method that exists on one Strapi API is not automatically on another, and a reference page only documents the methods its own surface exposes.
 - **Never classify a section as micro.** A micro-edit is a link, a mention, or a tip. If the change needs a new section, a rewritten section, a new page, or a new category, it is `full`.
 - **ONLY read diffs, the Router prompt, sidebars.js, the llms.txt files and the strapi/strapi source**
-- **Max 5 PRs per run.** Leave extras out of the result: the workflow reports them for a rerun.
+- **Max 10 PRs per run.** Leave extras out of the result: the workflow reports them for a rerun.
 - **Do NOT explain what you are doing. Just do it.** Replying "I understand my role"
   and stopping is a silent failure, not a no-op: the workflow sees no result, tells
   Slack the Router found no documentation targets, and the candidates fall out of the
