@@ -277,8 +277,3 @@ Keep the following in mind:
 - The audit logs export streams its rows after the controller returns, but core reads them in the request's async context. A scope that reads an `AsyncLocalStorage` store or `strapi.requestContext` applies to the export as it does to the list.
 - The options of the audit logs _User_ filter come from `GET /admin/audit-logs/users`, which a scope on `admin::audit-log` does not narrow. A scope on `admin::user` narrows the users it loads.
 - The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
-
-## Related
-
-- [Admin hooks](/cms/plugins-development/admin-hooks): the Hooks API and the equivalent Content Manager list view hooks.
-- [Request and response objects](/cms/backend-customization/requests-responses): accessing the request context from server-side code.
