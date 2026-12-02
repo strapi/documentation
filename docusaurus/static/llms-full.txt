@@ -24093,6 +24093,7 @@ The [Content History](/cms/features/content-history) feature can be configured w
 | Parameter                         | Description                                                                                                                                                                                        | Type          | Default                                                                                                                             |
 |-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `history.retentionDays`           | How long history versions are kept, in days.<br /><br />_The value can only shorten the retention period, see the note under the table._                                                            | integer       | Defined by the license                                                                                                              |
+| `history.contentApi.enabled`      | Whether Content History also records writes made through the Content API (REST and GraphQL).                                                                                                      | boolean       | `true`                                                                                                                              |
 
 :::note Retention days for Content History
 The `history.retentionDays` value is only taken into account if it is _smaller_ than the value stored in the license information. It cannot be used to keep history versions for longer than the license allows. The license sets the retention period to 14 days on the Growth plan and 30 days on the Enterprise plan, where it can be raised up to a 90-day maximum (see [Content History](/cms/features/content-history#configuration)).
@@ -34660,7 +34661,7 @@ Source: https://docs.strapi.io/cms/features/content-history
 
 # Content History
 
-Content History stores previous document versions so editors can compare and restore earlier states from the Content Manager. This documentation explains how to browse and restore workflows for quick rollback of mistakes. Versions are only created for content edited in the Content Manager, and are kept for 14 days on the Growth plan and 30 days on the Enterprise plan.
+Content History stores previous document versions so editors can compare and restore earlier states from the Content Manager. This documentation explains how to browse and restore workflows for quick rollback of mistakes. Versions are created for content edited in the Content Manager and through the Content API, and are kept for 14 days on the Growth plan and 30 days on the Enterprise plan.
 
 The Content History feature, in the  Content Manager, gives you the ability to browse and restore previous versions of documents created with the [Content Manager](/cms/features/content-manager).
 
@@ -34682,17 +34683,16 @@ Available in both Development & Production environment
 
 <!--  -->
 
-A version is only created when a document is modified through the  Content Manager in the admin panel. Content modified in any other way does not appear in the Content History of the document: this includes the REST API, the GraphQL API, the Document Service API, lifecycle hooks, cron jobs, and the `strapi import` and `strapi transfer` commands.
+A version is created when a document is modified through the  Content Manager in the admin panel, or through a Content API write (REST or GraphQL). Content modified in any other way does not appear in the Content History of the document: this includes the Document Service API, lifecycle hooks, cron jobs, and the `strapi import` and `strapi transfer` commands.
 
 :::note
-Content History is not a record of every change made to a document. Documents written programmatically, such as those created by a migration script or an integration calling the REST API, have no corresponding version, and a document can therefore differ from the most recent version listed in its Content History.
-
-To trace the actions performed by users of the admin panel, use [Audit Logs](/cms/features/audit-logs).
+- Content History is not a record of every change made to a document. Documents written outside a request, such as those created by a migration script, a lifecycle hook, or the `strapi import` and `strapi transfer` commands, have no corresponding version, and a document can therefore differ from the most recent version listed in its Content History. To trace the actions performed by users of the admin panel, use [Audit Logs](/cms/features/audit-logs).
+- With Strapi  or later, versions are also created when a document is modified through the [MCP server](/cms/features/strapi-mcp-server) with an Admin token. These versions are attributed to the admin who owns the token, not to the token itself.
 :::
 
 ## Configuration
 
-The only configurable aspect is how long versions are kept before they are deleted.
+You can configure how long versions are kept before they are deleted, and whether Content History also records Content API writes.
 
 Content History is not a permanent archive. Versions are deleted automatically: a job runs once a day, at midnight, and deletes every version older than the retention period, counted from the creation date of each version.
 
@@ -34718,11 +34718,18 @@ Versions deleted by the retention job cannot be recovered from the Content Histo
 
 The retention period can be shortened, but never extended, with the [`history.retentionDays`](/cms/configurations/admin-panel#content-history) parameter of the `/config/admin` file. When both the license and the configuration file define a value, the lower of the 2 applies.
 
+Content History records Content API writes (REST and GraphQL) by default. Set [`history.contentApi.enabled`](/cms/configurations/admin-panel#content-history) to `false` to stop recording them. This flag does not affect writes made through the Content Manager.
+
 ```js title="/config/admin.js"
 module.exports = ({ env }) => ({
   // … other configuration properties
   history: {
     retentionDays: 7,
+    // highlight-start
+    contentApi: {
+      enabled: false,
+    },
+    // highlight-end
   },
 });
 ```
@@ -34731,11 +34738,16 @@ module.exports = ({ env }) => ({
   // … other configuration properties
   history: {
     retentionDays: 7,
+    // highlight-start
+    contentApi: {
+      enabled: false,
+    },
+    // highlight-end
   },
 });
 ```
 
-There is no equivalent setting in the admin panel: the retention period can only be shortened from the `/config/admin` file.
+There is no equivalent setting in the admin panel: the retention period and the Content API recording flag can only be set from the `/config/admin` file.
 
 ## Usage
 
@@ -34749,6 +34761,7 @@ With Content History, you can browse your content through:
 - The sidebar on the right, which lists the total number of versions available, and for each version:
   - the date and time when the version was created,
   - the user who created it,
+  - a tag for the source of the write: Admin panel, Admin API, Content API, or MCP,
   - and whether its status is Draft, Modified, or Published (see [Draft & Publish](/cms/features/draft-and-publish) for more information about document statuses).
 
 :::note
@@ -34763,11 +34776,15 @@ Each version records its source and author:
 |--------|---------|
 | **admin-panel** | The version was created by a user logged into the admin panel |
 | **admin-api** | The version was created using an Admin API token on the Content Manager routes |
+| **content-api** | The version was created through a Content API route (REST or GraphQL) |
+| **mcp** | The version was created using an Admin API token on the [MCP server](/cms/features/strapi-mcp-server) |
 
 The author is tracked separately from the source. Each version stores the type of author (person or token) and an identifier:
 
-- **Person**: An admin panel user. The version shows the user's current name. If the user is deleted, the version shows "Deleted user".
-- **Token**: An admin token. The version shows the token's current name. If the token is deleted, the version shows "Deleted token".
+- **Person**: An admin panel user, or, for a Content API write, the end user logged in with the [Users & Permissions](/cms/features/users-permissions) plugin. A write made with an Admin API token, on the Content Manager routes or on the MCP server, is attributed to the admin who owns the token. The version shows the user's current name. If the user is deleted, the version shows "Deleted user".
+- **Token**: An [API token](/cms/features/api-tokens) used for a Content API write. The version shows the token's current name. If the token is deleted, the version shows "Deleted token".
+
+A Content API write has no author when the request is not authenticated, for example a write allowed for the Public role. The version then shows no author.
 
 An author reference persists after deletion. If a user or token is recreated later with the same identifier, it does not reuse the reference.
 
@@ -38936,13 +38953,21 @@ Column headers in the table view are labels, not sort controls. Use the toolbar'
 
 #### Navigating folders {#navigating-folders}
 
-The folder tree on the left side of the interface lists the whole folder hierarchy. There is no breadcrumb: the tree and the page title tell you where you are.
+The folder tree on the left side of the interface lists the whole folder hierarchy. On screens at or above the medium breakpoint, there is no breadcrumb: the tree and the page title tell you where you are.
 
 - Click a folder name, in the tree or in the list, to display its content.
 - Click the  button next to a folder name to expand or collapse its subfolders.
 - Click  **Home** to go back to the root of the library.
 
 Strapi does not enforce a maximum folder depth. The folder tree expands automatically to reveal the folder you are browsing.
+
+On screens below the medium breakpoint, the folder tree is hidden. While you are browsing a folder, the page title is replaced by a breadcrumb:
+
+- At the first level, the breadcrumb shows  **Home** followed by the folder name.
+- Deeper in the hierarchy, a **Show more folders** button appears between **Home** and the folder name. It lists every folder in between, shallowest first, and clicking one navigates there.
+- The item count moves to a line below the breadcrumb, so the folder name gets the full width. A long folder name is truncated.
+
+Click  **Home** in the breadcrumb to go back to the root of the library. The breadcrumb is not displayed at the root, while searching, or on screens at or above the medium breakpoint.
 
 #### Using the item actions menu {#item-actions}
 
@@ -39067,17 +39092,25 @@ When your credits run out, you can keep using Strapi AI Growth, with overages bi
 
 ### Finding assets
 
-The toolbar offers a  **Filter** button, a _Search_ field and a **Sort** button, in that order. Search looks across the whole library, while filters and sorting apply to the location you are browsing.
+The toolbar offers a  **Filter** button, a _Search_ field and a **Sort** button, in that order. Filters and sorting always apply to the location you are browsing. Search does too, except at the root of the library, where it covers the whole library.
 
 #### Searching assets
 
 Type in the toolbar's _Search_ field to find assets and folders by name.
 
-The search covers the whole library, not only the folder you are browsing, and it returns both folders and assets. The page title becomes _Search results for "your term"_ followed by the number of folders and assets found.
+At the root of the library, search covers the whole library. Inside a folder, search covers that folder and all its subfolders, and the page title keeps naming the folder you are browsing, followed by its item count. Search returns both folders and assets, and the number of results is displayed next to the search field, for instance 3 results.
 
-To leave the search, click the  **Clear** button inside the search field, press the `Esc` key while still in the search field, or navigate to a folder in the folder tree.
+While browsing a folder, once you type a search term, a **Search all media** switch is displayed next to the search field. Turn it on to widen the search to the whole library. The switch is off by default and is not displayed at the root of the library or before you start typing.
+
+In the folder tree, the folder you are browsing stays highlighted while the search is limited to it. The highlight is removed when **Search all media** is turned on, since results may no longer come from that folder.
+
+To leave the search, click the  **Clear** button inside the search field, press the `Esc` key while still in the search field, or navigate to a folder in the folder tree. Navigating to another folder also turns off **Search all media**, along with the search term.
 
 When a search returns nothing, the list is replaced by a _No results found_ message with a  **Clear search** button.
+
+:::note
+The same folder-scoped search, **Search all media** switch, and result count are used in the Content Manager's media field asset picker (see [media fields](/cms/features/content-manager#media-fields)).
+:::
 
 #### Filtering assets
 
@@ -41139,6 +41172,10 @@ Create dedicated Admin tokens for each AI client or use case. Use the most restr
 ### Audit logs
 
 Entry actions performed through the MCP server are recorded in the [Audit Logs](/cms/features/audit-logs). Each log payload carries an `origin` key set to `mcp`, which distinguishes actions triggered by an AI client from actions performed in the admin panel. Operations that only read content are not recorded.
+
+### Content History
+
+Document writes performed through the MCP server are recorded in [Content History](/cms/features/content-history). Each version is attributed to the admin who owns the Admin token, not to the token itself. Operations that only read content are not recorded.
 
 ### Stateless architecture
 
@@ -48769,7 +48806,7 @@ All methods accept an options object as their last argument:
 | Option | Type | Description |
 |---|---|---|
 | `params` | `object` | Query string parameters. Serialized automatically. |
-| `headers` | `Record<string, string>` | Additional request headers. Merged with defaults. |
+| `headers` | `Record<string, string>` | Additional request headers. Merged with the defaults and the [provider headers](/cms/plugins-development/admin-request-headers#header-merging), and replaces them on matching names. |
 | `signal` | `AbortSignal` | Used to cancel requests. `useFetchClient` provides one automatically. |
 | `validateStatus` | `(status: number) => boolean \| null` | Custom function that determines which HTTP statuses should throw. |
 | `responseType` | `'json' \| 'blob' \| 'text' \| 'arrayBuffer'` | Controls response parsing (see [Response types](#response-types)). Only effective on `get`. |
@@ -48868,6 +48905,8 @@ const MyComponent = () => {
   };
 };
 ```
+
+When a [request header provider](/cms/plugins-development/admin-request-headers) fails, the request is not sent and fails with a `RequestHeadersError` instead of a `FetchError` (see [Error handling for request headers](/cms/plugins-development/admin-request-headers#error-handling)). `isFetchError()` returns `false` for this error.
 
 :::note
 When a request returns a 401 status, the fetch client automatically refreshes the authentication token and retries the request before throwing an error. This automatic retry does not apply to authentication endpoints themselves.
@@ -48987,7 +49026,7 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views.
+Strapi includes predefined hooks for the Content Manager's List and Edit views. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions).
 
 ### `INJECT-COLUMN-IN-TABLE`
 
@@ -50490,7 +50529,7 @@ Source: https://docs.strapi.io/cms/plugins-development/admin-panel-api
 
 # Admin Panel API for plugins: An overview
 
-The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions.
+The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends.
 
 A Strapi plugin can interact with both the back end and the front end of a Strapi application. The Admin Panel API covers the front-end part: it allows a plugin to customize Strapi's [admin panel](/cms/intro). The admin panel is a [React](https://reactjs.org/) application, and each plugin contributes its own React application to it. Customization consists of editing an [entry file](#entry-file) to export the required interface and choosing which [actions](#available-actions) to perform.
 
@@ -50524,6 +50563,7 @@ Within the `register()` function, a plugin can:
 * [create a new settings section](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section)
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
+* add headers to the requests sent to the Strapi server (see [Request headers](/cms/plugins-development/admin-request-headers))
 
 **Example:**
 
@@ -50655,8 +50695,10 @@ Use the following table to find which function to use and where to declare it. C
 | Add a reducer                            | [`addReducers()`](/cms/plugins-development/admin-redux-store#adding-custom-reducers)                      | [`register()`](#register)   |
 | Create a hook                          | [`createHook()`](/cms/plugins-development/admin-hooks)                    | [`register()`](#register)   |
 | Register a hook                          | [`registerHook()`](/cms/plugins-development/admin-hooks)                    | [`bootstrap()`](#bootstrap)   |
+| Add columns and filters to Settings lists | [`registerHook()`](/cms/plugins-development/list-extensions) | [`bootstrap()`](#bootstrap) |
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
+| Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
 <br/>
@@ -50667,8 +50709,10 @@ Click on any of the following cards to get more details about a specific topic:
 - [Injection zones](/cms/plugins-development/admin-injection-zones): Inject React components into predefined or custom areas of the admin panel.
 - [Redux store & reducers](/cms/plugins-development/admin-redux-store): Add custom reducers, read state, dispatch actions, and subscribe to changes in the Redux store.
 - [Hooks](/cms/plugins-development/admin-hooks): Create and register hooks to let other plugins add personalized behavior.
+- [Settings list columns and filters](/cms/plugins-development/list-extensions): Add columns and filters to the API tokens, roles, users, and audit logs lists in Settings.
 - [Localization](/cms/plugins-development/admin-localization): Provide translations for your plugin
 - [Fetch client](/cms/plugins-development/admin-fetch-client): Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient.
+- [Request headers](/cms/plugins-development/admin-request-headers): Add headers to the requests that the admin panel sends to the Strapi server.
 
 :::tip Replacing the WYSIWYG
 The WYSIWYG editor can be replaced by taking advantage of [custom fields](/cms/features/custom-fields), for instance using the [CKEditor custom field plugin](https://community.strapi.io/marketplace/ckeditor-strapi-plugin-ckeditor).
@@ -51214,6 +51258,121 @@ const HomePage = () => {
 :::tip
 To add your own state to the Redux store, see [Adding custom reducers](#adding-custom-reducers) above.
 :::
+
+
+
+# Admin request headers
+Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers
+
+# Admin Panel API: Request headers
+
+`app.unstable_addRequestHeaders()` registers a provider whose headers are added to the requests the admin panel sends to the Strapi server. The headers go through the fetch client, merge between the defaults and the per-call headers, and must be allowed in the CORS configuration when the admin panel is served from another origin.
+
+:::prerequisites
+Before diving deeper into the concepts on this page, please ensure you have:
+- [created a Strapi plugin](/cms/plugins-development/create-a-plugin),
+- read and understood the basics of the [Admin Panel API](/cms/plugins-development/admin-panel-api)
+:::
+
+A plugin can add headers to the requests that the admin panel sends to the Strapi server, for example to tell the server which context the current browser tab works in. To do so, the plugin registers a provider: a function that returns the headers to add.
+
+:::caution
+This API is unstable: it can change in a minor release.
+:::
+
+```js title="my-plugin/admin/src/index.js"
+
+  register(app) {
+    // getCurrentContext() stands for the plugin's own logic
+    const removeHeaders = app.unstable_addRequestHeaders(() => ({
+      'x-my-plugin-context': getCurrentContext(),
+    }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
+  },
+};
+```
+```ts title="my-plugin/admin/src/index.ts"
+
+  register(app: StrapiApp) {
+    // getCurrentContext() stands for the plugin's own logic
+    const removeHeaders = app.unstable_addRequestHeaders(() => ({
+      'x-my-plugin-context': getCurrentContext(),
+    }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
+  },
+};
+```
+
+`unstable_addRequestHeaders()` returns a function that removes the provider.
+
+`unstable_addRequestHeaders()`, `unstable_getRequestHeaders()`, and `RequestHeadersError` can also be imported from `@strapi/strapi/admin`. `unstable_getRequestHeaders()` returns the provider headers as a `Headers` object, for requests that don't go through the fetch client (see [Affected requests](#affected-requests)).
+
+## CORS configuration
+
+When the admin panel is served from a different origin than the server (see [Deploy on different servers](/cms/configurations/admin-panel#deploy-on-different-servers)), the browser blocks the requests unless the header names are listed in the `headers` option of the [`strapi::cors` middleware](/cms/configurations/middlewares#cors):
+
+```js title="config/middlewares.js"
+module.exports = [
+  // ...
+  {
+    name: 'strapi::cors',
+    config: {
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+    },
+  },
+  // ...
+];
+```
+```ts title="config/middlewares.ts"
+
+  // ...
+  {
+    name: 'strapi::cors',
+    config: {
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+    },
+  },
+  // ...
+];
+```
+
+This option replaces the default list instead of adding to it. Keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`) in the list.
+
+## Affected requests
+
+The headers are added to:
+
+* Every request made through the fetch client: `get()`, `post()`, `put()`, and `del()` of `getFetchClient()` and `useFetchClient()` (see [Fetch client](/cms/plugins-development/admin-fetch-client)). The Redux Toolkit Query (RTK Query) `adminApi` uses the fetch client in its base query, so its endpoints get the headers too.
+* Media Library uploads. They don't use the fetch client, so they call `unstable_getRequestHeaders()` directly.
+
+The headers are not added to:
+
+* Login, logout, and other pre-login requests, for example `/admin/login` or `/admin/register`. These requests carry no context, so a failing provider can't block a login or a logout.
+* Requests sent with a plain `fetch()` or `XMLHttpRequest`, including the plugin's own requests. To add the headers to such a request, call `unstable_getRequestHeaders()` and pass the returned `Headers` object to the request.
+
+## Header merging
+
+The fetch client starts from the default headers: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`. It then adds the provider headers, in the order the providers were registered, and finally the `headers` option of the call. A later source replaces an earlier one with the same name, and header names are case-insensitive.
+
+A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value of `undefined` or `null` skips only that provider's entry for the header. The request then keeps the value from an earlier provider, or has no value for that header if none exists.
+
+The provider is read once per call, before any retry. A retry after a 401 response therefore sends the same values as the first attempt, so a request can't switch context while the token refreshes.
+
+## Error handling
+
+The request fails with a `RequestHeadersError` and is not sent when a provider:
+
+* throws an error,
+* returns something other than a plain object, for example a promise from an `async` function,
+* or returns an invalid header name or value, for example a value that is not a string, is not Latin-1, or contains a line break.
+
+The request is not sent because, without the header, the server could run it in the wrong context.
+
+A forbidden header name, such as `Cookie` or `Origin`, does not cause an error: the browser drops the header silently.
+
+`isFetchError()` returns `false` for a `RequestHeadersError`. With RTK Query endpoints, the error is serialized, so check its `name` property (`'RequestHeadersError'`) instead of using `instanceof`.
 
 
 
@@ -52837,6 +52996,236 @@ let data = await strapi.db.query('plugin::my-plugin.my-plugin-content-type').fin
 You can access the database via the `strapi` object which can be found in `middlewares`, `policies`, `controllers`, `services`, as well as from the `bootstrap` and `destroy` lifecycle functions.
 
 The database is not available in the `register` lifecycle function. Strapi initializes it at the start of the bootstrap phase, so a query made in `register` throws a `Model <uid> not found` error.
+:::
+
+
+
+# Settings list columns and filters
+Source: https://docs.strapi.io/cms/plugins-development/list-extensions
+
+# Settings list columns and filters
+
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+
+:::prerequisites
+Before diving deeper into the concepts on this page, please ensure you have:
+- [created a Strapi plugin](/cms/plugins-development/create-a-plugin),
+- read and understood the basics of the [Admin Panel API](/cms/plugins-development/admin-panel-api)
+:::
+
+:::caution
+Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
+:::
+
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged.
+
+## Adding columns
+
+The `Admin/Settings/pages/ListPage/unstable_inject-column-in-table` hook receives `{ list, displayedHeaders }` and returns it. A plugin can add, move, or remove headers. A header the plugin adds renders its cell with `cellFormatter`.
+
+Each list starts with the following core headers, in order:
+
+| List | Core headers |
+|------|--------------|
+| `api-tokens` | `name`, `description`, `createdAt`, `lastUsedAt` |
+| `audit-logs` | `action`, `date`, `user` |
+| `roles` | `name`, `description`, `usersCount` |
+| `users` | `firstname`, `lastname`, `email`, `roles`, `username`, `isActive` |
+
+The following example adds a _Team_ column after the email of each user. The handler returns JSX, so it lives in its own `.jsx` or `.tsx` file and the plugin's entry file registers it:
+
+```jsx title="my-plugin/admin/src/hooks/addTeamColumn.jsx"
+// TeamChip is a component of your plugin
+
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => ,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/hooks/addTeamColumn.tsx"
+
+// TeamChip is a component of your plugin
+
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => ,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+A header the plugin adds uses the following properties:
+
+| Property | Description |
+|----------|-------------|
+| `name` | Name of the column. Use a name no core column uses, for example prefixed with the plugin id: a header that reuses the name of a core column conflicts with that column. |
+| `label` | Title of the column, as a string or a message descriptor. |
+| `cellFormatter` | Function that receives the row and returns the content of the cell. |
+
+Plugin headers are never sortable, because the server only sorts on its own fields.
+
+The hook returns the whole header list, as the Content Manager hook does, so a handler that drops core headers removes those columns. Keep the core headers and add to them.
+
+In TypeScript, checking `list` narrows the row type: once `list === 'users'`, the headers of `displayedHeaders` format users. Type the added header as an element of `displayedHeaders`, as in the example, so its `cellFormatter` receives a typed user.
+
+## Adding filters
+
+The `Admin/Settings/pages/ListPage/unstable_inject-in-filters` hook receives `{ list, displayedFilters }` and returns it, like the Content Manager's `Admin/CM/pages/ListView/inject-in-filters` hook. A filter takes one of 2 shapes:
+
+| Shape | Renders in | Sent in | Available on | Applied by |
+|-------|------------|---------|--------------|------------|
+| [Filter on a core field](#popover-filter-on-a-core-field) | The filters popover | `filters` | _Users_, _Roles_, and _Audit logs_ | Core |
+| [Filter on a plugin-defined value](#toolbar-filter-on-a-plugin-defined-value) | A dropdown in the toolbar | `plugins` | All 4 lists | The plugin, on the server |
+
+### Popover filter on a core field
+
+A filter on a field of the core model joins the list's filters popover and is sent in `filters`, the same as in the Content Manager.
+
+On _Roles_, the popover only shows once a plugin adds a filter, and that filter then applies together with the search. _API tokens_ has no popover: its route lists every token and reads no query, so that page ignores filters of this shape.
+
+### Toolbar filter on a plugin-defined value
+
+A filter on a value the core model doesn't have, for example a custom scope, uses `placement: 'toolbar'`. It renders on the right of the toolbar, like the Content Manager's locale picker.
+
+The plugin provides a `Component`: core passes it `value` and `onChange` and keeps the URL in sync. The component loads its own options with hooks, usually rendering `unstable_SettingsListToolbarSelect`.
+
+```jsx title="my-plugin/admin/src/components/TeamFilter.jsx"
+
+// useGetTeamsQuery is a data-fetching hook of your plugin
+
+  const { data: teams, isLoading } = useGetTeamsQuery();
+
+  return (
+    
+  );
+};
+```
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-in-filters',
+      ({ list, displayedFilters }) => ({
+        list,
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/components/TeamFilter.tsx"
+
+// useGetTeamsQuery is a data-fetching hook of your plugin
+
+  const { data: teams, isLoading } = useGetTeamsQuery();
+
+  return (
+    
+  );
+};
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+
+  StrapiApp,
+  unstable_InjectSettingsListFiltersArgs as InjectSettingsListFiltersArgs,
+} from '@strapi/admin/strapi-admin';
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-in-filters',
+      ({ list, displayedFilters }: InjectSettingsListFiltersArgs) => ({
+        list,
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+The example passes the following props to `unstable_SettingsListToolbarSelect`, in addition to the `value` and `onChange` that core passes to the component:
+
+| Prop | Description |
+|------|-------------|
+| `label` | Label of the dropdown. |
+| `placeholder` | Option that clears the filter. |
+| `options` | Options of the dropdown, as `{ label, value }` objects. |
+| `isLoading` | Whether the options are loading. While `isLoading` is `true`, the dropdown keeps a value from the URL. Once the options are loaded, it clears the value if no option matches it, for example from an outdated link. Without `isLoading`, a value from the URL is cleared before the options arrive. |
+
+Picking an option brings a paginated list back to its first page.
+
+The dropdown's value goes to the URL and to the list request as `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`. It stays apart from `filters`, which the server validates against the core model. The lists only send the values of registered dropdowns, so a link with a `plugins` value that no dropdown reads does not filter anything.
+
+### Applying a toolbar filter on the server
+
+Core never applies a toolbar filter's value. The _Roles_, _Users_, and _Audit logs_ routes, as well as the audit logs export, drop `plugins` from the query before they read the database, and the _API tokens_ route reads no query at all. The plugin applies the value itself, in 2 parts:
+
+1. A middleware on the list route reads `ctx.request.query.plugins[<pluginId>]` and keeps the value for the request, for example in an `AsyncLocalStorage` store or with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere). Attach the middleware to the routes, for example in their `config.middlewares`, rather than comparing `ctx.path`: the _Users_ and _Roles_ pages request `/admin/users/` and `/admin/roles/`, with a trailing slash.
+2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the listed model. `strapi.db.unstable_scopes` is experimental too: its name and contract can change in a minor release.
+
+On _Audit logs_, the export streams its rows after the controller returns, but core reads them in the request's async context. A scope that reads an `AsyncLocalStorage` store or `strapi.requestContext` therefore applies to the export as it does to the list. The options of the _User_ filter come from `GET /admin/audit-logs/users`, which a scope on `admin::audit-log` does not narrow. A scope on `admin::user` narrows the users it loads.
+
+:::caution
+The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
 :::
 
 

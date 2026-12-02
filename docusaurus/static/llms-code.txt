@@ -25942,7 +25942,7 @@ export default ({ env }) => ({
 Source: https://docs.strapi.io/cms/features/content-history
 
 ## Code-based configuration
-Description: The retention period can be shortened, but never extended, with the history.retentionDays parameter of the /config/admin file.
+Description: Content History records Content API writes (REST and GraphQL) by default.
 (Source: https://docs.strapi.io/cms/features/content-history#code-based-configuration)
 
 Language: JavaScript
@@ -25953,6 +25953,11 @@ module.exports = ({ env }) => ({
   // … other configuration properties
   history: {
     retentionDays: 7,
+    // highlight-start
+    contentApi: {
+      enabled: false,
+    },
+    // highlight-end
   },
 });
 ```
@@ -25966,6 +25971,11 @@ export default ({ env }) => ({
   // … other configuration properties
   history: {
     retentionDays: 7,
+    // highlight-start
+    contentApi: {
+      enabled: false,
+    },
+    // highlight-end
   },
 });
 ```
@@ -35989,6 +35999,88 @@ export { HomePage };
 
 
 
+# Admin request headers
+Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers
+
+## Admin Panel API: Request headers
+Description: :::caution This API is unstable: it can change in a minor release.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers#admin-panel-api-request-headers)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  register(app) {
+    // getCurrentContext() stands for the plugin's own logic
+    const removeHeaders = app.unstable_addRequestHeaders(() => ({
+      'x-my-plugin-context': getCurrentContext(),
+    }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+export default {
+  register(app: StrapiApp) {
+    // getCurrentContext() stands for the plugin's own logic
+    const removeHeaders = app.unstable_addRequestHeaders(() => ({
+      'x-my-plugin-context': getCurrentContext(),
+    }));
+
+    // Call removeHeaders() when the plugin no longer needs to add the headers
+  },
+};
+```
+
+
+## CORS configuration
+Description: When the admin panel is served from a different origin than the server (see Deploy on different servers), the browser blocks the requests unless the header names are listed in the headers option of the strapi::cors middleware:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers#cors-configuration)
+
+Language: JavaScript
+File path: config/middlewares.js
+
+```js
+module.exports = [
+  // ...
+  {
+    name: 'strapi::cors',
+    config: {
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+    },
+  },
+  // ...
+];
+```
+
+---
+Language: TypeScript
+File path: config/middlewares.ts
+
+```ts
+export default [
+  // ...
+  {
+    name: 'strapi::cors',
+    config: {
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+    },
+  },
+  // ...
+];
+```
+
+
+
 # Content Manager APIs
 Source: https://docs.strapi.io/cms/plugins-development/content-manager-apis
 
@@ -37360,6 +37452,221 @@ let data = await strapi.documents('plugin::my-plugin.my-plugin-content-type').fi
 
 // Using the Query Engine API
 let data = await strapi.db.query('plugin::my-plugin.my-plugin-content-type').findMany();
+```
+
+
+
+# Settings list columns and filters
+Source: https://docs.strapi.io/cms/plugins-development/list-extensions
+
+## Adding columns
+Description: The following example adds a Team column after the email of each user.
+(Source: https://docs.strapi.io/cms/plugins-development/list-extensions#adding-columns)
+
+Language: JavaScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.jsx
+
+```js
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ list, displayedHeaders }) => {
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => <TeamChip user={user} />,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.tsx
+
+```ts
+import type { unstable_InjectSettingsListColumnsArgs as InjectSettingsListColumnsArgs } from '@strapi/admin/strapi-admin';
+
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ list, displayedHeaders }: InjectSettingsListColumnsArgs) => {
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => <TeamChip user={user} />,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+
+## Toolbar filter on a plugin-defined value
+Description: The plugin provides a Component: core passes it value and onChange and keeps the URL in sync.
+(Source: https://docs.strapi.io/cms/plugins-development/list-extensions#toolbar-filter-on-a-plugin-defined-value)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/TeamFilter.jsx
+
+```js
+import { unstable_SettingsListToolbarSelect as SettingsListToolbarSelect } from '@strapi/admin/strapi-admin';
+
+// useGetTeamsQuery is a data-fetching hook of your plugin
+import { useGetTeamsQuery } from '../services/teams';
+
+export const TeamFilter = (props) => {
+  const { data: teams, isLoading } = useGetTeamsQuery();
+
+  return (
+    <SettingsListToolbarSelect
+      {...props}
+      label={{ id: 'my-plugin.team', defaultMessage: 'Team' }}
+      placeholder={{ id: 'my-plugin.team.all', defaultMessage: 'All teams' }}
+      options={(teams ?? []).map(({ slug, name }) => ({ label: name, value: slug }))}
+      isLoading={isLoading}
+    />
+  );
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-in-filters',
+      ({ list, displayedFilters }) => ({
+        list,
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/TeamFilter.tsx
+
+```ts
+import { unstable_SettingsListToolbarSelect as SettingsListToolbarSelect } from '@strapi/admin/strapi-admin';
+
+import type { unstable_SettingsListToolbarFilterProps as ToolbarFilterProps } from '@strapi/admin/strapi-admin';
+
+// useGetTeamsQuery is a data-fetching hook of your plugin
+import { useGetTeamsQuery } from '../services/teams';
+
+export const TeamFilter = (props: ToolbarFilterProps) => {
+  const { data: teams, isLoading } = useGetTeamsQuery();
+
+  return (
+    <SettingsListToolbarSelect
+      {...props}
+      label={{ id: 'my-plugin.team', defaultMessage: 'Team' }}
+      placeholder={{ id: 'my-plugin.team.all', defaultMessage: 'All teams' }}
+      options={(teams ?? []).map(({ slug, name }) => ({ label: name, value: slug }))}
+      isLoading={isLoading}
+    />
+  );
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type {
+  StrapiApp,
+  unstable_InjectSettingsListFiltersArgs as InjectSettingsListFiltersArgs,
+} from '@strapi/admin/strapi-admin';
+
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/Settings/pages/ListPage/unstable_inject-in-filters',
+      ({ list, displayedFilters }: InjectSettingsListFiltersArgs) => ({
+        list,
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
 ```
 
 
