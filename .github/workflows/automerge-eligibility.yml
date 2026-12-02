@@ -461,7 +461,8 @@ jobs:
             | sed 's|^docusaurus/docs/||')
           SOURCE=$(echo "$META" | jq -r '.body' | grep -oE 'strapi/strapi/pull/[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
 
-          SHORT_TITLE=$(printf '%s' "$TITLE" | cut -c1-70)
+          # Escaped for Slack, so the title renders as text.
+          SHORT_TITLE=$(printf '%s' "$TITLE" | cut -c1-70 | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
           if [ "${#TITLE}" -gt 70 ]; then SHORT_TITLE="${SHORT_TITLE}…"; fi
 
           # Slack link syntax is <url|text>, not Markdown.

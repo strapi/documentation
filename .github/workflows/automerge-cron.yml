@@ -209,7 +209,8 @@ jobs:
             CREATED=$(jq -r --argjson n "$PR" '.[] | select(.number == $n) | .createdAt' /tmp/eligible.json)
             IS_DRAFT=$(jq -r --argjson n "$PR" '.[] | select(.number == $n) | .isDraft' /tmp/eligible.json)
 
-            SHORT=$(printf '%s' "$TITLE" | cut -c1-70)
+            # Escaped for Slack, so the title renders as text.
+            SHORT=$(printf '%s' "$TITLE" | cut -c1-70 | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
             [ "${#TITLE}" -gt 70 ] && SHORT="${SHORT}…"
             LINK="<${URL}|#${PR} — ${SHORT}>"
 

@@ -1392,8 +1392,21 @@ jobs:
           DATE=$(date -u '+%Y-%m-%d %H:%M UTC')
           JOB_STATUS="${{ (job.status == 'failure' || needs.pipeline.result == 'failure' || needs.draft.result == 'failure') && 'failure' || job.status }}"
 
-          SUMMARY_FILE="/tmp/self-healing-summary.json"
-          ROUTER_FILE="/tmp/router-results.json"
+          # Titles come from strapi/strapi PRs and errors from the drafts. Escape
+          # them for Slack (&, <, >) so they render as text, and double their
+          # backslashes for the `printf '%b'` that sends the message.
+          SLACK_DIR=$(mktemp -d)
+          for F in /tmp/self-healing-summary.json /tmp/router-results.json /tmp/unrouted-prs.json /tmp/triaged-prs.json; do
+            [ -f "$F" ] || continue
+            jq 'walk(if type == "object" then with_entries(
+                  if (.key == "title" or .key == "error") and (.value | type) == "string"
+                  then .value |= (gsub("\\\\"; "\\\\") | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;"))
+                  else . end) else . end)' "$F" > "$SLACK_DIR/$(basename "$F")"
+          done
+          SUMMARY_FILE="$SLACK_DIR/self-healing-summary.json"
+          ROUTER_FILE="$SLACK_DIR/router-results.json"
+          UNROUTED_FILE="$SLACK_DIR/unrouted-prs.json"
+          TRIAGED_FILE="$SLACK_DIR/triaged-prs.json"
 
           # Doc PRs come from two places: micro-edits opened by the Router
           # itself, and full drafts opened by Sonnet. Reporting only the second
@@ -1469,9 +1482,9 @@ jobs:
           # Kept by Triage, never examined by the Router: over its 5-PR cap.
           UNROUTED="${{ steps.check-router.outputs.unrouted }}"
           UNROUTED="${UNROUTED:-0}"
-          if [ "$UNROUTED" -gt 0 ] && [ -f /tmp/unrouted-prs.json ]; then
+          if [ "$UNROUTED" -gt 0 ] && [ -f "$UNROUTED_FILE" ]; then
             LIST=$(jq -r '.[] | "• <https://github.com/strapi/strapi/pull/\(.number)|strapi/strapi#\(.number): \(.title)>"' \
-              /tmp/unrouted-prs.json 2>/dev/null || true)
+              "$UNROUTED_FILE" 2>/dev/null || true)
             if [ -n "$LIST" ]; then
               DEAD_ZONE="${DEAD_ZONE}\n\n:pepe_alarm: *Not routed, over the 5-PR cap:*\n${LIST}\nThey stay out of the ignore list. Rerun within 24h to route them."
             fi
@@ -1508,7 +1521,7 @@ jobs:
               # The Router never examined the candidates. Saying "found no
               # documentation targets" here is what lets run after run come back
               # green with nobody looking.
-              CANDIDATES=$(jq -r '.[] | "• <https://github.com/strapi/strapi/pull/\(.number)|strapi/strapi#\(.number): \(.title)>"' /tmp/triaged-prs.json 2>/dev/null || true)
+              CANDIDATES=$(jq -r '.[] | "• <https://github.com/strapi/strapi/pull/\(.number)|strapi/strapi#\(.number): \(.title)>"' "$TRIAGED_FILE" 2>/dev/null || true)
               MAIN=":pepe_alarm: *Docs Self-Healing* ($DATE)\nRouter (Haiku) produced no results file, so these candidates were never examined:\n${CANDIDATES}\nRerun within 24h to catch them.\n<${RUN_URL}|View run>"
             elif [ "$DROPPED" -gt 0 ]; then
               MAIN=":pepe_alarm: *Docs Self-Healing* ($DATE)\nRouter (Haiku) found targets but produced no doc PR.\n<${RUN_URL}|View run>"
@@ -1531,7 +1544,7 @@ jobs:
           MAIN="${MAIN}${DEAD_ZONE}"
 
           # Post message to Slack
-          MAIN_FORMATTED=$(printf "$MAIN")
+          MAIN_FORMATTED=$(printf '%b' "$MAIN")
           curl -s -X POST "https://slack.com/api/chat.postMessage" \
             -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
             -H "Content-type: application/json; charset=utf-8" \
