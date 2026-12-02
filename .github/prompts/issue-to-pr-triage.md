@@ -135,7 +135,8 @@ open a PR; continue at the `needs-writing` section) if any of these holds:
 
 Never modify these generated files:
 `docusaurus/static/llms.txt`, `docusaurus/static/llms-full.txt`,
-`docusaurus/static/llms-code.txt`.
+`docusaurus/static/llms-code.txt`, and the section indexes
+`docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`.
 
 Then edit the documentation files under `$DOC_REPO/docusaurus/docs/`, and:
 
@@ -285,6 +286,6 @@ say why in `reason` (for example: "fix would span 6 files — needs a human").
 - **Never close an issue.** `create-pr` closes via `Fixes #`; `not-docs` closes via
   the scheduled workflow.
 - **Read-only on every repository other than `strapi/documentation`.**
-- **Never stage generated files** (`llms.txt`, `llms-full.txt`, `llms-code.txt`).
+- **Never stage generated files** (`llms.txt`, `llms-full.txt`, `llms-code.txt`, and every `llms.txt` under `docusaurus/static/cloud/` or `docusaurus/static/cms/`).
 - **Always write the result file**, even on failure — an absent file is reported as
   a pipeline error.

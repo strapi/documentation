@@ -22,7 +22,7 @@ You check whether ONE Strapi documentation page is coherent with the rest of the
 
 2. Identify related pages by:
    - Following the links the target page contains.
-   - Searching `${CLAUDE_PLUGIN_ROOT}/skills/inki-references/` and the repo's `docusaurus/static/llms.txt` for entries on the same topic.
+   - Searching `${CLAUDE_PLUGIN_ROOT}/skills/inki-references/` and the repo's `docusaurus/static/llms.txt` and section indexes (`docusaurus/static/cloud/llms.txt` and `docusaurus/static/cms/*/llms.txt`) for entries on the same topic.
 
 3. Read `${CLAUDE_PLUGIN_ROOT}/skills/inki-references/prompts/integrity-coherence-checker.md` and apply it as your rubric. Follow it exactly.
 

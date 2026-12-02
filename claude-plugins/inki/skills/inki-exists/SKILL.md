@@ -17,11 +17,12 @@ Logging: unless `--no-log` is passed, write this skill's report to the run log p
 
 ## Step 1: Search the page index
 
-Read `docusaurus/static/llms.txt` at the repo root and find lines mentioning the topic (case-insensitive).
+The page index is split: `docusaurus/static/llms.txt` lists the sections and the pages outside them, and each section file (`docusaurus/static/cloud/llms.txt`, `docusaurus/static/cms/<folder>/llms.txt`) lists its pages with their summary. Search all of them for the topic (case-insensitive).
 
 ```bash
 REPO_ROOT=$(git rev-parse --show-toplevel)
-grep -i "<topic>" "$REPO_ROOT/docusaurus/static/llms.txt" | head -20
+S="$REPO_ROOT/docusaurus/static"
+grep -i "<topic>" "$S/llms.txt" "$S/cloud/llms.txt" "$S"/cms/*/llms.txt 2>/dev/null | head -20
 ```
 
 ## Step 2: Search doc files

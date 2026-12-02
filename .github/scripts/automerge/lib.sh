@@ -15,7 +15,7 @@ REPO="${AUTOMERGE_REPO:-strapi/documentation}"
 
 # Paths that may appear in an auto-mergeable PR.
 DOC_PREFIXES=("docusaurus/docs/cms/" "docusaurus/docs/cloud/")
-LLMS_PATTERN="^docusaurus/static/llms.*\.txt$"
+LLMS_PATTERN="^docusaurus/static/(.+/)?llms.*\.txt$"
 
 die_usage() {
   echo "usage: $(basename "$0") <pr-number>" >&2

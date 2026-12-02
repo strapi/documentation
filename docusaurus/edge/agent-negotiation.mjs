@@ -74,7 +74,7 @@ export function notFoundMarkdown(pathname, origin) {
     '',
     'Find the page you need from one of these entry points:',
     '',
-    `- [llms.txt](${origin}/llms.txt): index of every documentation page, with a one-line summary and a link to its Markdown version`,
+    `- [llms.txt](${origin}/llms.txt): index of the documentation sections, each linking to the list of its pages with a one-line summary and a link to their Markdown version`,
     `- [llms-full.txt](${origin}/llms-full.txt): the full documentation as a single Markdown file`,
     `- [Sitemap](${origin}/sitemap.xml): every page URL`,
     `- [Documentation home](${origin}/): start page of the Strapi 5 documentation`,

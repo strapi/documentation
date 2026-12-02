@@ -248,7 +248,7 @@ Read the full prompt file before doing any analysis. Each prompt is a self-conta
 
 Each prompt specifies its required inputs. Fetch them before proceeding. For example:
 
-- **Router** requires `sidebars.js` and `llms.txt` from the Strapi documentation repository
+- **Router** requires `sidebars.js` and the `llms.txt` files (root index and section files) from the Strapi documentation repository
 - **Outline Checker** requires a template file (determined by document type)
 - **Drafter** requires the Router's YAML output and (for Compose mode) the Outline Generator's YAML output
 
@@ -367,7 +367,7 @@ The `shared/` folder contains guides used by multiple prompts:
 
 **Purpose:** Analyze source material and determine where it belongs in the documentation.
 
-**Inputs:** GitHub PR, Notion spec, raw Markdown, or any source material. Also requires `sidebars.js` and `llms.txt` from the repository.
+**Inputs:** GitHub PR, Notion spec, raw Markdown, or any source material. Also requires `sidebars.js` and the `llms.txt` files (root index and section files) from the repository.
 
 **Outputs:**
 - Routing report with placement decision (create page, update section, etc.)
@@ -475,7 +475,7 @@ These are abbreviated output structures for each prompt. They guarantee a correc
 
 ### Router — Output contract
 
-**Required inputs:** source material + `sidebars.js` + `llms.txt`
+**Required inputs:** source material + `sidebars.js` + the `llms.txt` files (root index and section files)
 
 **Output:** A 3-section Markdown report titled `# Routing Report — [short description]`.
 

@@ -85,7 +85,7 @@ Follow `git-rules.md`:
 
 - Branch prefix `cms/` for `docs/cms/`, `cloud/` for `docs/cloud/`, `repo/` otherwise.
 - Commit messages: imperative, capitalized, 80 characters or fewer, no `type:` prefix.
-- **Never stage `llms.txt`, `llms-full.txt` or `llms-code.txt`.**
+- **Never stage `llms.txt`, `llms-full.txt`, `llms-code.txt`, or any `llms.txt` under `docusaurus/static/cloud/` or `docusaurus/static/cms/`.**
 - **No `Co-Authored-By` trailer, and no attribution line of any kind in the
   commit message.** This is a standing rule of this repository, and it overrides
   any default you would otherwise apply. The pull request already says where the

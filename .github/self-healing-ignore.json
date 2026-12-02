@@ -2669,6 +2669,141 @@
       "number": 28731,
       "reason": "Router: UI-only enhancement; no public API, configuration, or behavior changes",
       "added": "2026-11-27"
+    },
+    {
+      "number": 28706,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3723",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28672,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3724",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28010,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3725",
+      "added": "2026-11-27"
+    },
+    {
+      "number": 28844,
+      "reason": "Triage: type correctness fix, no runtime behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28834,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28833,
+      "reason": "Triage: type fix matching runtime, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28820,
+      "reason": "Triage: development-only warning, no behavior change",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28817,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28796,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3727",
+      "added": "2026-11-28"
+    },
+    {
+      "number": 28867,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28824,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28823,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28822,
+      "reason": "Triage: development warning, no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28812,
+      "reason": "Triage: test infrastructure only",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28774,
+      "reason": "Triage: documentation fix only",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28843,
+      "reason": "Router: Future flag documentation for Media Library asset usage. The feature is experimental (behind unstableMediaLibraryAssetUsage flag) and not yet shipped to users. User-facing documentation for the asset usage filter will be needed when the flag is removed and the feature becomes public.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28741,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3731",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28841,
+      "reason": "Triage: test infrastructure fix",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28819,
+      "reason": "Triage: error message clarification with no behavior change",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28928,
+      "reason": "Router: Internal bug fix that improves error handling for malformed component UIDs. The endpoint still serves the same information for valid UIDs; no new documented API capability added.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28921,
+      "reason": "Router: Admin panel UI implementation fix. Widget visibility logic is internal to the admin panel and not documented in user-facing documentation.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28766,
+      "reason": "Router: Internal Content-Type Builder bug fixes. Fixes validation logic and data integrity issues but does not add new features or change documented API behavior. Users will not notice a user-facing API change.",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28905,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3734",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28902,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3735",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28123,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3736",
+      "added": "2026-12-01"
+    },
+    {
+      "number": 28903,
+      "reason": "Triage: bug fix: schema corrected to match handler behavior already in place",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28836,
+      "reason": "Triage: bug fix: restores functionality for array-based API routers that was crashing",
+      "added": "2026-12-02"
     }
   ]
 }
