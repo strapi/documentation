@@ -2804,6 +2804,61 @@
       "number": 28836,
       "reason": "Triage: bug fix: restores functionality for array-based API routers that was crashing",
       "added": "2026-12-02"
+    },
+    {
+      "number": 28950,
+      "reason": "Triage: internal fix to prevent shared object mutation",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28949,
+      "reason": "Triage: bug fix for crash prevention",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28948,
+      "reason": "Triage: test infrastructure improvement",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28947,
+      "reason": "Triage: internal testing tooling",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28882,
+      "reason": "Triage: migration fix for internal correctness",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28878,
+      "reason": "Triage: performance optimization fix",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28675,
+      "reason": "Triage: error handling robustness fix",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28930,
+      "reason": "Router: Documentation already updated in diff with explanation of extendContentType API in contributor docs",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28913,
+      "reason": "Router: Documentation already updated in RBAC section explaining 404 behavior for uncreated single types",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28901,
+      "reason": "Router: Documentation already updated with comprehensive Plugin URL params section explaining flow, i18n interaction, server behavior, and limitations",
+      "added": "2026-12-02"
+    },
+    {
+      "number": 28900,
+      "reason": "Router: Documentation already updated in HTTP request path architecture docs explaining new Strategy type exports and type inference behavior",
+      "added": "2026-12-02"
     }
   ]
 }
