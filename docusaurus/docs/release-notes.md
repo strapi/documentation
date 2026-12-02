@@ -95,8 +95,6 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 - [Declare the docs as a content site for is-agentic.com](https://github.com/strapi/documentation/pull/3707)
 - [Generate Markdown twins for generated-index category pages](https://github.com/strapi/documentation/pull/3706)
 - [Serve the Markdown 404 to agents requesting a missing .md URL](https://github.com/strapi/documentation/pull/3704)
-- [Derive the strapi/strapi ship date from git instead of milestones](https://github.com/strapi/documentation/pull/3686)
-- [Add a daily PAT health check and harden the workflows that use it](https://github.com/strapi/documentation/pull/3487)
 
 ***
 This release was made possible thanks to the following contributors. Thank you! 🫶
