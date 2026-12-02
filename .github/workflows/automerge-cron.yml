@@ -4,8 +4,9 @@ name: 'Auto-merge: merge eligible PRs'
 # marked eligible, once they have sat through the quarantine.
 #
 # This workflow never re-evaluates form — the label already answers that. It
-# checks the three things a label cannot: enough time has passed, CI is green
-# right now, and the maintainer is not away.
+# checks what a label cannot: the PR and its labels come from the pipeline
+# account, the commit the form was checked on is still the head, enough time
+# has passed, CI is green right now, and the maintainer is not away.
 
 on:
   schedule:
@@ -54,6 +55,16 @@ env:
   # checks, so every PR the gate will not merge alone sits behind one filter.
   # `needs-human-review`, without the prefix, belongs to the issue workflows.
   REVIEW_LABEL: 'automerge: needs human review'
+  SCOPE_LABEL: auto-doc-healing
+  # The account behind PAT_TOKEN_PIWI: the self-healing pipeline opens its PRs
+  # with it, and automerge-eligibility.yml sets its labels and statuses with it.
+  # A PR is only merged when that account opened it and applied the labels that
+  # make it a candidate.
+  PIPELINE_AUTHOR: pwizla
+  # Commit status automerge-eligibility.yml sets on the head commit it judged.
+  # It pins the verdict to that commit: after a push, the new head has none
+  # until the next evaluation.
+  STATUS_CONTEXT: 'automerge/eligibility'
   QUARANTINE_HOURS: 24
   # Checks that must be green. Deliberately an allow-list, not "everything":
   # `license/cla` is permanently pending on pipeline PRs because the CLA bot does
@@ -77,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout the absence configuration
+      - name: Checkout the absence configuration and scripts
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: .github
@@ -205,14 +216,70 @@ jobs:
             # A PR merged on the maintainer's word rather than on the checks is
             # marked as such, so the recap never presents an override as a clean
             # pass through the gate.
+            ROUTE_LABEL="$ELIGIBLE_LABEL"
             if jq -e --argjson n "$PR" 'any(.[]; .number == $n)' /tmp/by-approval.json > /dev/null; then
               LINK="${LINK} _(approved by piwi)_"
+              ROUTE_LABEL="$APPROVED_LABEL"
+            fi
+
+            # Provenance. The labels say a PR may merge; this checks that the
+            # pipeline account opened it and applied them, from this repository,
+            # against main, and that the form verdict is pinned to the current
+            # head commit.
+            INFO=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
+              --json author,isCrossRepository,baseRefName,headRefOid,labels 2>/dev/null || echo '{}')
+            HEAD_SHA=$(jq -r '.headRefOid // ""' <<< "$INFO")
+            UNTRUSTED=""
+            [ "$(jq -r '.author.login // ""' <<< "$INFO")" = "$PIPELINE_AUTHOR" ] \
+              || UNTRUSTED="${UNTRUSTED}not opened by ${PIPELINE_AUTHOR}, "
+            [ "$(jq -r '.isCrossRepository' <<< "$INFO")" = "false" ] \
+              || UNTRUSTED="${UNTRUSTED}opened from a fork, "
+            [ "$(jq -r '.baseRefName // ""' <<< "$INFO")" = "main" ] \
+              || UNTRUSTED="${UNTRUSTED}does not target main, "
+            jq -e --arg l "$SCOPE_LABEL" 'any(.labels[]?; .name == $l)' <<< "$INFO" > /dev/null \
+              || UNTRUSTED="${UNTRUSTED}no '${SCOPE_LABEL}' label, "
+
+            LABELED_AT=""
+            for L in "$SCOPE_LABEL" "$ROUTE_LABEL"; do
+              if P=$(bash .github/scripts/automerge/label-provenance.sh "$PR" "$L" 2>/dev/null); then
+                ACTOR=$(cut -f1 <<< "$P")
+                [ "$ACTOR" = "$PIPELINE_AUTHOR" ] || UNTRUSTED="${UNTRUSTED}'${L}' added by ${ACTOR}, "
+                [ "$L" = "$ROUTE_LABEL" ] && LABELED_AT=$(cut -f2 <<< "$P")
+              else
+                UNTRUSTED="${UNTRUSTED}cannot tell who added '${L}', "
+              fi
+            done
+
+            # Statuses come newest first; only the latest for the context counts,
+            # and only when the pipeline account set it.
+            VERDICT=""
+            if [ -n "$HEAD_SHA" ]; then
+              VERDICT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" \
+                --jq "[.[] | select(.context == \"$STATUS_CONTEXT\")][0] | select(. != null) | \"\(.state) \(.creator.login)\"" 2>/dev/null || true)
+            fi
+            if [ "$VERDICT" != "success $PIPELINE_AUTHOR" ]; then
+              if [ "$ROUTE_LABEL" = "$APPROVED_LABEL" ]; then
+                UNTRUSTED="${UNTRUSTED}approved before the last push (re-apply '${APPROVED_LABEL}'), "
+              else
+                UNTRUSTED="${UNTRUSTED}form not verified on the head commit, "
+              fi
+            fi
+
+            if [ -n "$UNTRUSTED" ]; then
+              echo "  #$PR — held: ${UNTRUSTED%, }"
+              HELD=$((HELD + 1))
+              HELD_LIST="${HELD_LIST}• ${LINK} — ${UNTRUSTED%, }\n"
+              continue
             fi
 
             # Quarantine. It buys back the two collision cases the gate cannot
             # see at open time: a duplicate opened seconds later, a PR superseded
             # the next day.
-            CREATED_TS=$(date -u -d "$CREATED" +%s 2>/dev/null || date -u -jf '%Y-%m-%dT%H:%M:%SZ' "$CREATED" +%s)
+            #
+            # Counted from when the label that makes the PR a candidate was
+            # added, which is when the veto message goes to Slack, not from when
+            # the PR was opened.
+            CREATED_TS=$(date -u -d "$LABELED_AT" +%s 2>/dev/null || date -u -jf '%Y-%m-%dT%H:%M:%SZ' "$LABELED_AT" +%s)
             AGE_H=$(( (NOW - CREATED_TS) / 3600 ))
 
             if [ "$AGE_H" -lt "$QUARANTINE_HOURS" ]; then
@@ -326,7 +393,11 @@ jobs:
             # branch policy prohibits the merge", depending only on whether the
             # status had been computed yet.
             # The gates above are what decide; this flag only stops a race.
-            if gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --admin 2>/tmp/err; then
+            #
+            # `--match-head-commit` refuses the merge if the head moved after the
+            # provenance check above.
+            if gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --admin \
+                --match-head-commit "$HEAD_SHA" 2>/tmp/err; then
               echo "  #$PR — merged"
               MERGED=$((MERGED + 1))
               MERGED_LIST="${MERGED_LIST}• ${LINK}\n"
