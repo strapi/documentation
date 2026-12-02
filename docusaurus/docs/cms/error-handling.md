@@ -482,3 +482,26 @@ throw new errors.PolicyError('Something went wrong', { policy: 'my-policy' });
 :::tip
 For handling HTTP errors in the admin panel (e.g., in plugins making API requests), use the `isFetchError` utility and the `FetchError` class from Strapi's built-in fetch client. See [Admin Panel API: Fetch client > Error handling](/cms/plugins-development/admin-fetch-client#error-handling) for details.
 :::
+
+## Bootstrap validation errors
+
+Before building the database models, Strapi checks that every [dynamic zone](/cms/backend-customization/models#dynamic-zones) attribute lists only registered components. Boot stops if a dynamic zone references a component that is not registered, or if its `components` value is not an array:
+
+```
+Dynamic zone attribute "<attribute>" of "<content-type or component uid>" references an unknown component: "<component uid>"
+```
+
+```
+Dynamic zone attribute "<attribute>" of "<content-type or component uid>" must list its components in an array
+```
+
+This check only applies to dynamic zones. A `component` attribute already fails earlier, with a different message, when it points to a missing component.
+
+This usually happens after a schema file is edited by hand, for example after deleting or renaming a component file without updating the dynamic zones that reference it. The Content-Type Builder never produces this situation on its own.
+
+To fix the schema:
+
+1. Open the `schema.json` file of the content type or component named in the error message.
+2. Find the attribute named in the error message.
+3. Either remove the unknown component UID from its `components` array, or restore the missing component file under `src/components/<category>/<name>.json`.
+4. Restart the application.
