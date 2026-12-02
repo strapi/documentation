@@ -138,17 +138,28 @@ export default {
 </TabItem>
 </Tabs>
 
-- Give a plugin header a name no core column uses, for example prefixed with the plugin id. A header that reuses the name of a core column conflicts with that column.
-- `label` is a string or a message descriptor. Plugin headers are never sortable, because the server only sorts on its own fields.
-- The hook returns the whole header list, as the Content Manager hook does: a handler that drops core headers removes those columns. Keep the core headers and add to them.
-- In TypeScript, checking `list` narrows the row type: once `list === 'users'`, the headers of `displayedHeaders` format users. Type the added header as an element of `displayedHeaders`, as in the example, so its `cellFormatter` receives a typed user.
+A header the plugin adds uses the following properties:
+
+| Property | Description |
+|----------|-------------|
+| `name` | Name of the column. Use a name no core column uses, for example prefixed with the plugin id: a header that reuses the name of a core column conflicts with that column. |
+| `label` | Title of the column, as a string or a message descriptor. |
+| `cellFormatter` | Function that receives the row and returns the content of the cell. |
+
+Plugin headers are never sortable, because the server only sorts on its own fields.
+
+The hook returns the whole header list, as the Content Manager hook does, so a handler that drops core headers removes those columns. Keep the core headers and add to them.
+
+In TypeScript, checking `list` narrows the row type: once `list === 'users'`, the headers of `displayedHeaders` format users. Type the added header as an element of `displayedHeaders`, as in the example, so its `cellFormatter` receives a typed user.
 
 ## Adding filters
 
 The `Admin/Settings/pages/ListPage/unstable_inject-in-filters` hook receives `{ list, displayedFilters }` and returns it, like the Content Manager's `Admin/CM/pages/ListView/inject-in-filters` hook. A filter takes one of 2 shapes:
 
-- A filter on a field of the core model joins the filters popover and is sent in `filters`. It works on _Users_, _Roles_, and _Audit logs_.
-- A filter on a value the core model doesn't have renders as a dropdown in the toolbar and is sent in `plugins`. It works on all 4 lists, and the plugin applies it on the server.
+| Shape | Renders in | Sent in | Available on | Applied by |
+|-------|------------|---------|--------------|------------|
+| [Filter on a core field](#popover-filter-on-a-core-field) | The filters popover | `filters` | _Users_, _Roles_, and _Audit logs_ | Core |
+| [Filter on a plugin-defined value](#toolbar-filter-on-a-plugin-defined-value) | A dropdown in the toolbar | `plugins` | All 4 lists | The plugin, on the server |
 
 ### Popover filter on a core field
 
@@ -258,22 +269,28 @@ export default {
 </TabItem>
 </Tabs>
 
-- The dropdown's value goes to the URL and to the list request as `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`. It stays apart from `filters`, which the server validates against the core model.
-- `unstable_SettingsListToolbarSelect` keeps a value from the URL while `isLoading` is `true`. Once the options are loaded, it clears the value if no option matches it, for example from an outdated link. Pass `isLoading` while the options load, or a value from the URL is cleared before the options arrive.
-- `placeholder` is the option that clears the filter. Picking an option brings a paginated list back to its first page.
-- The lists only send the values of registered dropdowns: a link with a `plugins` value no dropdown reads does not filter anything.
+The example passes the following props to `unstable_SettingsListToolbarSelect`, in addition to the `value` and `onChange` that core passes to the component:
+
+| Prop | Description |
+|------|-------------|
+| `label` | Label of the dropdown. |
+| `placeholder` | Option that clears the filter. |
+| `options` | Options of the dropdown, as `{ label, value }` objects. |
+| `isLoading` | Whether the options are loading. While `isLoading` is `true`, the dropdown keeps a value from the URL. Once the options are loaded, it clears the value if no option matches it, for example from an outdated link. Without `isLoading`, a value from the URL is cleared before the options arrive. |
+
+Picking an option brings a paginated list back to its first page.
+
+The dropdown's value goes to the URL and to the list request as `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`. It stays apart from `filters`, which the server validates against the core model. The lists only send the values of registered dropdowns, so a link with a `plugins` value that no dropdown reads does not filter anything.
 
 ### Applying a toolbar filter on the server
 
 Core never applies a toolbar filter's value. The _Roles_, _Users_, and _Audit logs_ routes, as well as the audit logs export, drop `plugins` from the query before they read the database, and the _API tokens_ route reads no query at all. The plugin applies the value itself, in 2 parts:
 
-1. A middleware on the list route reads `ctx.request.query.plugins[<pluginId>]` and keeps the value for the request, for example in an `AsyncLocalStorage` store or with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
-2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the listed model.
+1. A middleware on the list route reads `ctx.request.query.plugins[<pluginId>]` and keeps the value for the request, for example in an `AsyncLocalStorage` store or with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere). Attach the middleware to the routes, for example in their `config.middlewares`, rather than comparing `ctx.path`: the _Users_ and _Roles_ pages request `/admin/users/` and `/admin/roles/`, with a trailing slash.
+2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the listed model. `strapi.db.unstable_scopes` is experimental too: its name and contract can change in a minor release.
 
-Keep the following in mind:
+On _Audit logs_, the export streams its rows after the controller returns, but core reads them in the request's async context. A scope that reads an `AsyncLocalStorage` store or `strapi.requestContext` therefore applies to the export as it does to the list. The options of the _User_ filter come from `GET /admin/audit-logs/users`, which a scope on `admin::audit-log` does not narrow. A scope on `admin::user` narrows the users it loads.
 
-- `strapi.db.unstable_scopes` is experimental too: its name and contract can change in a minor release.
-- Attach the middleware to the routes, for example in their `config.middlewares`, rather than comparing `ctx.path`. The _Users_ and _Roles_ pages request `/admin/users/` and `/admin/roles/`, with a trailing slash.
-- The audit logs export streams its rows after the controller returns, but core reads them in the request's async context. A scope that reads an `AsyncLocalStorage` store or `strapi.requestContext` applies to the export as it does to the list.
-- The options of the audit logs _User_ filter come from `GET /admin/audit-logs/users`, which a scope on `admin::audit-log` does not narrow. A scope on `admin::user` narrows the users it loads.
-- The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
+:::caution
+The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
+:::
