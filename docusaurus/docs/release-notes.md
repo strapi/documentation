@@ -29,7 +29,100 @@ New versions (minor or patch) are generally released weekly, on Wednesdays.
 
 
 
-_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.62.0](https://github.com/strapi/strapi/releases/tag/v5.62.0)._
+_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.65.0](https://github.com/strapi/strapi/releases/tag/v5.65.0)._
+
+## 7.9.0
+
+<br />
+### <Icon name='sparkle' /> New content
+
+<br />
+
+#### CMS
+- [Add Settings list columns and filters hooks](https://github.com/strapi/documentation/pull/3731)
+
+#### Repository
+- [Make Inki skills discoverable by any agent](https://github.com/strapi/documentation/pull/3700)
+- [Improve docs.strapi.io readiness for AI agents](https://github.com/strapi/documentation/pull/3630)
+
+### <Icon name='pen-nib' /> Updated content
+
+<br />
+
+#### CMS
+- [Document the unstable_addRequestHeaders admin panel API](https://github.com/strapi/documentation/pull/3723)
+- [Fix server lifecycle phase statements in CMS docs](https://github.com/strapi/documentation/pull/3720)
+- [Document Media Library folders in the REST and GraphQL APIs](https://github.com/strapi/documentation/pull/3718)
+- [Remove Strapi Cloud login and Growth trial from create-strapi-app docs](https://github.com/strapi/documentation/pull/3716)
+- [Fix REST deep filtering note: media fields and components can be filtered](https://github.com/strapi/documentation/pull/3715)
+- [Document the GraphQL read-only folder queries](https://github.com/strapi/documentation/pull/3711)
+- [Document connect/disconnect delta behavior for media fields](https://github.com/strapi/documentation/pull/3685)
+- [Add read-only folder browse endpoints to REST API documentation](https://github.com/strapi/documentation/pull/3682)
+
+#### Repository
+- [Split llms.txt into a section index and per-section llms.txt files](https://github.com/strapi/documentation/pull/3733)
+- [Mark llms files as generated to hide from PR diffs](https://github.com/strapi/documentation/pull/3058)
+
+### <Icon name='broom' /> Chore, fixes, typos, and other improvements
+
+<br />
+
+#### CMS
+- [Remove the Growth free trial credits from the Strapi AI credits snippet](https://github.com/strapi/documentation/pull/3732)
+- [Clarify that delete ignores status in Document Service locale docs](https://github.com/strapi/documentation/pull/3730)
+- [Document MCP server writes as a Content History source](https://github.com/strapi/documentation/pull/3727)
+- [Document folder-scoped search in the Media Library](https://github.com/strapi/documentation/pull/3722)
+- [Document the mobile folder breadcrumb in the Media Library](https://github.com/strapi/documentation/pull/3721)
+- [Document the --interactive flag and automatic non-interactive mode in create-strapi-app](https://github.com/strapi/documentation/pull/3719)
+- [Document strictRelations configuration option](https://github.com/strapi/documentation/pull/3717)
+- [Document the upload size limit error codes](https://github.com/strapi/documentation/pull/3714)
+- [Add fragment-only link support to Blocks editor documentation](https://github.com/strapi/documentation/pull/3713)
+- [Add Content History version source and author documentation](https://github.com/strapi/documentation/pull/3712)
+- [Update default Releases sort order and label clarity](https://github.com/strapi/documentation/pull/3710)
+- [Fix dead links in the CAS and Instagram provider pages](https://github.com/strapi/documentation/pull/3708)
+- [Document how live preview tracks decoded fields without data-strapi-source](https://github.com/strapi/documentation/pull/3703)
+- [Document the develop --open and --no-open flags](https://github.com/strapi/documentation/pull/3702)
+- [Note that empty --dbfile falls back to default .tmp/data.db](https://github.com/strapi/documentation/pull/3701)
+- [Document filter operand validation on the REST API filters page](https://github.com/strapi/documentation/pull/3699)
+- [Document the owner requirement for inverse-side relations](https://github.com/strapi/documentation/pull/3696)
+- [Document strict boolean validation for $null and $notNull filters](https://github.com/strapi/documentation/pull/3695)
+- [Document validation of object operands on scalar filters](https://github.com/strapi/documentation/pull/3694)
+- [Document validation of object-shaped $or and $and operands](https://github.com/strapi/documentation/pull/3693)
+- [Add Strapi upgrade banner documentation to admin panel features](https://github.com/strapi/documentation/pull/3683)
+
+#### Repository
+- [Steer PR titles away from the generic "Document" verb](https://github.com/strapi/documentation/pull/3729)
+- [Stop the milestone workflow from creating a milestone per PR](https://github.com/strapi/documentation/pull/3728)
+- [Declare the docs as a content site for is-agentic.com](https://github.com/strapi/documentation/pull/3707)
+- [Generate Markdown twins for generated-index category pages](https://github.com/strapi/documentation/pull/3706)
+- [Serve the Markdown 404 to agents requesting a missing .md URL](https://github.com/strapi/documentation/pull/3704)
+- [Derive the strapi/strapi ship date from git instead of milestones](https://github.com/strapi/documentation/pull/3686)
+- [Add a daily PAT health check and harden the workflows that use it](https://github.com/strapi/documentation/pull/3487)
+
+***
+This release was made possible thanks to the following contributors. Thank you! 🫶
+<div>
+<a href="https://github.com/Adzouz" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/3693028?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="Adzouz"/>
+</a>
+<a href="https://github.com/cache-your-dreams" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/104358430?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="cache-your-dreams"/>
+</a>
+<a href="https://github.com/farisbasha" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/72191505?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="farisbasha"/>
+</a>
+<a href="https://github.com/nclsndr" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/5462986?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="nclsndr"/>
+</a>
+<a href="https://github.com/pwizla" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/4233866?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="pwizla"/>
+</a>
+</div>
+<br/>
+<br/>
+
+
+
 
 ## 7.8.0
 

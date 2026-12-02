@@ -33,17 +33,11 @@ const sidebars = {
           type: 'doc',
           id: 'cms/features/admin-panel',
           label: 'Admin panel',
-          customProps: {
-            updated: true
-          }
         },
         {
           type: 'doc',
           id: 'cms/features/content-manager',
           label: 'Content Manager',
-          customProps: {
-            updated: true
-          }
         },
         {
           type: 'doc',
@@ -79,7 +73,6 @@ const sidebars = {
           label: 'Audit Logs',
           id: 'cms/features/audit-logs',
           customProps: {
-            updated: true,
             enterprise: true
           }
         },
@@ -140,7 +133,6 @@ const sidebars = {
           label: 'Releases',
           id: 'cms/features/releases',
           customProps: {
-            updated: true,
             growth: true
           }
         },
@@ -255,9 +247,21 @@ const sidebars = {
             'cms/api/rest/status',
             'cms/api/rest/publication-filter',
             'cms/api/rest/populate-select',
-            'cms/api/rest/relations',
+            {
+              type: 'doc',
+              id: 'cms/api/rest/relations',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/api/rest/sort-pagination',
-            'cms/api/rest/upload',
+            {
+              type: 'doc',
+              id: 'cms/api/rest/upload',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/api/rest/interactive-query-builder',
             'cms/api/rest/guides/intro',
           ],
@@ -268,7 +272,13 @@ const sidebars = {
           id: 'cms/api/client',
         },
         'cms/api/openapi',
-        'cms/api/graphql',
+        {
+          type: 'doc',
+          id: 'cms/api/graphql',
+          customProps: {
+            updated: true
+          }
+        },
         {
           type: 'category',
           label: 'Document Service API',
@@ -442,13 +452,7 @@ const sidebars = {
             'cms/backend-customization/controllers',
             'cms/backend-customization/services',
             'cms/backend-customization/models',
-            {
-              type: 'doc',
-              id: 'cms/backend-customization/webhooks',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/backend-customization/webhooks',
             {
               type: 'category',
               label: 'Guides',
@@ -578,7 +582,13 @@ const sidebars = {
             'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
             'cms/plugins-development/admin-hooks',
-            'cms/plugins-development/list-extensions',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/list-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
@@ -589,6 +599,9 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/admin-request-headers',
               label: 'Request headers',
+              customProps: {
+                new: true
+              }
             },
           ],
         },
@@ -614,13 +627,7 @@ const sidebars = {
           collapsed: true,
           items: [
             'cms/plugins-development/guides/pass-data-from-server-to-admin',
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/guides/admin-permissions-for-plugins',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/plugins-development/guides/admin-permissions-for-plugins',
             'cms/plugins-development/guides/store-and-access-data',
             'cms/plugins-development/guides/create-components-for-plugins',
             'cms/plugins-development/guides/reuse-admin-panel-components',
