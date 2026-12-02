@@ -18,9 +18,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin add columns and filters to the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell.
-
-`unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar.
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
 
 </Tldr>
 
@@ -30,43 +28,61 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged.
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged.
 
 ## Adding columns
 
-The `Admin/Settings/pages/ListPage/unstable_inject-column-in-table` hook receives `{ list, displayedHeaders }` and returns it. A plugin can add, move, or remove headers.
+The `Admin/Settings/pages/ListPage/unstable_inject-column-in-table` hook receives `{ list, displayedHeaders }` and returns it. A plugin can add, move, or remove headers. A header the plugin adds renders its cell with `cellFormatter`.
 
-A header the plugin adds renders its cell with `cellFormatter`.
+Each list starts with the following core headers, in order:
+
+| List | Core headers |
+|------|--------------|
+| `api-tokens` | `name`, `description`, `createdAt`, `lastUsedAt` |
+| `audit-logs` | `action`, `date`, `user` |
+| `roles` | `name`, `description`, `usersCount` |
+| `users` | `firstname`, `lastname`, `email`, `roles`, `username`, `isActive` |
+
+The following example adds a _Team_ column after the email of each user. The handler returns JSX, so it lives in its own `.jsx` or `.tsx` file and the plugin's entry file registers it:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript">
 
+```jsx title="my-plugin/admin/src/hooks/addTeamColumn.jsx"
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ list, displayedHeaders }) => {
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => <TeamChip user={user} />,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
 ```js title="my-plugin/admin/src/index.js"
+import { addTeamColumn } from './hooks/addTeamColumn';
+
 export default {
   bootstrap(app) {
     app.registerHook(
       'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
-      ({ list, displayedHeaders }) => {
-        if (list !== 'users') {
-          return { list, displayedHeaders };
-        }
-
-        const index = displayedHeaders.findIndex(({ name }) => name === 'email');
-        const team = {
-          name: 'my-plugin.team',
-          label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
-          cellFormatter: (user) => <TeamChip user={user} />,
-        };
-
-        return {
-          list,
-          displayedHeaders: [
-            ...displayedHeaders.slice(0, index + 1),
-            team,
-            ...displayedHeaders.slice(index + 1),
-          ],
-        };
-      }
+      addTeamColumn
     );
   },
 };
@@ -75,37 +91,45 @@ export default {
 </TabItem>
 <TabItem value="ts" label="TypeScript">
 
+```tsx title="my-plugin/admin/src/hooks/addTeamColumn.tsx"
+import type { unstable_InjectSettingsListColumnsArgs as InjectSettingsListColumnsArgs } from '@strapi/admin/strapi-admin';
+
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ list, displayedHeaders }: InjectSettingsListColumnsArgs) => {
+  if (list !== 'users') {
+    return { list, displayedHeaders };
+  }
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'email');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
+    cellFormatter: (user) => <TeamChip user={user} />,
+  };
+
+  return {
+    list,
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
 ```ts title="my-plugin/admin/src/index.ts"
-import type {
-  StrapiApp,
-  unstable_InjectSettingsListColumnsArgs as InjectSettingsListColumnsArgs,
-} from '@strapi/admin/strapi-admin';
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addTeamColumn } from './hooks/addTeamColumn';
 
 export default {
   bootstrap(app: StrapiApp) {
     app.registerHook(
       'Admin/Settings/pages/ListPage/unstable_inject-column-in-table',
-      ({ list, displayedHeaders }: InjectSettingsListColumnsArgs) => {
-        if (list !== 'users') {
-          return { list, displayedHeaders };
-        }
-
-        const index = displayedHeaders.findIndex(({ name }) => name === 'email');
-        const team = {
-          name: 'my-plugin.team',
-          label: { id: 'my-plugin.users.team', defaultMessage: 'Team' },
-          cellFormatter: (user) => <TeamChip user={user} />,
-        };
-
-        return {
-          list,
-          displayedHeaders: [
-            ...displayedHeaders.slice(0, index + 1),
-            team,
-            ...displayedHeaders.slice(index + 1),
-          ],
-        };
-      }
+      addTeamColumn
     );
   },
 };
@@ -114,35 +138,38 @@ export default {
 </TabItem>
 </Tabs>
 
-- `list` types the rows passed to `cellFormatter`: once `list === 'users'`, `cellFormatter` receives a user.
-- Give a plugin header a name no core column uses, for example prefixed with the plugin id. A header named like a core column renders the core cell instead of the plugin's.
+- Give a plugin header a name no core column uses, for example prefixed with the plugin id. A header that reuses the name of a core column conflicts with that column.
 - `label` is a string or a message descriptor. Plugin headers are never sortable, because the server only sorts on its own fields.
 - The hook returns the whole header list, as the Content Manager hook does: a handler that drops core headers removes those columns. Keep the core headers and add to them.
-- The core headers, in order, are: `api-tokens` (`name`, `description`, `createdAt`, `lastUsedAt`), `audit-logs` (`action`, `date`, `user`), `roles` (`name`, `description`, `usersCount`), `users` (`firstname`, `lastname`, `email`, `roles`, `username`, `isActive`).
+- In TypeScript, checking `list` narrows the row type: once `list === 'users'`, the headers of `displayedHeaders` format users. Type the added header as an element of `displayedHeaders`, as in the example, so its `cellFormatter` receives a typed user.
 
 ## Adding filters
 
-The `Admin/Settings/pages/ListPage/unstable_inject-in-filters` hook receives `{ list, displayedFilters }` and returns it, like the Content Manager's `inject-in-filters` hook.
+The `Admin/Settings/pages/ListPage/unstable_inject-in-filters` hook receives `{ list, displayedFilters }` and returns it, like the Content Manager's `Admin/CM/pages/ListView/inject-in-filters` hook. A filter takes one of 2 shapes:
 
-A filter takes one of 2 shapes.
+- A filter on a field of the core model joins the filters popover and is sent in `filters`. It works on _Users_, _Roles_, and _Audit logs_.
+- A filter on a value the core model doesn't have renders as a dropdown in the toolbar and is sent in `plugins`. It works on all 4 lists, and the plugin applies it on the server.
 
-### Filter on a core field
+### Popover filter on a core field
 
-A filter on a field of the core model joins the list's filters popover and is sent in `filters`, the same as in the Content Manager. This works on _Users_, _Roles_, and _Audit logs_.
+A filter on a field of the core model joins the list's filters popover and is sent in `filters`, the same as in the Content Manager.
 
 On _Roles_, the popover only shows once a plugin adds a filter, and that filter then applies together with the search. _API tokens_ has no popover: its route lists every token and reads no query, so that page ignores filters of this shape.
 
-### Filter the core model doesn't have
+### Toolbar filter on a plugin-defined value
 
-A filter on a field the core model doesn't have, for example a custom scope, uses `placement: 'toolbar'`. It renders on the right of the toolbar, like the Content Manager's locale picker.
+A filter on a value the core model doesn't have, for example a custom scope, uses `placement: 'toolbar'`. It renders on the right of the toolbar, like the Content Manager's locale picker.
 
 The plugin provides a `Component`: core passes it `value` and `onChange` and keeps the URL in sync. The component loads its own options with hooks, usually rendering `unstable_SettingsListToolbarSelect`.
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript">
 
-```jsx title="my-plugin/admin/src/components/TeamFilter.js"
+```jsx title="my-plugin/admin/src/components/TeamFilter.jsx"
 import { unstable_SettingsListToolbarSelect as SettingsListToolbarSelect } from '@strapi/admin/strapi-admin';
+
+// useGetTeamsQuery is a data-fetching hook of your plugin
+import { useGetTeamsQuery } from '../services/teams';
 
 export const TeamFilter = (props) => {
   const { data: teams, isLoading } = useGetTeamsQuery();
@@ -186,6 +213,9 @@ import { unstable_SettingsListToolbarSelect as SettingsListToolbarSelect } from 
 
 import type { unstable_SettingsListToolbarFilterProps as ToolbarFilterProps } from '@strapi/admin/strapi-admin';
 
+// useGetTeamsQuery is a data-fetching hook of your plugin
+import { useGetTeamsQuery } from '../services/teams';
+
 export const TeamFilter = (props: ToolbarFilterProps) => {
   const { data: teams, isLoading } = useGetTeamsQuery();
 
@@ -228,12 +258,25 @@ export default {
 </TabItem>
 </Tabs>
 
-- The dropdown's value goes to the URL and to the list request as `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`, apart from `filters`, which the server validates against the core model.
-- `unstable_SettingsListToolbarSelect` keeps a value from the URL while `isLoading` is `true`, and clears it once the options are loaded if no option matches it, for example from an outdated link. Pass `isLoading` while the options load, or a value from the URL is cleared before the options arrive.
+- The dropdown's value goes to the URL and to the list request as `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`. It stays apart from `filters`, which the server validates against the core model.
+- `unstable_SettingsListToolbarSelect` keeps a value from the URL while `isLoading` is `true`. Once the options are loaded, it clears the value if no option matches it, for example from an outdated link. Pass `isLoading` while the options load, or a value from the URL is cleared before the options arrive.
 - `placeholder` is the option that clears the filter. Picking an option brings a paginated list back to its first page.
-- The plugin is responsible for applying the value server-side, for example from a middleware registered on the list route that reads `ctx.request.query.plugins.<pluginId>` and narrows the query accordingly, or by reading the value with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere). The _API tokens_, _Roles_, _Users_, and _Audit logs_ routes, as well as the audit logs export, drop `plugins` from the query before they read the database, so core never applies it on its own.
-- The audit logs export streams its rows after the controller has returned, in the request's async context, so any server-side handling of the value that relies on `strapi.requestContext` must bind its reads to that context (for example with Node's `AsyncResource.bind`) to still apply during the export.
 - The lists only send the values of registered dropdowns: a link with a `plugins` value no dropdown reads does not filter anything.
+
+### Applying a toolbar filter on the server
+
+Core never applies a toolbar filter's value. The _Roles_, _Users_, and _Audit logs_ routes, as well as the audit logs export, drop `plugins` from the query before they read the database, and the _API tokens_ route reads no query at all. The plugin applies the value itself, in 2 parts:
+
+1. A middleware on the list route reads `ctx.request.query.plugins[<pluginId>]` and keeps the value for the request, for example in an `AsyncLocalStorage` store or with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
+2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the listed model.
+
+Keep the following in mind:
+
+- `strapi.db.unstable_scopes` is experimental too: its name and contract can change in a minor release.
+- Attach the middleware to the routes, for example in their `config.middlewares`, rather than comparing `ctx.path`. The _Users_ and _Roles_ pages request `/admin/users/` and `/admin/roles/`, with a trailing slash.
+- The audit logs export streams its rows after the controller returns, but core reads them in the request's async context. A scope that reads an `AsyncLocalStorage` store or `strapi.requestContext` applies to the export as it does to the list.
+- The options of the audit logs _User_ filter come from `GET /admin/audit-logs/users`, which a scope on `admin::audit-log` does not narrow. A scope on `admin::user` narrows the users it loads.
+- The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
 
 ## Related
 
