@@ -16,21 +16,41 @@ on:
         type: boolean
         default: false
 
+# Three jobs:
+#
+# - `pipeline` filters the merged strapi/strapi PRs, then runs Triage and the
+#   Router, with a read-only token.
+# - `draft` runs one drafting agent per routed PR, each in its own checkout,
+#   with a read-only token. It returns the agent's answer and its copy of the
+#   docs as an artifact.
+# - `publish` validates each draft from a checkout of main, opens the PRs,
+#   updates the ignore list, and reports to Slack and Notion.
+#
+# Each job declares its own permissions.
+permissions: {}
+
 jobs:
-  docs-self-healing:
+  pipeline:
     if: github.repository == 'strapi/documentation'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      id-token: write
+      contents: read
+      pull-requests: read
+    outputs:
+      has_prs: ${{ steps.check-prs.outputs.has_prs }}
+      has_candidates: ${{ steps.check-triage.outputs.has_candidates }}
+      has_targets: ${{ steps.check-router.outputs.has_targets }}
+      has_drafts: ${{ steps.check-router.outputs.has_drafts }}
+      drafts: ${{ steps.check-router.outputs.drafts }}
+      router_failed: ${{ steps.check-router.outputs.router_failed }}
+      dead_zone_rerouted: ${{ steps.check-router.outputs.dead_zone_rerouted }}
+      unrouted: ${{ steps.check-router.outputs.unrouted }}
 
     steps:
       - name: Checkout strapi/documentation
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          fetch-depth: 0
-          token: ${{ secrets.PAT_TOKEN_PIWI }}
+          persist-credentials: false
 
       - name: Checkout strapi/strapi (read-only)
         if: inputs.audit_only != true
@@ -39,14 +59,14 @@ jobs:
           repository: strapi/strapi
           ref: develop
           path: .strapi-source
-          token: ${{ secrets.PAT_TOKEN_PIWI }}
           fetch-depth: 50
+          persist-credentials: false
 
       - name: List and filter merged PRs in last 24 hours
         if: inputs.audit_only != true
         id: check-prs
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "Checking for PRs merged into strapi/strapi develop in the last 24h..."
           SINCE=$(date -u -d '24 hours ago' '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-24H '+%Y-%m-%dT%H:%M:%SZ')
@@ -248,7 +268,7 @@ jobs:
       - name: Pre-fetch PR diffs and bodies
         if: steps.check-prs.outputs.has_prs == 'true'
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           for NUMBER in $(jq -r '.[].number' /tmp/new-prs.json); do
             echo "Fetching body and diff for PR #$NUMBER..."
@@ -282,6 +302,32 @@ jobs:
             fi
           done
 
+          # The agents cannot run `wc -l`: give them each diff's size.
+          jq '[.[] | . + {diff_lines: 0}]' /tmp/new-prs.json > /tmp/new-prs.tmp
+          for NUMBER in $(jq -r '.[].number' /tmp/new-prs.json); do
+            LINES=$(wc -l < "/tmp/pr-${NUMBER}.diff" | tr -d ' ')
+            jq --argjson n "$NUMBER" --argjson l "$LINES" \
+              'map(if .number == $n then .diff_lines = $l else . end)' /tmp/new-prs.tmp > /tmp/new-prs.tmp2
+            mv /tmp/new-prs.tmp2 /tmp/new-prs.tmp
+          done
+          mv /tmp/new-prs.tmp /tmp/new-prs.json
+
+      # The agents read their inputs from a directory of their own, separate
+      # from the files in /tmp that the workflow's own steps use.
+      - name: Prepare agent inputs
+        if: steps.check-prs.outputs.has_prs == 'true'
+        run: |
+          IN="$RUNNER_TEMP/self-healing-input"
+          mkdir -p "$IN"
+          cp /tmp/pr-*-body.txt /tmp/pr-*.diff "$IN"/
+          cp /tmp/new-prs.json "$IN/prs.json"
+
+          {
+            echo "triage_schema=$(jq -c . .github/scripts/self-healing/triage-schema.json)"
+            echo "router_schema=$(jq -c . .github/scripts/self-healing/router-schema.json)"
+          } >> "$GITHUB_OUTPUT"
+        id: inputs
+
       # ── Step 0: Haiku Triage (ultra-light, ~$0.01) ──
       - name: Load Triage prompt
         if: steps.check-prs.outputs.has_prs == 'true'
@@ -291,23 +337,48 @@ jobs:
           cat .github/prompts/docs-self-healing-triage.md >> $GITHUB_OUTPUT
           echo "PROMPT_EOF" >> $GITHUB_OUTPUT
 
-      # `Task` is denied in all three stages. A subagent started in the
-      # background has no way to report back into a run like this one: nothing
-      # notifies the main loop, so it ends its turn waiting, the step exits
-      # green, and the stage writes no result file. It cost the pAwI task run
-      # 38366812795 a PR that was already halfway written. None of these three
-      # prompts asks for a subagent, so the flag only closes the door.
+      # The three agents run with the workflow's read-only token and
+      # `--restricted`: file tools only, confined to the checkout and the input
+      # directory. Their answers are structured output, which the steps below
+      # write to the files the rest of the workflow reads.
       - name: Run Triage (Haiku)
         if: steps.check-prs.outputs.has_prs == 'true'
+        id: triage
         uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
-          github_token: ${{ secrets.PAT_TOKEN_PIWI }}
-          prompt: ${{ steps.load-triage-prompt.outputs.prompt }}
-          claude_args: '--model claude-haiku-4-5-20251001 --max-turns 20 --allowedTools "Bash,Read" --disallowedTools "Task"'
-          show_full_output: true
+          github_token: ${{ github.token }}
+          allowed_non_write_users: '*'
+          prompt: |
+            ${{ steps.load-triage-prompt.outputs.prompt }}
+
+            ## Run inputs
+
+            - Input directory: ${{ runner.temp }}/self-healing-input
+          # `--restricted` must be followed by another flag: the action reads a
+          # flag followed by a plain word as a flag with a value.
+          claude_args: >-
+            --model claude-haiku-4-5-20251001
+            --max-turns 20
+            --restricted
+            --tools "Read,Glob"
+            --allowedTools "Read,Glob"
+            --add-dir ${{ runner.temp }}/self-healing-input
+            --json-schema '${{ steps.inputs.outputs.triage_schema }}'
+
+      # Only entries for PRs this run sent: the answer feeds the ignore list.
+      - name: Save Triage results
+        if: steps.check-prs.outputs.has_prs == 'true'
         env:
-          FILTERED_PRS: ${{ steps.check-prs.outputs.pr_list }}
+          STRUCTURED_OUTPUT: ${{ steps.triage.outputs.structured_output }}
+        run: |
+          if [ -z "$STRUCTURED_OUTPUT" ] || ! printf '%s' "$STRUCTURED_OUTPUT" | jq -e '.prs | type == "array"' > /dev/null 2>&1; then
+            echo "Triage returned no usable result"
+            exit 0
+          fi
+          printf '%s' "$STRUCTURED_OUTPUT" | jq --slurpfile sent /tmp/new-prs.json \
+            '{prs: [.prs[] | select(.number as $n | $sent[0] | map(.number) | index($n))]}' \
+            > /tmp/triage-results.json
 
       - name: Check Triage results
         if: steps.check-prs.outputs.has_prs == 'true'
@@ -354,127 +425,12 @@ jobs:
             echo "TRIAGE_EOF"
           } >> $GITHUB_OUTPUT
 
+          # The Router reads the triaged list from its input directory.
+          if [ -f /tmp/triaged-prs.json ]; then
+            cp /tmp/triaged-prs.json "$RUNNER_TEMP/self-healing-input/prs.json"
+          fi
+
       # ── Step A: Haiku Router (only for triage "yes" PRs) ──
-      # ── Release state, computed before any agent runs ──
-      #
-      # A doc PR for a feature that has not shipped yet must carry
-      # `flag: merge pending release`. That label used to be applied by hand,
-      # days after the PR was opened.
-      #
-      # This is a deterministic fact, so it is resolved here in bash rather than
-      # delegated to the Router or the Drafter. Both agents read the resulting
-      # file and apply the labels it lists; neither decides anything.
-      #
-      # `unflag-released-prs.yml` removes the label later, using the same script.
-      - name: Resolve release state for each candidate PR
-        # Runs on a normal run (after Triage) and on a dry run (where Triage is
-        # skipped). Release state is pure bash and costs no tokens, so a dry run
-        # can exercise it and report what it would label.
-        #
-        # Note: a dry run forces has_prs=false to gate every AI step, so this
-        # condition cannot test it. The step guards on the candidate file itself
-        # instead, and exits cleanly when there is none.
-        if: success() && (steps.check-triage.outputs.has_candidates == 'true' || inputs.dry_run == true)
-        id: release-state
-        # Labelling must never break drafting. If this step fails, /tmp/pr-labels.json
-        # is absent or partial and both prompts fall back to config.json — the run
-        # produces PRs exactly as it did before this step existed.
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
-        run: |
-          set -euo pipefail
-
-          SCRIPT=".github/scripts/is-strapi-pr-released.sh"
-          chmod +x "$SCRIPT"
-
-          BASE_LABEL=$(jq -r '.["docs-self-healing"].labels[0]' .github/workflows/config.json)
-          PENDING_LABEL="flag: merge pending release"
-          OUT="/tmp/pr-labels.json"
-
-          # On a normal run, Triage has narrowed the list. On a dry run Triage is
-          # skipped, so fall back to the bash pre-filter output.
-          if [ -s /tmp/triaged-prs.json ]; then
-            CANDIDATES="/tmp/triaged-prs.json"
-          elif [ -s /tmp/new-prs.json ]; then
-            CANDIDATES="/tmp/new-prs.json"
-          else
-            echo "No candidate list found, nothing to resolve"
-            exit 0
-          fi
-
-          echo "Candidates from: $CANDIDATES"
-
-          # Resolve the reference tag once so every PR in this run is judged
-          # against the same release.
-          TAG=$(gh api "repos/strapi/strapi/releases?per_page=30" \
-            --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("v5.")))]
-                  | sort_by(.published_at) | reverse | .[0].tag_name')
-
-          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
-            # Fail open: without a reference tag we cannot tell released from
-            # unreleased. Label everything as pending — a PR wrongly held back
-            # costs a manual unflag, a PR wrongly released costs bad docs.
-            echo "::warning::Could not resolve a v5 release tag — flagging all PRs as pending release"
-            TAG=""
-          else
-            echo "Reference release: $TAG"
-          fi
-
-          echo '{}' > "$OUT"
-          PENDING=0
-          RELEASED=0
-
-          while read -r PR_NUMBER; do
-            [ -z "$PR_NUMBER" ] && continue
-
-            if [ -z "$TAG" ]; then
-              LABELS="$BASE_LABEL,$PENDING_LABEL"
-              PENDING=$((PENDING + 1))
-            else
-              set +e
-              "$SCRIPT" "$PR_NUMBER" "$TAG" > /dev/null 2>&1
-              CODE=$?
-              set -e
-
-              case "$CODE" in
-                0)
-                  LABELS="$BASE_LABEL"
-                  RELEASED=$((RELEASED + 1))
-                  echo "  strapi#$PR_NUMBER — released in $TAG"
-                  ;;
-                *)
-                  # Both "not released" (1) and "cannot tell" (2) flag the PR.
-                  LABELS="$BASE_LABEL,$PENDING_LABEL"
-                  PENDING=$((PENDING + 1))
-                  echo "  strapi#$PR_NUMBER — not in $TAG, will be flagged pending release"
-                  ;;
-              esac
-            fi
-
-            jq --arg k "$PR_NUMBER" --arg v "$LABELS" '. + {($k): $v}' "$OUT" > "$OUT.tmp"
-            mv "$OUT.tmp" "$OUT"
-          done < <(jq -r '.[].number // empty' "$CANDIDATES")
-
-          echo ""
-          echo "Released: $RELEASED | pending release: $PENDING"
-
-          {
-            echo "### Release state"
-            echo ""
-            echo "Reference release: \`${TAG:-unresolved}\`"
-            echo ""
-            echo "- Already released: $RELEASED"
-            echo "- Will be flagged \`$PENDING_LABEL\`: $PENDING"
-            echo ""
-            if [ -s "$OUT" ]; then
-              echo "| strapi/strapi PR | Labels the doc PR will get |"
-              echo "| --- | --- |"
-              jq -r 'to_entries[] | "| [#\(.key)](https://github.com/strapi/strapi/pull/\(.key)) | `\(.value | gsub(",";"`, `"))` |"' "$OUT"
-              echo ""
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Load Router prompt
         if: steps.check-triage.outputs.has_candidates == 'true'
         id: load-router-prompt
@@ -489,14 +445,35 @@ jobs:
         uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
-          github_token: ${{ secrets.PAT_TOKEN_PIWI }}
-          prompt: ${{ steps.load-router-prompt.outputs.prompt }}
-          claude_args: '--model claude-haiku-4-5-20251001 --max-turns 50 --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --disallowedTools "Task"'
-          show_full_output: true
+          github_token: ${{ github.token }}
+          allowed_non_write_users: '*'
+          prompt: |
+            ${{ steps.load-router-prompt.outputs.prompt }}
+
+            ## Run inputs
+
+            - Input directory: ${{ runner.temp }}/self-healing-input
+          claude_args: >-
+            --model claude-haiku-4-5-20251001
+            --max-turns 50
+            --restricted
+            --tools "Read,Glob,Grep"
+            --allowedTools "Read,Glob,Grep"
+            --add-dir ${{ runner.temp }}/self-healing-input
+            --json-schema '${{ steps.inputs.outputs.router_schema }}'
+
+      - name: Save Router results
+        if: steps.check-triage.outputs.has_candidates == 'true'
         env:
-          DOC_REPO: ${{ github.workspace }}
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
-          FILTERED_PRS: ${{ steps.check-triage.outputs.triaged_pr_list }}
+          STRUCTURED_OUTPUT: ${{ steps.router.outputs.structured_output }}
+        run: |
+          if [ -z "$STRUCTURED_OUTPUT" ] || ! printf '%s' "$STRUCTURED_OUTPUT" | jq -e '.prs | type == "array"' > /dev/null 2>&1; then
+            echo "Router returned no usable result"
+            exit 0
+          fi
+          printf '%s' "$STRUCTURED_OUTPUT" | jq --slurpfile sent /tmp/triaged-prs.json \
+            '{prs: [.prs[] | select(.number as $n | $sent[0] | map(.number) | index($n))]}' \
+            > /tmp/router-results.json
 
       - name: Check Router results
         if: steps.check-triage.outputs.has_candidates == 'true'
@@ -602,7 +579,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
 
           if [ "$MICRO" -gt 0 ]; then
-            echo "**Micro-edits handled by Haiku ($MICRO):**" >> $GITHUB_STEP_SUMMARY
+            echo "**Micro-edits, drafted by Haiku ($MICRO):**" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             jq -r '.prs[] | select(.decision == "has_targets" and .complexity == "micro") | "- **#\(.number) — \(.title)**" + (if .doc_pr then " → [\(.doc_pr)](\(.doc_pr))" else "" end)' "$RESULTS_FILE" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
@@ -630,7 +607,7 @@ jobs:
           fi
 
           # `has_targets` answers one question only: does Sonnet need to run?
-          # Micro-edits are handled by the Router itself, so they never set it.
+          # Micro-edits are drafted by Haiku, so they never set it.
           #
           # Reporting must NOT reuse this output to mean "the Router found
           # something" — a run that produced only micro PRs has has_targets=false
@@ -643,53 +620,7 @@ jobs:
             echo "has_targets=true" >> $GITHUB_OUTPUT
           fi
 
-          # Micro PRs actually opened by the Router (a micro target that failed
-          # to produce a PR has no .doc_pr, and must not be counted as created).
-          MICRO_PRS=$(jq '[.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") != "")] | length' "$RESULTS_FILE")
-          echo "micro_prs=$MICRO_PRS" >> $GITHUB_OUTPUT
-          echo "Micro doc PRs created by the Router: $MICRO_PRS"
-
-          # ── The dead zone ──
-          #
-          # Whatever the classification stage produced, the run must not end
-          # green and silent on a target nobody handled. Three distinct
-          # situations, three distinct messages: conflating them makes one Slack
-          # post announce both "doc PR(s) created" and "claimed but not
-          # delivered" about the very same PRs.
-          #
-          #   dropped   — still `micro` after the correction above and no doc PR
-          #               came out. Genuinely nobody's work, no auto-rescue.
-          #   rerouted  — misclassified, rewritten to `full` above, so Sonnet
-          #               handles it in this same run. Informational.
-          #   overreach — misclassified, but Haiku had already opened the PR.
-          #               Delivered, just by the wrong model. Needs review.
-          DROPPED=$(jq -r '[.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") == "")] | length' "$RESULTS_FILE")
-
-          echo "dead_zone_dropped=$DROPPED" >> $GITHUB_OUTPUT
           echo "dead_zone_rerouted=$REROUTED" >> $GITHUB_OUTPUT
-          echo "dead_zone_overreach=$OVERREACH" >> $GITHUB_OUTPUT
-
-          if [ "$DROPPED" -gt 0 ]; then
-            echo "::warning::Router dead zone — $DROPPED micro target(s) produced no PR"
-
-            {
-              echo "### ⚠️ Router dead zone"
-              echo ""
-              echo "These PRs were classified \`micro\`, which makes them the"
-              echo "Router's own job, and no doc PR came out. No stage handled them."
-              echo ""
-            } >> $GITHUB_STEP_SUMMARY
-
-            jq -r '.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") == "")
-              | "- [strapi/strapi#\(.number) — \(.title)](https://github.com/strapi/strapi/pull/\(.number))"' \
-              "$RESULTS_FILE" >> $GITHUB_STEP_SUMMARY
-
-            {
-              echo ""
-              echo "They are **not** added to the ignore list, so a later run can still pick them up, but only while they remain inside the 24-hour window."
-              echo ""
-            } >> $GITHUB_STEP_SUMMARY
-          fi
 
           if [ "$REROUTED" -gt 0 ]; then
             echo "::notice::Router misclassification corrected — $REROUTED micro target(s) rerouted to Sonnet"
@@ -761,24 +692,504 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
 
-          # Pass router results to Sonnet. The comment here used to claim "only
-          # full-complexity PRs" while handing over the whole file, and the
-          # Drafter prompt filters on `decision` alone — so a run with both micro
-          # and full targets would have had Sonnet redraft the micro PRs Haiku
-          # had just opened. Filter here rather than trusting the prompt, and
-          # exclude anything that already has a doc PR.
+          # One draft job per routed PR, capped at the Router's 5. Each runs in
+          # its own checkout, so one PR's edits can never leak into another's.
+          DRAFTS=$(jq -c '[.prs[] | select(.decision == "has_targets") | {number, complexity}] | .[:5]' "$RESULTS_FILE")
+          echo "drafts=$DRAFTS" >> $GITHUB_OUTPUT
+          if [ "$(printf '%s' "$DRAFTS" | jq 'length')" -gt 0 ]; then
+            echo "has_drafts=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_drafts=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Upload pipeline state
+        if: always() && inputs.audit_only != true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: self-healing-state
+          path: |
+            /tmp/all-prs.json
+            /tmp/new-prs.json
+            /tmp/triaged-prs.json
+            /tmp/triage-results.json
+            /tmp/router-results.json
+            /tmp/unrouted-prs.json
+            /tmp/pr-*-body.txt
+            /tmp/pr-*.diff
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # ── Step B: one drafting agent per routed PR ──
+  # Haiku for micro-edits, Sonnet for full drafts. The linter runs from a copy
+  # taken before the agent; when it reports errors, a second pass fixes them.
+  draft:
+    needs: pipeline
+    if: needs.pipeline.outputs.has_drafts == 'true' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.pipeline.outputs.drafts) }}
+    steps:
+      - name: Checkout strapi/documentation
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Checkout strapi/strapi (read-only)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: strapi/strapi
+          ref: develop
+          path: .strapi-source
+          fetch-depth: 50
+          persist-credentials: false
+
+      - name: Download pipeline state
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: self-healing-state
+          path: ${{ runner.temp }}/state
+
+      # Read before the agent runs, so nothing it does can change them.
+      - name: Prepare inputs, prompts and linter
+        id: load
+        env:
+          NUMBER: ${{ matrix.number }}
+        run: |
+          STATE="$RUNNER_TEMP/state"
+          IN="$RUNNER_TEMP/self-healing-input"
+          mkdir -p "$IN"
+          jq --argjson n "$NUMBER" --slurpfile prs "$STATE/new-prs.json" \
+            '.prs[] | select(.number == $n)
+             | {number, title, complexity, targets_yaml,
+                diff_lines: ([$prs[0][] | select(.number == $n) | .diff_lines][0] // 0)}' \
+            "$STATE/router-results.json" > "$IN/pr.json"
+          cp "$STATE/pr-${NUMBER}-body.txt" "$STATE/pr-${NUMBER}.diff" "$IN"/
+
+          cp claude-plugins/inki/skills/inki-scripts/style-lint.sh "$RUNNER_TEMP/style-lint.sh"
+
           {
-            echo "router_results<<ROUTER_EOF"
-            jq '{prs: [.prs[] | select(.decision == "has_targets" and .complexity == "full" and (.doc_pr // "") == "")]}' "$RESULTS_FILE"
-            echo "ROUTER_EOF"
-          } >> $GITHUB_OUTPUT
+            echo "drafter<<PROMPT_EOF"
+            cat .github/prompts/docs-self-healing-drafter.md
+            echo "PROMPT_EOF"
+            echo "fixer<<PROMPT_EOF"
+            cat .github/prompts/docs-self-healing-lint-fix.md
+            echo "PROMPT_EOF"
+            echo "schema=$(jq -c . .github/scripts/self-healing/draft-schema.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Drafter
+        id: drafter
+        uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_non_write_users: '*'
+          prompt: |
+            ${{ steps.load.outputs.drafter }}
+
+            ## Run inputs
+
+            - Input directory: ${{ runner.temp }}/self-healing-input
+          claude_args: >-
+            --model ${{ matrix.complexity == 'micro' && 'claude-haiku-4-5-20251001' || 'claude-sonnet-5' }}
+            --max-turns ${{ matrix.complexity == 'micro' && '50' || '100' }}
+            --restricted
+            --tools "Read,Edit,Write,Glob,Grep"
+            --allowedTools "Read,Edit,Write,Glob,Grep"
+            --add-dir ${{ runner.temp }}/self-healing-input
+            --json-schema '${{ steps.load.outputs.schema }}'
+
+      - name: Lint the draft
+        id: lint
+        if: always() && steps.drafter.outputs.structured_output != ''
+        env:
+          DRAFT: ${{ steps.drafter.outputs.structured_output }}
+        run: |
+          IN="$RUNNER_TEMP/self-healing-input"
+          printf '%s' "$DRAFT" > "$IN/draft.json"
+          FILES=()
+          while IFS= read -r f; do
+            [ -f "docusaurus/docs/$f" ] && [ ! -L "docusaurus/docs/$f" ] && FILES+=("docusaurus/docs/$f")
+          done < <(jq -r '(.files // [])[] | select(test("^[A-Za-z0-9][A-Za-z0-9/_.-]*[.]mdx?$") and (test("[.][.]") | not))' "$IN/draft.json")
+          STATUS=0
+          if [ ${#FILES[@]} -gt 0 ]; then
+            bash "$RUNNER_TEMP/style-lint.sh" "${FILES[@]}" > "$IN/lint-report.txt" 2>&1 || STATUS=$?
+          fi
+          cat "$IN/lint-report.txt" 2>/dev/null || true
+          # 0 = clean, 1 = errors (blocking), 2 = warnings only (not blocking)
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+
+      - name: Fix lint errors
+        id: fixer
+        if: always() && steps.lint.outputs.status == '1'
+        uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_non_write_users: '*'
+          prompt: |
+            ${{ steps.load.outputs.fixer }}
+
+            ## Run inputs
+
+            - Input directory: ${{ runner.temp }}/self-healing-input
+          claude_args: >-
+            --model ${{ matrix.complexity == 'micro' && 'claude-haiku-4-5-20251001' || 'claude-sonnet-5' }}
+            --max-turns 30
+            --restricted
+            --tools "Read,Edit,Glob,Grep"
+            --allowedTools "Read,Edit,Glob,Grep"
+            --add-dir ${{ runner.temp }}/self-healing-input
+            --json-schema '${{ steps.load.outputs.schema }}'
+
+      - name: Collect the draft
+        if: always()
+        env:
+          DRAFT: ${{ steps.drafter.outputs.structured_output }}
+          FIXED: ${{ steps.fixer.outputs.structured_output }}
+          OUT: ${{ runner.temp }}/draft-output
+        run: |
+          mkdir -p "$OUT"
+          if [ -n "$FIXED" ]; then
+            printf '%s' "$FIXED" > "$OUT/draft.json"
+          else
+            printf '%s' "$DRAFT" > "$OUT/draft.json"
+          fi
+          cp -RP docusaurus/docs "$OUT/docs"
+
+      - name: Upload the draft
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: self-healing-draft-${{ matrix.number }}
+          path: ${{ runner.temp }}/draft-output
+          retention-days: 3
+          if-no-files-found: error
+
+
+  # ── Publish ──
+  # Runs only scripts from its own checkout of main; the agents' output is
+  # passed to commands as data.
+  publish:
+    needs: [pipeline, draft]
+    if: always() && github.repository == 'strapi/documentation'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout strapi/documentation
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          # PAT so the branches and PRs are attributed to the maintainer and
+          # trigger the usual PR workflows, and so the ignore list reaches main.
+          token: ${{ secrets.PAT_TOKEN_PIWI }}
+
+      - name: Setup Node.js
+        if: inputs.audit_only != true
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Download pipeline state
+        if: inputs.audit_only != true
+        id: state
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: self-healing-state
+          path: /tmp
+
+      - name: Download drafts
+        if: needs.draft.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: self-healing-draft-*
+          path: ${{ runner.temp }}/drafts
+
+      # ── Release state, computed before any agent runs ──
+      #
+      # A doc PR for a feature that has not shipped yet must carry
+      # `flag: merge pending release`. That label used to be applied by hand,
+      # days after the PR was opened.
+      #
+      # This is a deterministic fact, so it is resolved here in bash rather than
+      # delegated to the Router or the Drafter. The publish step below applies
+      # the labels it lists.
+      #
+      # `unflag-released-prs.yml` removes the label later, using the same script.
+      - name: Resolve release state for each candidate PR
+        # Runs on a normal run (after Triage) and on a dry run (where Triage is
+        # skipped). Release state is pure bash and costs no tokens, so a dry run
+        # can exercise it and report what it would label.
+        #
+        # Note: a dry run forces has_prs=false to gate every AI step, so this
+        # condition cannot test it. The step guards on the candidate file itself
+        # instead, and exits cleanly when there is none.
+        if: needs.pipeline.outputs.has_candidates == 'true' || inputs.dry_run == true
+        id: release-state
+        # Labelling must never break publishing. If this step fails,
+        # /tmp/pr-labels.json is absent or partial and the publish step falls back
+        # to config.json.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+        run: |
+          set -euo pipefail
+
+          SCRIPT=".github/scripts/is-strapi-pr-released.sh"
+          chmod +x "$SCRIPT"
+
+          BASE_LABEL=$(jq -r '.["docs-self-healing"].labels[0]' .github/workflows/config.json)
+          PENDING_LABEL="flag: merge pending release"
+          OUT="/tmp/pr-labels.json"
+
+          # On a normal run, Triage has narrowed the list. On a dry run Triage is
+          # skipped, so fall back to the bash pre-filter output.
+          if [ -s /tmp/triaged-prs.json ]; then
+            CANDIDATES="/tmp/triaged-prs.json"
+          elif [ -s /tmp/new-prs.json ]; then
+            CANDIDATES="/tmp/new-prs.json"
+          else
+            echo "No candidate list found, nothing to resolve"
+            exit 0
+          fi
+
+          echo "Candidates from: $CANDIDATES"
+
+          # Resolve the reference tag once so every PR in this run is judged
+          # against the same release.
+          TAG=$(gh api "repos/strapi/strapi/releases?per_page=30" \
+            --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("v5.")))]
+                  | sort_by(.published_at) | reverse | .[0].tag_name')
+
+          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
+            # Fail open: without a reference tag we cannot tell released from
+            # unreleased. Label everything as pending — a PR wrongly held back
+            # costs a manual unflag, a PR wrongly released costs bad docs.
+            echo "::warning::Could not resolve a v5 release tag — flagging all PRs as pending release"
+            TAG=""
+          else
+            echo "Reference release: $TAG"
+          fi
+
+          echo '{}' > "$OUT"
+          PENDING=0
+          RELEASED=0
+
+          while read -r PR_NUMBER; do
+            [ -z "$PR_NUMBER" ] && continue
+
+            if [ -z "$TAG" ]; then
+              LABELS="$BASE_LABEL,$PENDING_LABEL"
+              PENDING=$((PENDING + 1))
+            else
+              set +e
+              "$SCRIPT" "$PR_NUMBER" "$TAG" > /dev/null 2>&1
+              CODE=$?
+              set -e
+
+              case "$CODE" in
+                0)
+                  LABELS="$BASE_LABEL"
+                  RELEASED=$((RELEASED + 1))
+                  echo "  strapi#$PR_NUMBER — released in $TAG"
+                  ;;
+                *)
+                  # Both "not released" (1) and "cannot tell" (2) flag the PR.
+                  LABELS="$BASE_LABEL,$PENDING_LABEL"
+                  PENDING=$((PENDING + 1))
+                  echo "  strapi#$PR_NUMBER — not in $TAG, will be flagged pending release"
+                  ;;
+              esac
+            fi
+
+            jq --arg k "$PR_NUMBER" --arg v "$LABELS" '. + {($k): $v}' "$OUT" > "$OUT.tmp"
+            mv "$OUT.tmp" "$OUT"
+          done < <(jq -r '.[].number // empty' "$CANDIDATES")
+
+          echo ""
+          echo "Released: $RELEASED | pending release: $PENDING"
+
+          {
+            echo "### Release state"
+            echo ""
+            echo "Reference release: \`${TAG:-unresolved}\`"
+            echo ""
+            echo "- Already released: $RELEASED"
+            echo "- Will be flagged \`$PENDING_LABEL\`: $PENDING"
+            echo ""
+            if [ -s "$OUT" ]; then
+              echo "| strapi/strapi PR | Labels the doc PR will get |"
+              echo "| --- | --- |"
+              jq -r 'to_entries[] | "| [#\(.key)](https://github.com/strapi/strapi/pull/\(.key)) | `\(.value | gsub(",";"`, `"))` |"' "$OUT"
+              echo ""
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open the drafted PRs
+        if: needs.draft.result != 'skipped' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+        run: |
+          set -uo pipefail
+          SUMMARY_FILE="/tmp/self-healing-summary.json"
+          RESULTS_FILE="/tmp/router-results.json"
+          CONFIG=".github/workflows/config.json"
+          TITLE_PREFIX=$(jq -r '.["docs-self-healing"].title_prefix' "$CONFIG")
+          ASSIGNEE=$(jq -r '.["docs-self-healing"].assignee' "$CONFIG")
+          BASE_LABEL=$(jq -r '.["docs-self-healing"].labels[0]' "$CONFIG")
+          echo '{"processed": [], "errors": []}' > "$SUMMARY_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          record_error() {
+            jq --argjson n "$1" --arg t "$2" --arg e "$3" '.errors += [{"number": $n, "title": $t, "error": $e}]' \
+              "$SUMMARY_FILE" > "$SUMMARY_FILE.tmp" && mv "$SUMMARY_FILE.tmp" "$SUMMARY_FILE"
+          }
+
+          while IFS= read -r ROW; do
+            NUMBER=$(printf '%s' "$ROW" | jq -r '.number')
+            COMPLEXITY=$(printf '%s' "$ROW" | jq -r '.complexity')
+            SOURCE_TITLE=$(printf '%s' "$ROW" | jq -r '.title')
+            DIR="$RUNNER_TEMP/drafts/self-healing-draft-$NUMBER"
+
+            git checkout -q -f main
+            git reset -q --hard origin/main
+            git clean -fdq -- docusaurus/docs
+
+            V=$(node .github/scripts/self-healing/validate-draft.mjs "$DIR/draft.json" "$DIR/docs" "$GITHUB_WORKSPACE" "$NUMBER")
+            STATUS=$(printf '%s' "$V" | jq -r '.status')
+            if [ "$STATUS" != "ok" ]; then
+              REASON=$(printf '%s' "$V" | jq -r '.reason')
+              echo "::warning::strapi/strapi#$NUMBER not published ($STATUS): $REASON"
+              record_error "$NUMBER" "$SOURCE_TITLE" "$REASON"
+              continue
+            fi
+
+            BRANCH=$(printf '%s' "$V" | jq -r '.branch')
+            TITLE=$(printf '%s' "$V" | jq -r '.title')
+            PREVIEW=$(printf '%s' "$V" | jq -r '.preview_url')
+            SLUG_LENGTH=$(printf '%s' "$V" | jq -r '.slug_length')
+            FILES=()
+            while IFS= read -r f; do FILES+=("docusaurus/docs/$f"); done < <(printf '%s' "$V" | jq -r '.files[]')
+
+            # Linter result on what is actually published, for the record.
+            LINT_STATUS=0
+            bash claude-plugins/inki/skills/inki-scripts/style-lint.sh "${FILES[@]}" > /tmp/lint-$NUMBER.txt 2>&1 || LINT_STATUS=$?
+
+            {
+              printf '%s' "$V" | jq -r '.summary'
+              printf '\nDocuments [#%s](https://github.com/strapi/strapi/pull/%s)\n' "$NUMBER" "$NUMBER"
+              if [ -n "$PREVIEW" ]; then
+                printf '\nDirect preview link 👉 [here](%s)\n' "$PREVIEW"
+                if [ "$SLUG_LENGTH" -gt 35 ]; then
+                  printf '⚠️ The branch slug for this preview URL is %s characters long (over the 35-character limit), so the URL above is likely truncated and incorrect. It must be fixed with `/inki-pr-fix` once Vercel has finished building the preview.\n' "$SLUG_LENGTH"
+                fi
+              fi
+            } > /tmp/pr-body-$NUMBER.md
+
+            LABEL_ARGS=()
+            while IFS= read -r L; do
+              [ -n "$L" ] && LABEL_ARGS+=(--label "$L")
+            done < <(jq -r --arg n "$NUMBER" '(.[$n] // "") | split(",")[]' /tmp/pr-labels.json 2>/dev/null)
+            if [ ${#LABEL_ARGS[@]} -eq 0 ]; then
+              LABEL_ARGS=(--label "$BASE_LABEL")
+            fi
+
+            if ! { git switch -q -c "$BRANCH" \
+                && git add -- "${FILES[@]}" \
+                && git commit -q -m "$TITLE" \
+                && git push -q origin "HEAD:refs/heads/$BRANCH"; }; then
+              record_error "$NUMBER" "$SOURCE_TITLE" "could not push branch $BRANCH"
+              continue
+            fi
+
+            if ! PR_URL=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+                --title "${TITLE_PREFIX:+$TITLE_PREFIX }$TITLE" --body-file /tmp/pr-body-$NUMBER.md \
+                --draft "${LABEL_ARGS[@]}" --assignee "$ASSIGNEE"); then
+              record_error "$NUMBER" "$SOURCE_TITLE" "branch $BRANCH pushed, PR creation failed"
+              continue
+            fi
+            echo "strapi/strapi#$NUMBER -> $PR_URL (style-lint exit $LINT_STATUS)"
+
+            # Micro PRs are reported from the Router results, full drafts from
+            # the summary, as when the Router and the Drafter opened them.
+            if [ "$COMPLEXITY" = "micro" ]; then
+              jq --argjson n "$NUMBER" --arg p "$PR_URL" '.prs |= map(if .number == $n then . + {doc_pr: $p} else . end)' \
+                "$RESULTS_FILE" > "$RESULTS_FILE.tmp" && mv "$RESULTS_FILE.tmp" "$RESULTS_FILE"
+            else
+              jq --argjson n "$NUMBER" --arg t "$SOURCE_TITLE" --arg p "$PR_URL" --arg b "$BRANCH" \
+                '.processed += [{"number": $n, "title": $t, "doc_pr": $p, "branch": $b}]' \
+                "$SUMMARY_FILE" > "$SUMMARY_FILE.tmp" && mv "$SUMMARY_FILE.tmp" "$SUMMARY_FILE"
+            fi
+          done < <(jq -c '.prs[] | select(.decision == "has_targets")' "$RESULTS_FILE" 2>/dev/null | head -5)
+
+          git checkout -q -f main
+          git reset -q --hard origin/main
+
+      # The reporting steps below read these step outputs, as they did when
+      # every stage ran in one job.
+      - name: Restore pipeline outputs
+        id: check-prs
+        if: always()
+        run: echo "has_prs=${{ needs.pipeline.outputs.has_prs }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Triage outputs
+        id: check-triage
+        if: always()
+        run: echo "has_candidates=${{ needs.pipeline.outputs.has_candidates }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Router outputs
+        id: check-router
+        if: always()
+        run: |
+          RESULTS_FILE="/tmp/router-results.json"
+          {
+            echo "has_targets=${{ needs.pipeline.outputs.has_targets }}"
+            echo "router_failed=${{ needs.pipeline.outputs.router_failed }}"
+            echo "dead_zone_rerouted=${{ needs.pipeline.outputs.dead_zone_rerouted }}"
+            echo "unrouted=${{ needs.pipeline.outputs.unrouted }}"
+            echo "dead_zone_overreach=0"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ ! -f "$RESULTS_FILE" ]; then
+            echo "micro_prs=0" >> "$GITHUB_OUTPUT"
+            echo "dead_zone_dropped=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          MICRO_PRS=$(jq '[.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") != "")] | length' "$RESULTS_FILE")
+          DROPPED=$(jq '[.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") == "")] | length' "$RESULTS_FILE")
+          echo "micro_prs=$MICRO_PRS" >> "$GITHUB_OUTPUT"
+          echo "dead_zone_dropped=$DROPPED" >> "$GITHUB_OUTPUT"
+
+          if [ "$DROPPED" -gt 0 ]; then
+            echo "::warning::$DROPPED micro target(s) produced no PR"
+            {
+              echo "### ⚠️ Micro-edits not delivered"
+              echo ""
+              echo "These PRs were routed as micro-edits and no doc PR came out."
+              echo "They are **not** added to the ignore list, so a later run can still pick them up, but only while they remain inside the 24-hour window."
+              echo ""
+            } >> $GITHUB_STEP_SUMMARY
+            jq -r '.prs[] | select(.decision == "has_targets" and .complexity == "micro" and (.doc_pr // "") == "")
+              | "- [strapi/strapi#\(.number) — \(.title)](https://github.com/strapi/strapi/pull/\(.number))"' \
+              "$RESULTS_FILE" >> $GITHUB_STEP_SUMMARY
+          fi
 
       # ── Auto-ignore rejected PRs for future runs ──
       - name: Add rejected PRs to ignore list
-        if: steps.check-prs.outputs.has_prs == 'true' && inputs.dry_run != true
+        if: always() && needs.pipeline.outputs.has_prs == 'true' && inputs.dry_run != true
         run: |
-          # The Router opens micro-edit doc PRs from this same checkout and can
-          # leave HEAD on one of their branches. A bare `git push` then sends the
+          # The publish step opens doc PRs from this same checkout and can leave
+          # HEAD on one of their branches. A bare `git push` then sends the
           # ignore-list commit into that doc PR instead of the branch the
           # workflow runs on. Start from that branch's tip, whatever HEAD is.
           git fetch -q origin "$GITHUB_REF_NAME"
@@ -835,51 +1246,17 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
-      # ── Step B: Sonnet Drafter (only if full-complexity targets found) ──
-      - name: Load Drafter prompt
-        if: steps.check-router.outputs.has_targets == 'true'
-        id: load-drafter-prompt
-        run: |
-          # Seed the summary here rather than trusting the Drafter to create it.
-          # The prompt appends one entry per PR as it goes, so a run that dies
-          # on its turn cap still reports what it delivered. Writing the file
-          # only at the end makes a run that died report zero doc PRs while the
-          # PRs it opened are sitting there.
-          echo '{"processed": [], "errors": []}' > /tmp/self-healing-summary.json
-
-          echo "prompt<<PROMPT_EOF" >> $GITHUB_OUTPUT
-          cat .github/prompts/docs-self-healing-drafter.md >> $GITHUB_OUTPUT
-          echo "PROMPT_EOF" >> $GITHUB_OUTPUT
-
-      - name: Run Drafter (Sonnet)
-        if: steps.check-router.outputs.has_targets == 'true'
-        uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
-          github_token: ${{ secrets.PAT_TOKEN_PIWI }}
-          prompt: ${{ steps.load-drafter-prompt.outputs.prompt }}
-          # 150, not 50. At 50 the Drafter spends the whole budget on the first
-          # routed PR and dies just after opening it. The Router allows up to 5
-          # PRs per run, so the cap has to clear that maximum with room, not the
-          # single PR a smaller budget actually buys.
-          claude_args: '--model claude-sonnet-5 --max-turns 150 --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --disallowedTools "Task"'
-          show_full_output: true
-        env:
-          DOC_REPO: ${{ github.workspace }}
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
-          ROUTER_RESULTS: ${{ steps.check-router.outputs.router_results }}
-
-      # Runs even when the Drafter failed, which is the whole point: a turn cap
-      # leaves some PRs drafted and some not, and the natural response is to
-      # rerun. Without this, that rerun re-routes the PRs already handled and
-      # opens a second doc PR for each. Sending them to the ignore list here is
+      # Runs even when a draft failed, which is the whole point: some PRs are
+      # drafted and some not, and the natural response is to rerun. Without
+      # this, that rerun re-routes the PRs already handled and opens a second
+      # doc PR for each. Sending them to the ignore list here is
       # the same move the pre-Drafter step makes for `skip` decisions: the work
       # is done, a second look can only duplicate it.
       - name: Record drafted PRs in the ignore list
-        if: always() && steps.check-router.outputs.has_targets == 'true' && inputs.dry_run != true
+        if: always() && needs.pipeline.outputs.has_drafts == 'true' && inputs.dry_run != true
         run: |
-          # Same as the rejected-PRs step: the Drafter can leave HEAD on a doc
-          # branch, and this commit belongs on the branch the workflow runs on.
+          # Same as the rejected-PRs step: this commit belongs on the branch the
+          # workflow runs on, whatever HEAD the publish step left.
           git fetch -q origin "$GITHUB_REF_NAME"
           git checkout -q -f -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
 
@@ -937,13 +1314,13 @@ jobs:
             exit 0
           fi
 
-          # Micro PRs are created by the Router itself, so they must be reported
-          # whether or not Sonnet ran afterwards.
+          # Micro PRs are drafted by Haiku, so they must be reported whether or
+          # not Sonnet ran.
           MICRO_PRS="${{ steps.check-router.outputs.micro_prs }}"
           MICRO_PRS="${MICRO_PRS:-0}"
 
           if [ "$MICRO_PRS" -gt 0 ] && [ -f /tmp/router-results.json ]; then
-            echo "### Micro-edit doc PRs (Haiku Router)" >> $GITHUB_STEP_SUMMARY
+            echo "### Micro-edit doc PRs (Haiku)" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "**Doc PRs created ($MICRO_PRS):**" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
@@ -960,7 +1337,7 @@ jobs:
             elif [ "$MICRO_PRS" -eq 0 ]; then
               echo "**Result:** Router (Haiku) found no documentation targets. Sonnet was not invoked." >> $GITHUB_STEP_SUMMARY
             else
-              echo "**Result:** All targets were micro-edits, handled by the Router. Sonnet was not invoked." >> $GITHUB_STEP_SUMMARY
+              echo "**Result:** All targets were micro-edits, drafted by Haiku. Sonnet was not invoked." >> $GITHUB_STEP_SUMMARY
             fi
             exit 0
           fi
@@ -969,7 +1346,7 @@ jobs:
           SUMMARY_FILE="/tmp/self-healing-summary.json"
           if [ ! -f "$SUMMARY_FILE" ]; then
             # Check for common error patterns in the job
-            JOB_STATUS="${{ job.status }}"
+            JOB_STATUS="${{ (job.status == 'failure' || needs.pipeline.result == 'failure' || needs.draft.result == 'failure') && 'failure' || job.status }}"
             if [ "$JOB_STATUS" == "failure" ]; then
               echo "**Result:** Sonnet ran but no summary file was produced." >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
@@ -1013,7 +1390,7 @@ jobs:
 
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           DATE=$(date -u '+%Y-%m-%d %H:%M UTC')
-          JOB_STATUS="${{ job.status }}"
+          JOB_STATUS="${{ (job.status == 'failure' || needs.pipeline.result == 'failure' || needs.draft.result == 'failure') && 'failure' || job.status }}"
 
           SUMMARY_FILE="/tmp/self-healing-summary.json"
           ROUTER_FILE="/tmp/router-results.json"
@@ -1173,7 +1550,7 @@ jobs:
 
           DATE=$(date -u '+%Y-%m-%d')
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          JOB_STATUS="${{ job.status }}"
+          JOB_STATUS="${{ (job.status == 'failure' || needs.pipeline.result == 'failure' || needs.draft.result == 'failure') && 'failure' || job.status }}"
 
           # Collect metrics from intermediate files
           TOTAL_MERGED=$(jq 'length' /tmp/all-prs.json 2>/dev/null || echo "0")
