@@ -157,7 +157,7 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views.
+Strapi includes predefined hooks for the Content Manager's List and Edit views. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions).
 
 ### `INJECT-COLUMN-IN-TABLE`
 
