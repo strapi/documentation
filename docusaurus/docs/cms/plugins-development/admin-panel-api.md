@@ -359,11 +359,7 @@ The headers are not added to:
 
 ### Header merging
 
-The fetch client builds the request headers in the following order. A later source replaces an earlier one with the same name, and header names are case-insensitive:
-
-1. The defaults: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`.
-2. The provider headers, in the order the providers were registered.
-3. The `headers` option of the call.
+The fetch client starts from the default headers: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`. It then adds the provider headers, in the order the providers were registered, and finally the `headers` option of the call. A later source replaces an earlier one with the same name, and header names are case-insensitive.
 
 A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value of `undefined` or `null` skips only that provider's entry for the header. The request then keeps the value from an earlier provider, or has no value for that header if none exists.
 
