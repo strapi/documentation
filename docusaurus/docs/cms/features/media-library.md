@@ -1086,7 +1086,7 @@ Filters apply to the location you are browsing, not to the whole library. Use th
 A _Type_ badge also decides whether folders are displayed: folders are hidden unless Folder is one of its values, and assets are hidden when Folder is its only value.
 :::
 
-The _Usage status_ filter is only available when the `unstableMediaLibraryAssetUsage` [future flag](/cms/configurations/features) is enabled. It works as follows:
+The _Usage status_ filter is only available when the `unstableMediaLibraryAssetUsage` [future flag](/cms/configurations/features) is enabled. The filter works as follows:
 
 - _Used_ finds the assets held by a media field of at least one entry, including media fields inside components and dynamic zones. _Unused_ finds all the other assets.
 - Drafts, published versions and all locales count, including entries you are not allowed to read.
