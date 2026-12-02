@@ -91,3 +91,22 @@ is_doc_file() {
 added_lines() {
   grep -E '^\+' | grep -v '^+++' | sed 's/^+//'
 }
+
+# A file's content at the PR's head commit, cached per PR and path like the
+# file list and the diff. Fails for a file the PR removed.
+pr_file_content() {
+  local pr="$1" path="$2"
+  local key cache sha
+  key=$(printf '%s' "$path" | tr '/' '_')
+  cache="${TMPDIR:-/tmp}/automerge-content-$pr-$key"
+
+  if [ ! -f "$cache" ]; then
+    sha=$(gh pr view "$pr" --repo "$REPO" --json headRefOid --jq '.headRefOid' 2>/dev/null) || return 1
+    if ! gh api -H "Accept: application/vnd.github.raw+json" \
+      "repos/$REPO/contents/$path?ref=$sha" > "$cache" 2>/dev/null; then
+      rm -f "$cache"
+      return 1
+    fi
+  fi
+  cat "$cache"
+}

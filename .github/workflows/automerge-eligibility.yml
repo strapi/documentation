@@ -230,6 +230,7 @@ jobs:
             check-no-content-removal
             check-no-import
             check-no-em-dash
+            check-no-executable-mdx
           )
 
           VIOLATED=""
