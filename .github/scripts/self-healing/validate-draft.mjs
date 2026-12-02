@@ -15,11 +15,11 @@
 //     "summary": "...", "branch": "...", "files": [...], "preview_url": "...",
 //     "slug_length": N, "reason": "..." }
 // `error` is the agent reporting it could not draft; `refused` is a draft
-// that failed a check here.
+// that is unsafe to publish. Anything else is normalized rather than refused:
+// the PR is reviewed, and the auto-merge gate runs its own checks.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   DOC_PATH,
@@ -33,8 +33,6 @@ import {
 import { textRuleProblem } from '../lib/text-rules.mjs';
 
 export const LIMITS = {
-  maxFiles: 10,
-  maxChangedLines: 1500,
   maxTitle: 80,
   maxSummary: 1500,
   maxSlug: 50,
@@ -44,6 +42,21 @@ export const LIMITS = {
 };
 
 const str = (v) => (typeof v === 'string' ? v : '');
+
+// PR titles and bodies must not ping people, reference or close issues, or
+// carry links: the offending characters are dropped.
+export function neutralize(text) {
+  return text
+    .replace(/https?:\/\/\S*|www\.\S*/gi, '')
+    .replace(/https?:/gi, '')
+    .replace(/@/g, '')
+    .replace(/#(?=\d)/g, '')
+    .replace(/[ \t]{2,}/g, ' ');
+}
+
+export function toSlug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, LIMITS.maxSlug).replace(/^-+|-+$/g, '');
+}
 
 // Compares the agent's copy of the docs with the trusted checkout. New pages
 // are allowed (create_page targets); anything that is not a regular Markdown
@@ -82,26 +95,6 @@ export function previewUrl(branch, files, created) {
   };
 }
 
-function countLines(repoRoot, changed, created, docsDir) {
-  let total = 0;
-  if (changed.length) {
-    const out = execFileSync(
-      'git',
-      ['diff', '--numstat', '--no-ext-diff', '--no-textconv', '--', ...changed.map((f) => `docusaurus/docs/${f}`)],
-      { cwd: repoRoot, encoding: 'utf8' },
-    );
-    for (const line of out.trim().split('\n').filter(Boolean)) {
-      const [add, del] = line.split('\t');
-      if (add === '-' || del === '-') return Infinity;
-      total += Number(add) + Number(del);
-    }
-  }
-  for (const rel of created) {
-    total += fs.readFileSync(path.join(docsDir, rel), 'utf8').split('\n').length;
-  }
-  return total;
-}
-
 export function validateDraft({ rawText, candidateDir, repoRoot, number }) {
   const base = { number, title: '', summary: '', branch: '', files: [], preview_url: '', slug_length: 0 };
   const result = (status, reason, extra = {}) => ({ ...base, ...extra, status, reason });
@@ -123,40 +116,29 @@ export function validateDraft({ rawText, candidateDir, repoRoot, number }) {
   }
   if (raw.status !== 'drafted') return result('refused', `unknown status ${JSON.stringify(raw.status)}`);
 
-  const errors = [];
-  const title = stripControl(str(raw.title)).trim();
-  if (!title) errors.push('empty title');
-  if (title.length > LIMITS.maxTitle) errors.push(`title longer than ${LIMITS.maxTitle} characters`);
-  if (title.startsWith('-')) errors.push('title starts with -');
-  const titleProblem = publicTextProblem(title);
-  if (titleProblem) errors.push(`title ${titleProblem}`);
-
-  const summary = stripControl(str(raw.summary), { keepNewlines: true }).trim();
-  if (!summary.startsWith('This PR')) errors.push('summary does not start with "This PR"');
-  if (summary.length > LIMITS.maxSummary) errors.push(`summary longer than ${LIMITS.maxSummary} characters`);
-  const summaryProblem = publicTextProblem(summary);
-  if (summaryProblem) errors.push(`summary ${summaryProblem}`);
-
-  const slug = str(raw.branch_slug);
-  if (!SLUG.test(slug) || slug.length > LIMITS.maxSlug) errors.push(`invalid branch_slug: ${JSON.stringify(raw.branch_slug)}`);
-
-  const listed = Array.isArray(raw.files) ? raw.files : [];
-  for (const f of listed) {
-    if (typeof f !== 'string' || !DOC_PATH.test(f)) errors.push(`invalid file path: ${JSON.stringify(f)}`);
+  const title =
+    neutralize(stripControl(str(raw.title)))
+      .replace(/^[\s-]+/, '')
+      .slice(0, LIMITS.maxTitle)
+      .trim() || `Update the docs for strapi/strapi PR ${number}`;
+  const summary =
+    neutralize(stripControl(str(raw.summary), { keepNewlines: true }))
+      .slice(0, LIMITS.maxSummary)
+      .trim() || 'This PR updates the docs.';
+  if (publicTextProblem(title) || publicTextProblem(summary)) {
+    return result('refused', 'title or summary still pings, links or references issues');
   }
-  if (errors.length) return result('refused', errors.join('; '));
+
+  const slug = toSlug(str(raw.branch_slug)) || toSlug(title) || `strapi-pr-${number}`;
+  if (!SLUG.test(slug)) return result('refused', `invalid branch slug: ${JSON.stringify(slug)}`);
 
   const docsDir = path.join(repoRoot, 'docusaurus', 'docs');
   const { changed, created, errors: diffErrors } = diffDocs(candidateDir, docsDir);
   if (diffErrors.length) return result('refused', diffErrors.join('; '));
 
+  // The files actually changed are published, whatever the answer lists.
   const files = [...changed, ...created].sort();
-  if (files.length === 0) return result('refused', 'the drafter reported a draft but changed no file');
-  if (files.length > LIMITS.maxFiles) return result('refused', `${files.length} files changed, at most ${LIMITS.maxFiles} allowed`);
-  const listedSorted = [...new Set(listed)].sort();
-  if (JSON.stringify(files) !== JSON.stringify(listedSorted)) {
-    return result('refused', `files changed (${files.join(', ')}) differ from files listed (${listedSorted.join(', ')})`);
-  }
+  if (files.length === 0) return result('error', 'the drafter reported a draft but changed no file');
 
   for (const rel of files) {
     if (SECRET.test(fs.readFileSync(path.join(candidateDir, rel), 'utf8'))) {
@@ -164,21 +146,17 @@ export function validateDraft({ rawText, candidateDir, repoRoot, number }) {
     }
   }
 
+  // Only text MDX would run is refused here. External links are left to the
+  // reviewer and to the auto-merge gate.
   for (const rel of files) {
     const original = changed.includes(rel) ? path.join(docsDir, rel) : null;
-    const problem = textRuleProblem(original, path.join(candidateDir, rel));
+    const problem = textRuleProblem(original, path.join(candidateDir, rel), { links: false, emptyBraces: true });
     if (problem) return result('refused', `${rel} ${problem}`);
   }
 
   for (const rel of files) {
     fs.mkdirSync(path.dirname(path.join(docsDir, rel)), { recursive: true });
     fs.copyFileSync(path.join(candidateDir, rel), path.join(docsDir, rel));
-  }
-  const lines = countLines(repoRoot, changed, created, docsDir);
-  if (lines > LIMITS.maxChangedLines) {
-    if (changed.length) execFileSync('git', ['checkout', '--', ...changed.map((f) => `docusaurus/docs/${f}`)], { cwd: repoRoot });
-    for (const rel of created) fs.rmSync(path.join(docsDir, rel));
-    return result('refused', `${lines} changed lines, at most ${LIMITS.maxChangedLines} allowed`);
   }
 
   const branch = `${branchPrefix(files)}/${slug}`;

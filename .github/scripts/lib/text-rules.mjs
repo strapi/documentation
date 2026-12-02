@@ -32,10 +32,12 @@ const LEADING_SPACE = new RegExp(`^${SPACE}+`);
 const HEADING_ID = new RegExp(`${SPACE}*\\{#[A-Za-z0-9_-]+\\}${SPACE}*$`);
 const TAG = new RegExp(`<(script|iframe|object|embed|style)(${SPACE}|[>/]|$)`);
 const HANDLER = new RegExp(`<[a-z][^>]*${SPACE}on[a-z]+${SPACE}*=`);
+const EMPTY_BRACES = new RegExp(`\\{${SPACE}*\\}`, 'g');
 
 // Lines MDX would treat as more than text, among the 1-based line numbers in
-// `added`. Fences are tracked over the whole content.
-export function executableMdx(content, added) {
+// `added`. Fences are tracked over the whole content. `emptyBraces` lets
+// `{ }` through: an empty expression renders nothing.
+export function executableMdx(content, added, { emptyBraces = false } = {}) {
   const hits = [];
   let inFence = false;
   content.split('\n').forEach((raw, i) => {
@@ -49,6 +51,7 @@ export function executableMdx(content, added) {
     // Inline code is rendered as text; heading IDs are not code.
     let line = raw.replace(/`[^`]*`/g, '');
     if (probe.startsWith('#')) line = line.replace(HEADING_ID, '');
+    if (emptyBraces) line = line.replace(EMPTY_BRACES, '');
     const lower = line.toLowerCase();
 
     if (/[{}]/.test(line)) hits.push(`braces: ${probe}`);
@@ -99,8 +102,9 @@ export function readText(file) {
 }
 
 // Why the edit from `originalPath` (null for a new file) to `editedPath` would
-// fail the auto-merge text rules, or '' when it would not.
-export function textRuleProblem(originalPath, editedPath) {
+// fail the auto-merge text rules, or '' when it would not. `links: false`
+// skips the external link rule; `emptyBraces` is passed to executableMdx.
+export function textRuleProblem(originalPath, editedPath, { links = true, emptyBraces = false } = {}) {
   const { text: content, problem } = readText(editedPath);
   if (problem) return problem;
   const lines = content.split('\n');
@@ -114,11 +118,12 @@ export function textRuleProblem(originalPath, editedPath) {
   }
   if (added.size === 0) return '';
 
-  const mdx = executableMdx(content, added);
+  const mdx = executableMdx(content, added, { emptyBraces });
   if (mdx.length) return `adds ${mdx.length} line(s) MDX would run, first: ${mdx[0].slice(0, 80)}`;
 
-  const links = externalLinks([...added].map((n) => lines[n - 1] ?? ''));
-  if (links.length) return `adds ${links.length} external link(s), first: ${links[0]}`;
+  if (!links) return '';
+  const found = externalLinks([...added].map((n) => lines[n - 1] ?? ''));
+  if (found.length) return `adds ${found.length} external link(s), first: ${found[0]}`;
 
   return '';
 }

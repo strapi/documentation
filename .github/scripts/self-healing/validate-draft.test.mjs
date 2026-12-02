@@ -72,7 +72,7 @@ test('reports an empty answer as an error', () => {
   assert.equal(run(f, '').status, 'error');
 });
 
-test('refuses files outside Markdown pages, symlinks and unlisted edits', () => {
+test('refuses files outside Markdown pages and symlinks', () => {
   let f = fixture();
   fs.writeFileSync(path.join(f.candidate, 'cms', 'script.js'), 'x');
   assert.match(run(f, drafted()).reason, /not a Markdown page path/);
@@ -81,13 +81,15 @@ test('refuses files outside Markdown pages, symlinks and unlisted edits', () => 
   fs.symlinkSync('target.md', path.join(f.candidate, 'cms', 'link.md'));
   assert.match(run(f, drafted()).reason, /symlink/);
 
-  f = fixture();
+});
+
+test('publishes the files actually changed, whatever the answer lists', () => {
+  const f = fixture();
   fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + 'x\n');
   fs.writeFileSync(path.join(f.candidate, 'cms', 'other.md'), 'y\n');
-  const r = run(f, drafted());
-  assert.equal(r.status, 'refused');
-  assert.match(r.reason, /differ from files listed/);
-  assert.equal(fs.readFileSync(path.join(f.docs, PAGE), 'utf8'), ORIGINAL);
+  const r = run(f, drafted({ files: [] }));
+  assert.equal(r.status, 'ok', r.reason);
+  assert.deepEqual(r.files, ['cms/features/sample.md', 'cms/other.md']);
 });
 
 test('refuses a credential in the answer or in a page', () => {
@@ -101,22 +103,40 @@ test('refuses a credential in the answer or in a page', () => {
   assert.equal(fs.readFileSync(path.join(f.docs, PAGE), 'utf8'), ORIGINAL);
 });
 
-test('refuses public text that pings, links or references issues', () => {
+// Each call applies the draft, so every call gets a fresh fixture.
+function runEdited(overrides) {
   const f = fixture();
   fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + 'x\n');
-  assert.match(run(f, drafted({ title: 'Ping @someone' })).reason, /@/);
-  assert.match(run(f, drafted({ summary: 'This PR fixes #12' })).reason, /issue or PR number/);
-  assert.match(run(f, drafted({ summary: 'This PR adds https://example.com' })).reason, /link/);
+  return run(f, drafted(overrides));
+}
+
+test('strips pings, links and issue references from public text', () => {
+  assert.equal(runEdited({ title: 'Ping @someone' }).title, 'Ping someone');
+  assert.equal(runEdited({ summary: 'This PR fixes #12' }).summary, 'This PR fixes 12');
+  assert.equal(runEdited({ summary: 'This PR adds https://example.com/x here' }).summary, 'This PR adds here');
+  assert.equal(runEdited({ summary: 'See www.example.com' }).summary, 'See');
 });
 
-test('refuses an edit or a new page that fails the auto-merge text rules', () => {
+test('normalizes the title, summary and branch slug', () => {
+  let r = runEdited({ title: '--' + 'a'.repeat(100), summary: 'Adds x.', branch_slug: 'Add The_Option!' });
+  assert.equal(r.status, 'ok', r.reason);
+  assert.equal(r.title, 'a'.repeat(80));
+  assert.equal(r.summary, 'Adds x.');
+  assert.equal(r.branch, 'cms/add-the-option');
+
+  r = runEdited({ title: '', summary: '', branch_slug: '' });
+  assert.equal(r.status, 'ok', r.reason);
+  assert.equal(r.title, 'Update the docs for strapi/strapi PR 27436');
+  assert.equal(r.summary, 'This PR updates the docs.');
+  assert.equal(r.branch, 'cms/update-the-docs-for-strapi-strapi-pr-27436');
+});
+
+test('refuses an edit or a new page with text MDX would run', () => {
   for (const [line, why] of [
     ['Set it to {count}.', /MDX would run.*braces/],
     ['<script>alert(1)</script>', /MDX would run.*tag/],
     ['[x](javascript:alert(1))', /MDX would run.*script URL/],
     ['<span onclick="x()">x</span>', /MDX would run.*event handler/],
-    ['See [x](https://strapi.io.example.org/x).', /external link.*strapi\.io\.example\.org/],
-    ['See [x](//example.org/x).', /external link/],
   ]) {
     let f = fixture();
     fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + line + '\n');
@@ -180,10 +200,12 @@ test('ignores lines the draft did not add', () => {
   assert.equal(r.status, 'ok', r.reason);
 });
 
-test('accepts plain Markdown, code, heading IDs and allowed links', () => {
+test('accepts plain Markdown, code, heading IDs, empty braces and links', () => {
   const f = fixture();
   const added = [
     '## Options {#options}',
+    '| `emailTemplate` | `object` | { } |',
+    'See [npm](https://www.npmjs.com/) and http://localhost:1337/api/upload.',
     'Use `{ "a": 1 }` and **bold** text, see [docs](https://docs.strapi.io/cms/quick-start).',
     'Source: https://github.com/strapi/strapi and https://www.strapi.io.',
     '```js',
@@ -195,15 +217,17 @@ test('accepts plain Markdown, code, heading IDs and allowed links', () => {
   assert.equal(r.status, 'ok', r.reason);
 });
 
-test('refuses too many changed lines and leaves the checkout clean', () => {
+test('accepts a large draft', () => {
   const f = fixture();
-  fs.writeFileSync(path.join(f.candidate, PAGE), ORIGINAL + 'x\n'.repeat(1501));
-  const page = 'cms/features/big.md';
-  const r = run(f, drafted());
-  assert.equal(r.status, 'refused');
-  assert.match(r.reason, /changed lines/);
-  assert.equal(fs.readFileSync(path.join(f.docs, PAGE), 'utf8'), ORIGINAL);
-  assert.equal(fs.existsSync(path.join(f.docs, page)), false);
+  const files = [];
+  for (let i = 0; i < 12; i++) {
+    const page = `cms/features/page-${i}.md`;
+    fs.writeFileSync(path.join(f.candidate, page), '# Page\n' + 'x\n'.repeat(200));
+    files.push(page);
+  }
+  const r = run(f, drafted({ files }));
+  assert.equal(r.status, 'ok', r.reason);
+  assert.equal(r.files.length, 12);
 });
 
 test('refuses an invalid source PR number', () => {
