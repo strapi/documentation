@@ -379,6 +379,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - name: Checkout main
         if: needs.release.result == 'success'
@@ -403,13 +404,16 @@ jobs:
 
       # Same rules as the /release-announce skill. The draft is only posted in
       # the thread, never to #product: the maintainer edits and posts it.
+      #
+      # The agent only reads PRs and writes announce.md, so it gets the job's
+      # read-only token.
       - name: Draft the announcement
         if: needs.release.result == 'success'
         continue-on-error: true
         uses: anthropics/claude-code-action@9171db3e57d6a3140a37ddc2ba92788584e0ead6 # v1.0.234
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_SELF_HEALING_DOCS_API_KEY }}
-          github_token: ${{ secrets.PAT_TOKEN_PIWI }}
+          github_token: ${{ github.token }}
           claude_args: '--model claude-sonnet-5 --max-turns 40 --allowedTools "Bash,Read,Write" --disallowedTools "Task"'
           prompt: |
             Draft the Slack announcement for Strapi Docs ${{ needs.release.outputs.version }}, just released.
