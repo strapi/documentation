@@ -195,7 +195,7 @@ jobs:
         if: steps.scope.outputs.in_scope == 'true'
         id: checks
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTOMERGE_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
         # A check exiting 1 is this step's normal output — it means a criterion
@@ -437,7 +437,7 @@ jobs:
       - name: Post the veto window to Slack
         if: steps.label.outputs.newly_eligible == 'true' && github.event_name != 'workflow_dispatch'
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL: ${{ secrets.SLACK_DOCUMENTATION_OPS_CHANNEL_ID }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}

@@ -880,6 +880,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read # the Notion step reads past PRs with the workflow token
 
     steps:
       - name: Checkout strapi/documentation
@@ -1728,7 +1729,7 @@ jobs:
         env:
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_SELF_HEALING_DB: ${{ secrets.NOTION_SELF_HEALING_DB }}
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$NOTION_API_KEY" ] || [ -z "$NOTION_SELF_HEALING_DB" ]; then
             echo "Notion API key or database ID not configured, skipping fate update"
