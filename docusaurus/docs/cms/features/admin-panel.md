@@ -177,9 +177,7 @@ The latest release is only checked when release notifications are enabled. To hi
 
 On a Growth or Enterprise license, the **Admin users** field shows the number of unique active admin users across every instance that shares the license, compared to the license limit (for example `7/10`). The count turns red with an "over" badge when it goes over the limit.
 
-Strapi reports each instance's active admin users to the license registry after every license check, and a few seconds after an admin user is created, deleted, or has its active status or email changed. The caption below the count shows how many admin users are active in this environment, and when the count across instances was last updated.
-
-If the registry has not answered yet, or its last answer is more than 48 hours old, for example after a network error or a switch to another license key, the field shows only this environment's admin users, with no caption.
+The count across instances is updated after every license check, and a few seconds after an admin user is created, deleted, or has their active status changed. The caption below the count shows how many admin users are active in the current instance, and when the count across instances was last updated.
 
 ### Configuring the password policy
 
