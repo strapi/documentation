@@ -83,3 +83,7 @@ To access the admin panel using a specific provider instead of logging in with a
 1. Go to the URL of your Strapi application's admin panel.
 2. Click on a chosen provider, which logo should be displayed at the bottom of the login form. If you cannot see your provider, click the <Icon name="dots-three-outline" /> button to access the full list of all available providers.
 3. You will be redirected to your provider's own login page where you will be able to authenticate.
+
+:::note
+Logging in through SSO is never asked for a [two-factor authentication](/cms/features/two-factor-authentication) code <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />: the identity provider is in charge of the second factor. Administrators who only log in through SSO are not required to set up two-factor authentication, and a lock caused by a missing two-factor authentication setup only blocks logging in with a password.
+:::

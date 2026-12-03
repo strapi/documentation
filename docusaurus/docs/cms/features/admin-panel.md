@@ -58,7 +58,7 @@ There are a few factors that you should keep in mind when using the admin panel,
 
 **Path to configure the admin panel:** Account name or initials (bottom left hand corner) > Profile
 
-If you are a new administrator, we recommend making sure your profile is all set, before diving into your Strapi application. From your administrator profile, you are able to modify your user information (name, username, email, password). You can also choose the language and mode of the interface for your Strapi application. From the settings, administrators with the "Read the password policy" and "Update the password policy" permissions can also define the [password policy](#configuring-the-password-policy) that applies to all administrator passwords.
+If you are a new administrator, we recommend making sure your profile is all set, before diving into your Strapi application. From your administrator profile, you are able to modify your user information (name, username, email, password). You can also choose the language and mode of the interface for your Strapi application. When the `unstableAdminMfa` future flag is enabled, the profile also includes a _Two-factor authentication_ section (see [Two-factor authentication](/cms/features/two-factor-authentication#usage)). From the settings, administrators with the "Read the password policy" and "Update the password policy" permissions can also define the [password policy](#configuring-the-password-policy) that applies to all administrator passwords.
 
 <ThemedImage
 alt="Homepage of the Admin Panel"
@@ -88,6 +88,13 @@ There are many more configuration and customization options available. See the f
 | Username             | (optional) Write a username in the textbox.       |
 
 3. Click on the **Save** button.
+4. If you changed your email, write your current password in the _Confirm your email change_ window, and click on the **Change email** button. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, also write a code from your authenticator app or an unused recovery code.
+
+:::note
+- When your email changes, a message about the change is sent to your previous email address, if an email provider is configured (see [Email](/cms/features/email)).
+- If you log in through [SSO](/cms/features/sso) and have no password, your email is managed by your identity provider and cannot be changed from your profile. Ask an administrator to change it.
+- An [Admin token](/cms/features/admin-tokens) cannot be used to change the email or password of its owner.
+:::
 
 ### Changing account password
 
@@ -101,6 +108,7 @@ There are many more configuration and customization options available. See the f
 | Password confirmation | Write the same new password in the textbox. |
 
 3. Click on the **Save** button.
+4. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, write a code from your authenticator app or an unused recovery code in the _Confirm your password change_ window, and click on the **Change password** button.
 
 :::tip
 You can click on the <Icon name="eye" /> icon for the passwords to be shown.
