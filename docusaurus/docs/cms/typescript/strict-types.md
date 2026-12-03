@@ -142,7 +142,7 @@ A direct read of the configuration, such as `strapi.config.server`, is `unknown`
 
 ### Plugins without contracts
 
-A plugin that does not publish its service contracts has `unknown` service lookups. This includes local plugins (`src/plugins/*`), most third-party plugins, and the services of the Users & Permissions feature until <ExternalLink to="https://github.com/strapi/strapi/pull/27928" text="strapi/strapi#27928"/> adds their contracts. Using an `unknown` lookup is a type error (`TS2571`, `TS18046`, or `TS2339`).
+A plugin that does not publish its service contracts has `unknown` service lookups. This includes local plugins (`src/plugins/*`) without a declaration file, most third-party plugins, and the services of the Users & Permissions feature until <ExternalLink to="https://github.com/strapi/strapi/pull/27928" text="strapi/strapi#27928"/> adds their contracts. Using an `unknown` lookup is a type error (`TS2571`, `TS18046`, or `TS2339`).
 
 To type such a lookup, pass the type you expect as a type argument:
 
@@ -163,6 +163,24 @@ export default {
 ```
 
 `strapi.plugin(name).service<T>(name)` compiles with strict types on and off.
+
+A local plugin can also declare its own service contracts. Write a `strapi-server.d.ts` file next to the `strapi-server` entry of the plugin, and register each service in `Strapi.Registries.PackageServices` under its UID:
+
+```ts title="/src/plugins/greeter/strapi-server.d.ts"
+export type GreeterService = {
+  greet(name: string): string;
+};
+
+declare global {
+  namespace Strapi.Registries {
+    interface PackageServices {
+      'plugin::greeter.greeter': GreeterService;
+    }
+  }
+}
+```
+
+After `strapi ts:generate-types`, the generated `plugins.d.ts` file loads this declaration, and `strapi.plugin('greeter').service('greeter')` returns `GreeterService`.
 
 ## Application contracts
 
@@ -281,7 +299,7 @@ export default {
 };
 ```
 
-These checks are opt-in. Route files without `satisfies Core.RouteConfigFor` and the `config` of `createCoreRouter` stay unchecked, so turning strict types on adds no error to existing routes. TypeScript also checks the entries of `config/middlewares.ts` when you type its export with `Core.Config.Middlewares`, as new projects do.
+With strict types, the `config` passed to `createCoreRouter` is checked the same way: a misspelled policy or middleware name is a type error. Other route files stay unchecked unless they use `satisfies Core.RouteConfigFor`. TypeScript also checks the entries of `config/middlewares.ts` when you type its export with `Core.Config.Middlewares`, as new projects do.
 
 ## Permission actions
 
