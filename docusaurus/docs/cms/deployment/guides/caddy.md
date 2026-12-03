@@ -214,7 +214,7 @@ Each of the following symptoms points at one side of the setup. The symptom is i
 
 - **Caddy returns `502 Bad Gateway`.** Caddy cannot reach Strapi. Confirm the Strapi process is running and listening on the port used in `reverse_proxy`, then check that `host` in `/config/server.js` is not bound to an interface Caddy cannot reach.
 
-- **Uploads are rejected as too large.** The request exceeded a size limit. Raise `max_size` in the Caddyfile `request_body` block and `formidable.maxFileSize` in the Strapi `body` middleware, and raise the provider `sizeLimit` if the file is larger than 1 GB.
+- **Uploads are rejected as too large.** The request exceeded a size limit. Raise `max_size` in the Caddyfile `request_body` block and `formidable.maxFileSize` in the Strapi `body` middleware, keeping `max_size` at or above `formidable.maxFileSize`. Set the Upload plugin `sizeLimit` to the same value as `formidable.maxFileSize`.
 
 - **Strapi logs `127.0.0.1` as the client IP.** `proxy.koa` is not set to `true`, so Strapi reads the socket address instead of the forwarded header.
 

@@ -273,7 +273,7 @@ Each of the following symptoms points at one side of the setup. The symptom is i
 
 - **Nginx returns `502 Bad Gateway`.** Nginx cannot reach Strapi. Confirm the Strapi process is running and listening on the port used in `proxy_pass`. Then check that `host` in `/config/server.js` is not bound to an interface Nginx cannot reach.
 
-- **Uploads fail with `413 Request Entity Too Large`.** The request exceeded a size limit. Raise `client_max_body_size` in Nginx and `formidable.maxFileSize` in the Strapi `body` middleware, and raise the provider `sizeLimit` if the file is larger than 1 GB. All 3 must allow the file.
+- **Uploads fail with `413 Request Entity Too Large`.** The request exceeded a size limit. Raise `client_max_body_size` in Nginx and `formidable.maxFileSize` in the Strapi `body` middleware. Set the Upload plugin `sizeLimit` to the same value as `formidable.maxFileSize`. All 3 must allow the file.
 
 - **Strapi logs `127.0.0.1` as the client IP.** `proxy.koa` is not set to `true`, so Strapi reads the socket address instead of the forwarded header.
 

@@ -216,7 +216,7 @@ Each of the following symptoms points at one side of the setup. The symptom is i
 
 - **Certificates are reissued on every restart.** The certificate storage path is not on a persistent volume, so `acme.json` is lost with the container.
 
-- **Uploads fail with a `413` response.** The `buffering` middleware limit is lower than the file size. Raise `maxRequestBodyBytes`, or remove the middleware and let `formidable.maxFileSize` in Strapi enforce the limit.
+- **Uploads fail with a `413` response.** The `buffering` middleware limit is lower than the file size. Raise `maxRequestBodyBytes`, or remove the middleware and let `formidable.maxFileSize` in Strapi enforce the limit. Without the middleware, the `413` comes from Strapi: raise `formidable.maxFileSize` in the Strapi `body` middleware, and set the Upload plugin `sizeLimit` to the same value as `formidable.maxFileSize`.
 
 - **Strapi logs the Traefik container address as the client IP.** `proxy.koa` is not set to `true`, so Strapi reads the socket address instead of the forwarded header.
 

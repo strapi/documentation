@@ -18,4 +18,17 @@ module.exports = [
 ];
 ```
 
-The Media Library provider enforces a separate `sizeLimit`, which defaults to 1 GB. To change it, see [local upload provider configuration](/cms/configurations/media-library-providers/local-upload) and [max file size](/cms/features/media-library#max-file-size).
+The Upload plugin enforces a separate `sizeLimit`, which defaults to 1 GB. Set it to the same value as `formidable.maxFileSize`:
+
+```js title="/config/plugins.js"
+module.exports = {
+  // ...
+  upload: {
+    config: {
+      sizeLimit: 100 * 1024 * 1024, // in bytes, same value as formidable.maxFileSize
+    },
+  },
+};
+```
+
+Since <VersionBadge version="5.64.0+" noTooltip />, Strapi logs a warning at startup when `sizeLimit` is higher than `formidable.maxFileSize`, unless both keep their default values (see [max file size](/cms/features/media-library#max-file-size)).

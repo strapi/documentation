@@ -247,7 +247,7 @@ Each of the following symptoms points at one side of the setup. The symptom is i
 
 - **The health check fails even though Strapi responds.** The `http-check expect status 204` line requires exactly `204`. If a proxy or middleware in front of the route changes the status, adjust the expected value to match what Strapi actually returns.
 
-- **Uploads fail or time out.** Raise `formidable.maxFileSize` in the Strapi `body` middleware, and raise `timeout client` and `timeout server` in HAProxy so the transfer has time to finish.
+- **Uploads fail or time out.** Raise `formidable.maxFileSize` in the Strapi `body` middleware. Set the Upload plugin `sizeLimit` to the same value as `formidable.maxFileSize`. Raise `timeout client` and `timeout server` in HAProxy so the transfer has time to finish.
 
 - **Strapi logs the HAProxy address as the client IP.** Either `option forwardfor` is missing from the HAProxy configuration, or `proxy.koa` is not set to `true` in Strapi.
 
