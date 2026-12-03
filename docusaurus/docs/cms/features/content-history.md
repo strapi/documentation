@@ -16,7 +16,7 @@ tags:
 Content History stores previous document versions so editors can compare and restore earlier states from the Content Manager. This documentation explains how to browse and restore workflows for quick rollback of mistakes. Versions are created for content edited in the Content Manager and through the Content API, and are kept for 14 days on the Growth plan and 30 days on the Enterprise plan.
 </Tldr>
 
-The Content History feature, in the <Icon name="feather" /> Content Manager, gives you the ability to browse and restore previous versions of documents created with the [Content Manager](/cms/features/content-manager).
+The Content History feature, in the <Icon name="feather" /> Content Manager, gives you the ability to browse and restore previous versions of documents.
 
 <IdentityCard>
   <IdentityCardItem icon="credit-card" title="Plan">CMS Growth or Enterprise plan</IdentityCardItem>
@@ -116,13 +116,13 @@ With Content History, you can browse your content through:
 - The main view on the left, which lists the fields and their content for the version selected in the sidebar on the right.
 - The sidebar on the right, which lists the total number of versions available, and for each version:
   - the date and time when the version was created,
-  - the user who created it,
+  - its author,
   - a tag for the source of the write: Admin panel, Admin API, Content API, or MCP,
   - and whether its status is Draft, Modified, or Published (see [Draft & Publish](/cms/features/draft-and-publish) for more information about document statuses).
 
 
 <ThemedImage
-alt="Accessing the Content History of a document"
+alt="Browsing versions in Content History"
 sources={{
   light:'/img/assets/content-manager/browsing-content-history.png',
   dark:'/img/assets/content-manager/browsing-content-history_DARK.png',
@@ -166,11 +166,3 @@ You can choose to restore a previous version of a document. When restoring a ver
 :::note
 If the [Internationalization (i18n)](/cms/features/internationalization) feature is enabled for the content-type, restoring a version with a unique field (i.e. a field whose content is the same for all locales) will restore the content of this field for all locales.
 :::
-
-<ThemedImage
-alt="Restoring version with Content History"
-sources={{
-  light:'/img/assets/content-manager/restoring-content-history.png',
-  dark:'/img/assets/content-manager/restoring-content-history_DARK.png',
-}}
-/>
