@@ -342,15 +342,46 @@ A front-end application or a shared types package can include `types/generated/c
 
 Do not share the other generated files: `strict.d.ts`, `plugins.d.ts`, `services.ts`, `controllers.ts`, `policies.ts`, and `middlewares.ts` load the server code of the application and of its plugins, and only compile next to it.
 
-## Limitations
+## Known limitations
 
-Strict types are in beta and do not cover the following cases yet:
+Strict types are in beta, and the current release has the following known limitations. Each entry describes what happens, who is affected, and what to do.
 
-- Request input: `ctx.request.body`, `ctx.params`, and `ctx.state.user` stay `any`, so request data passes strict contracts unchecked. Validate and [sanitize](/cms/backend-customization/controllers#sanitization-and-validation-in-controllers) request input yourself.
-- Users & Permissions services: lookups are `unknown` until <ExternalLink to="https://github.com/strapi/strapi/pull/27928" text="strapi/strapi#27928"/> is released. Pass a type argument (see [plugins without contracts](#plugins-without-contracts)).
-- Lifecycle parameters: in database lifecycle hooks, the values of `event.params.data` and `event.params.where` are `unknown`. Narrow them at runtime.
-- Query Engine: `strapi.db.query()` results stay `any`.
-- Read-only arrays: a `fields` or `populate` array declared `as const` is rejected, with strict types on and off. Pass a mutable copy, for instance `populate: [...populate]`.
+### Limitations with a fix planned during the beta
+
+Strapi plans to fix the following limitations during the beta. As the beta caution at the top of this page says, such a fix can report new type errors in code that compiles today.
+
+- Plugin configuration values: `strapi.plugin(name).config()` and `strapi.config.get('plugin::…')` return the configuration type that the plugin declares. TypeScript does not check the values you write in `config/plugins.ts` against that type, except `enabled`. A wrong value compiles, and reading it still returns the declared type. This affects every project that configures plugins in `config/plugins.ts`. Check each value against the documentation of the plugin.
+- Lifecycle files: type generation does not check `lifecycles.ts` files. TypeScript does not check a file without `satisfies Core.Lifecycles<uid>`, and reports a wrong UID in `satisfies` only when a hook reads an attribute of the content-type. This affects every content-type with lifecycle hooks. Add `satisfies Core.Lifecycles<uid>` to each file, with the UID of its own content-type.
+- Document Service results: results do not yet follow every option of the call, such as `fields`, `populate`, or `status`. This affects every project that reads documents:
+  - A required attribute is typed `T | null`, also in published reads. Handle the `null` case.
+  - A populated relation or media is typed as the full target document, whatever the nested `fields` or `populate`. Only read the fields you select.
+  - Results of the Content Manager `document-manager` service are generic documents, not typed by content-type. Narrow the values you read at runtime.
+- Required relations and media in writes: in `create()` and `update()` data, required relations and media stay optional, even when the `api.documents.strictRelations` option is enabled. This affects projects that enable this option. Strapi still checks them at runtime, so test the writes that can omit a required relation or media.
+- Read-only arrays in schema declarations: a schema declared in TypeScript rejects read-only arrays, for instance enumeration values or dynamic zone components declared `as const`. This affects plugins and projects that declare schemas in TypeScript files, not in `schema.json` files. Pass a mutable copy, for instance `enum: [...STATUSES]`.
+- Admin permission engine and attribute utilities: some types reached from `strapi`, in the admin permission engine and in the attribute utilities of `@strapi/utils`, are still `any`. TypeScript does not check the code that uses them. This mainly affects plugins that extend the admin permission engine. Cover this code with tests.
+
+### Other limitations with strict types
+
+The following limitations also apply when strict types are on:
+
+- Request input: `ctx.request.body`, `ctx.params`, and `ctx.state.user` stay `any`, so request data passes strict contracts unchecked. This affects every custom controller and policy that reads the request. Validate and [sanitize](/cms/backend-customization/controllers#sanitization-and-validation-in-controllers) request input yourself.
+- Users & Permissions services: lookups are `unknown` until <ExternalLink to="https://github.com/strapi/strapi/pull/27928" text="strapi/strapi#27928"/> adds their contracts. This affects projects that look up these services. Pass a type argument (see [plugins without contracts](#plugins-without-contracts)).
+- Lifecycle parameters: in database lifecycle hooks, `event.params.data` and `event.params.where` are `unknown`. This affects every hook that reads them. Narrow the values at runtime.
+- Query Engine: `strapi.db.query()` results stay `any`, so TypeScript does not check the code that reads them. This affects projects that call `strapi.db.query()`. Narrow the results at runtime, or use the [Document Service API](/cms/api/document-service).
+- Email provider during registration: `strapi.plugin('email').provider` is typed as the email provider, but the Email plugin sets it only during its bootstrap phase. In `register()`, this provider is `undefined`, so a call compiles and then throws at runtime. This affects code that uses the provider in `register()`. Use it in `bootstrap()` or later.
+- GraphQL policies: `Core.PolicyHandler` types the policy context from the REST request context. A policy applied to GraphQL resolvers receives a different context, with the following properties: `parent`, `args`, `context`, `info`, `state`, and `http`. This affects policies used with GraphQL. Type their context parameter yourself instead of using `Core.PolicyHandler`.
+- Middleware name suggestions: in a middleware reference written as an object, such as `{ name: '' }`, code editors do not suggest the registered middleware names. TypeScript still checks the name. To get the suggestions, write the reference as a string, for instance `'global::response-time'`.
+- Errors shown only in code editors: a code editor can show errors on some attribute value types, such as `TS2315: Type 'MediaValue' is not generic`. Depending on the order in which it checks files, it can also resolve these types to `any`. This mainly affects code that names `Schema.Attribute.MediaValue` or `Schema.Attribute.Value` directly. `tsc --noEmit` and `strapi build` do not report these errors, so rely on their output.
+- Shared admin panel and server types: admin panel code that imports types from `@strapi/strapi` also loads the server types, because both come from the same entry point. This has no effect at runtime, and no action is needed.
+
+### Limitations without strict types
+
+Strict types fix the following limitations of the default types. Fixing them in the default types requires a breaking change:
+
+- Read-only arrays in `fields` and `populate`: an array declared `as const` is rejected. This affects projects without strict types that pass such arrays. Turn strict types on, or pass a mutable copy, for instance `populate: [...populate]`.
+- Middleware functions: `Core.Config.Middlewares` accepts functions in `config/middlewares.ts`, but Strapi rejects them when it starts. This affects projects without strict types that type this file. Reference a middleware by name, or with `{ resolve, config }`.
+- Permission action category: the admin permission action types declare `category` as a string. An action outside the `settings` section can have no `category` at runtime. This affects code that reads `category`. Check it before you use it.
+- Content-Type Builder components: the `createComponent()` and `editComponent()` functions of the Content-Type Builder `components` service have wrong published types. Their input is typed as a loaded component schema, and the UID of the returned component as a content-type UID. This only affects code that imports these declarations. Check each call against the payload that the Content-Type Builder expects.
 
 <br />
 
