@@ -313,7 +313,7 @@ export default ({ env }) => ({
 On Strapi Cloud, upload size limits are enforced at the infrastructure level. They cannot be raised via the `strapi::body` middleware config. See [Upload size limits for Strapi Cloud](/cloud/advanced/upload-size-limits) for per-plan values and the memory-based recommendation for image uploads.
 :::
 
-The Strapi middleware in charge of parsing requests needs to be configured to support file sizes larger than the default of 1 GB. This must be done in addition to provider options passed to the Upload package for `sizeLimit`.
+By default, the Strapi middleware in charge of parsing requests rejects uploads larger than about 210 MB (200 MiB, `209715200` bytes). This limit applies to the total size of the files sent in a single request. The `sizeLimit` option of the Upload plugin sets a separate limit, which defaults to 1 GB. To accept larger files, set both limits to the same value, as in the examples below.
 
 :::caution
 You may also need to adjust any upstream proxies, load balancers, or firewalls to allow for larger file sizes. For instance, <ExternalLink to="http://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size" text="Nginx"/> has a configuration setting called `client_max_body_size` that must be adjusted, since its default is only 1mb.
@@ -405,16 +405,22 @@ export default {
 
 </Tabs>
 
+Files larger than `formidable.maxFileSize` are rejected before the Upload plugin checks `sizeLimit`. A `sizeLimit` value higher than `formidable.maxFileSize` is therefore never reached. Since Strapi <VersionBadge version="5.64.0+" noTooltip />, the server logs a warning at startup in this case, unless both settings use their default values. The warning names both values and the minimum `formidable.maxFileSize` to set.
+
 ##### Size limit errors
 
-A file that exceeds one of the 2 size limits is rejected with a `413` error. The error code tells which limit rejected it:
+<VersionBadge version="5.64.0" tooltip="The error codes and admin panel messages described below are available since Strapi 5.64.0." />
+
+A file that exceeds one of the 2 size limits is rejected with a `413` error. The `error.details.code` property of the response tells which limit rejected it:
 
 | Error code | Limit exceeded | Setting to increase |
 |-----------|----------------|---------------------|
 | `FileTooBig` | Request size limit of the `strapi::body` middleware, checked while parsing the request | `formidable.maxFileSize` in `/config/middlewares` |
 | `SizeLimitExceeded` | File size limit of the Upload plugin, checked after parsing | `sizeLimit` in `/config/plugins` |
 
-The `strapi::body` middleware checks the size first, so a file that exceeds both limits only returns `FileTooBig`. In the admin panel, the error message shows the limit value and the setting to increase.
+The `error.details.limit` property gives the value of the exceeded limit, in bytes. The `strapi::body` middleware checks the size first, so a file that exceeds both limits only returns `FileTooBig`.
+
+In the Media Library, the error message shows the limit value and the setting to increase. A `413` error can also come from outside Strapi, for instance from a reverse proxy. In that case, the message says that an external limit is the likely cause. The [previous Media Library](#use-legacy-media-library) shows a generic message instead.
 
 #### Security
 
