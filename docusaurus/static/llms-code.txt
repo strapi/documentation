@@ -4541,7 +4541,7 @@ const documents = await strapi.documents("api::article.article").findMany({
 ```
 
 Language: JavaScript
-File path: N/A
+File path: /components/<category>/<component-name>.js
 
 ```js
 const documents = await strapi.documents("api::article.article").findMany({
@@ -4579,8 +4579,22 @@ File path: /core/database/src/query/helpers/populate/apply.ts
 ]
 ```
 
+Language: JSON
+File path: src/api/article/content-types/article/schema.json
+
+```json
+{
+  "attributes": {
+    "testDZ": {
+      "type": "dynamiczone",
+      "components": ["test.test-compo"]
+    }
+  }
+}
+```
+
 Language: JavaScript
-File path: N/A
+File path: /components/<category>/<component-name>.js
 
 ```js
 await strapi.documents('api::article.article').findMany({
@@ -4589,7 +4603,7 @@ await strapi.documents('api::article.article').findMany({
 ```
 
 Language: JSON
-File path: N/A
+File path: /components/<category>/<component-name>.js
 
 ```json
 [
@@ -4621,7 +4635,7 @@ Description: kind="js" path='strapi.documents("api::article.article").create()' 
 (Source: https://docs.strapi.io/cms/api/document-service/populate#populating-with-create)
 
 Language: JavaScript
-File path: N/A
+File path: /components/<category>/<component-name>.js
 
 ```js
 strapi.documents("api::article.article").create({
@@ -4636,7 +4650,7 @@ strapi.documents("api::article.article").create({
 ```
 
 Language: JSON
-File path: N/A
+File path: /components/<category>/<component-name>.js
 
 ```json
 {

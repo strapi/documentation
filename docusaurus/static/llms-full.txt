@@ -6911,6 +6911,31 @@ Dynamic zones are highly dynamic content structures by essence. Standard populat
 
 To populate component-specific nested relations, media fields, or components within a dynamic zone, you must define per-component populate queries using the `on` property (fragment population syntax).
 
+Each key passed to `on` is a component UID, written as `<category>.<component-name>`. Strapi builds it from the location of the component file: `src/components/test/test-compo.json` gets the `test.test-compo` UID. The same UID appears in 3 places:
+
+| Where | What to look for | Example |
+| --- | --- | --- |
+| Component file | `src/components/<category>/<component-name>.json` | `src/components/test/test-compo.json` |
+| Content-type schema | The `components` array of the dynamic zone attribute, in `src/api/<api-name>/content-types/<content-type-name>/schema.json` | `"components": ["test.test-compo"]` |
+| API response | The `__component` property of each dynamic zone item | `"__component": "test.test-compo"` |
+
+The content-type schema to open matches the UID passed to `strapi.documents()`. For `api::article.article`, the `testDZ` dynamic zone is defined in `src/api/article/content-types/article/schema.json`, which lists the components it accepts:
+
+```json title="src/api/article/content-types/article/schema.json"
+{
+  "attributes": {
+    "testDZ": {
+      "type": "dynamiczone",
+      "components": ["test.test-compo"]
+    }
+  }
+}
+```
+
+Each entry in `components` matches a component file loaded from `src/components/<category>/<component-name>.json`. In this example, `test.test-compo` corresponds to `src/components/test/test-compo.json`.
+
+For more details on component and dynamic zone schemas, see [Models](/cms/backend-customization/models#components-json).
+
 :::tip Community plugin: shorter dynamic zone populate objects
 The populate object can get long when a dynamic zone accepts many components.
 [Smart Populate](https://github.com/notum-cz/strapi-plugin-smart-populate) is a community plugin that reads your component schemas when Strapi starts and builds that object for you, so a query can pass the `smart` token instead:
