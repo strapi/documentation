@@ -313,7 +313,7 @@ export default ({ env }) => ({
 On Strapi Cloud, upload size limits are enforced at the infrastructure level. They cannot be raised via the `strapi::body` middleware config. See [Upload size limits for Strapi Cloud](/cloud/advanced/upload-size-limits) for per-plan values and the memory-based recommendation for image uploads.
 :::
 
-The Strapi middleware in charge of parsing requests needs to be configured to support file sizes larger than the default of 1 GB. This must be done in addition to provider options passed to the Upload package for `sizeLimit`.
+By default, the Strapi middleware in charge of parsing requests rejects uploads larger than about 210 MB (200 MiB, `209715200` bytes). This limit applies to the total size of the files sent in a single request. The `sizeLimit` option of the Upload plugin sets a separate limit, which defaults to 1 GB. To accept larger files, set both limits to the same value, as in the examples below.
 
 :::caution
 You may also need to adjust any upstream proxies, load balancers, or firewalls to allow for larger file sizes. For instance, <ExternalLink to="http://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size" text="Nginx"/> has a configuration setting called `client_max_body_size` that must be adjusted, since its default is only 1mb.
