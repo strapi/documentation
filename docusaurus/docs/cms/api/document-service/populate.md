@@ -352,6 +352,8 @@ The content-type schema to open matches the UID passed to `strapi.documents()`. 
 }
 ```
 
+Each entry in `components` matches a component file loaded from `src/components/<category>/<component-name>.json`. In this example, `test.test-compo` corresponds to `src/components/test/test-compo.json`.
+
 For more details on component and dynamic zone schemas, see [Models](/cms/backend-customization/models#components-json).
 
 :::tip Community plugin: shorter dynamic zone populate objects
