@@ -214,6 +214,7 @@ A passkey is bound to the domain of the admin panel. By default, Strapi uses the
 
 - In development, `yarn develop` works without any additional configuration, as long as the admin panel is opened at `localhost` and not at `127.0.0.1`.
 - In production, set the public URL of your application with the `url` parameter of the `/config/server` file. Without it, the admin panel URL falls back to an IP address such as `http://0.0.0.0:1337/admin`, which cannot be used for passkeys.
+- On Strapi Cloud, the `url` parameter is set during deployment to the default domain of the project, so passkeys work without additional configuration. Changing the default domain, for instance to a custom domain, has the same effect as moving the admin panel to a new domain.
 
 If no valid domain can be determined, passkeys are hidden from the admin panel, and the server logs a message naming the parameter to set. Authenticator apps, recovery codes, and trusted devices keep working.
 
