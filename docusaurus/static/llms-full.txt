@@ -34663,7 +34663,7 @@ Source: https://docs.strapi.io/cms/features/content-history
 
 Content History stores previous document versions so editors can compare and restore earlier states from the Content Manager. This documentation explains how to browse and restore workflows for quick rollback of mistakes. Versions are created for content edited in the Content Manager and through the Content API, and are kept for 14 days on the Growth plan and 30 days on the Enterprise plan.
 
-The Content History feature, in the  Content Manager, gives you the ability to browse and restore previous versions of documents created with the [Content Manager](/cms/features/content-manager).
+The Content History feature, in the  Content Manager, gives you the ability to browse and restore previous versions of documents.
 
 **Plan**
 
@@ -34760,7 +34760,7 @@ With Content History, you can browse your content through:
 - The main view on the left, which lists the fields and their content for the version selected in the sidebar on the right.
 - The sidebar on the right, which lists the total number of versions available, and for each version:
   - the date and time when the version was created,
-  - the user who created it,
+  - its author,
   - a tag for the source of the write: Admin panel, Admin API, Content API, or MCP,
   - and whether its status is Draft, Modified, or Published (see [Draft & Publish](/cms/features/draft-and-publish) for more information about document statuses).
 
