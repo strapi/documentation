@@ -146,8 +146,8 @@ Both logos can also be customized programmatically via the Strapi application's 
 <ThemedImage
   alt="Custom logo settings"
   sources={{
-    light: '/img/assets/settings/settings_custom-logo.webp',
-    dark: '/img/assets/settings/settings_custom-logo_DARK.webp',
+    light: '/img/assets/settings/settings_custom-logo.png',
+    dark: '/img/assets/settings/settings_custom-logo_DARK.png',
   }}
 />
 
