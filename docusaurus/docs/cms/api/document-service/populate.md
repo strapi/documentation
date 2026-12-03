@@ -331,6 +331,10 @@ Dynamic zones are highly dynamic content structures by essence. Standard populat
 
 To populate component-specific nested relations, media fields, or components within a dynamic zone, you must define per-component populate queries using the `on` property (fragment population syntax).
 
+:::note
+Each key passed to `on` (e.g., `test.test-compo`) is a component UID, in the `<category>.<component-name>` format. This matches the component's subfolder and file name in `src/components/` and the UIDs listed in the dynamic zone's `components` array in the content-type's schema file. See [Components](/cms/backend-customization/models#components-json) for details.
+:::
+
 :::tip Community plugin: shorter dynamic zone populate objects
 The populate object can get long when a dynamic zone accepts many components.
 <ExternalLink to="https://github.com/notum-cz/strapi-plugin-smart-populate" text="Smart Populate"/> is a community plugin that reads your component schemas when Strapi starts and builds that object for you, so a query can pass the `smart` token instead:
