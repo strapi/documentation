@@ -405,6 +405,8 @@ export default {
 
 </Tabs>
 
+Files larger than `formidable.maxFileSize` are rejected before the Upload plugin checks `sizeLimit`. A `sizeLimit` value higher than `formidable.maxFileSize` is therefore never reached. Since Strapi <VersionBadge version="5.64.0+" noTooltip />, the server logs a warning at startup in this case, unless both settings use their default values. The warning names both values and the minimum `formidable.maxFileSize` to set.
+
 ##### Size limit errors
 
 A file that exceeds one of the 2 size limits is rejected with a `413` error. The error code tells which limit rejected it:
