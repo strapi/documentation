@@ -301,6 +301,25 @@ export default {
 
 With strict types, the `config` passed to `createCoreRouter` is checked the same way: a misspelled policy or middleware name is a type error. Other route files stay unchecked unless they use `satisfies Core.RouteConfigFor`. TypeScript also checks the entries of `config/middlewares.ts` when you type its export with `Core.Config.Middlewares`, as new projects do.
 
+These checks only accept the policies and middlewares that a contract registers. A policy or middleware of a local plugin, or of a third-party plugin that ships no type contracts, is not registered. Naming it in a checked route configuration, for instance `policies: ['plugin::reviews.has-header']` in `createCoreRouter`, is then a type error, such as `TS2322` for a policy name or `TS2353` for a middleware object, and stops `strapi build`, although Strapi finds it at runtime.
+
+To accept these names, declare them in the application registries `AppPolicies` and `AppMiddlewares`. Each entry maps the name to the configuration it accepts, or to `undefined` when it takes none:
+
+```ts title="/src/plugin-references.d.ts"
+declare global {
+  namespace Strapi.Registries {
+    interface AppPolicies {
+      'plugin::reviews.has-header': undefined;
+    }
+    interface AppMiddlewares {
+      'plugin::reviews.rate-limit': { max: number };
+    }
+  }
+}
+
+export {};
+```
+
 ## Permission actions
 
 With strict types, the permission actions named in typed configurations, such as the `actions` of the `admin::hasPermissions` policy, only accept declared action IDs. Declare the actions your application registers from the `as const` list that you pass to `registerMany()`:
