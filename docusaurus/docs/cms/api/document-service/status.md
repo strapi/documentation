@@ -21,7 +21,7 @@ tags:
 
 <Tldr>
 
-Use the `status` parameter with the Document Service API to retrieve published or draft versions of documents, count documents by status, and directly publish documents during creation or updates.
+Use the `status` parameter with the Document Service API to retrieve published or draft versions of documents, count documents by status, directly publish documents during creation or updates, and discard a draft.
 
 </Tldr>
 
@@ -31,7 +31,8 @@ By default the [Document Service API](/cms/api/document-service) returns the dra
 - return the published version of a document,
 - return the draft or published version of populated relations,
 - count documents depending on their status,
-- and directly publish a document while creating it or updating it.
+- directly publish a document while creating it or updating it,
+- and discard a draft, as long as the document has a published version.
 
 :::note
 Passing `{ status: 'draft' }` to a Document Service API query returns the same results as not passing any `status` parameter.
@@ -327,3 +328,47 @@ await strapi.documents('api::restaurant.restaurant').update({
 </Responses>
 
 </Endpoint>
+
+## Discard a draft that has no published version {#discard-draft}
+
+<!-- source: packages/core/core/src/services/document-service/repository.ts#L824-L920 -->
+[`discardDraft()`](/cms/api/document-service#discarddraft) rebuilds the draft version of a document from its published version. A document that has no published version has nothing to rebuild from, so `discardDraft()` refuses to discard it: it throws a `ValidationError` and leaves the draft as it is.
+
+```js
+// This document was created but never published
+await strapi.documents('api::restaurant.restaurant').create({
+  data: { name: 'New restaurant' },
+});
+
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore"
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klmn',
+});
+```
+
+On a [localized](/cms/api/document-service/locale#discard-draft) content-type, passing `locale: '*'` or a list of locales rebuilds only the locales that have a published version. The draft-only locales are left as they are, and `entries` only lists the rebuilt locales:
+
+```js
+// The 'en' locale was published, the 'fr' locale is draft-only
+const { entries } = await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klmn',
+  locale: '*',
+});
+
+// entries only contains the rebuilt 'en' version, the 'fr' draft is untouched
+```
+
+If none of the requested locales has a published version, `discardDraft()` throws a `ValidationError` that names the draft-only locales:
+
+```js
+// Both 'en' and 'fr' are draft-only
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore in en, fr"
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klmn',
+  locale: '*',
+});
+```
+
+:::note
+A call that matches no document or no locale at all still returns an empty `entries` array and does not throw.
+:::
