@@ -62,8 +62,8 @@ env:
   # still block the merge through block-labeled-prs.yml.
   APPROVED_LABEL: 'automerge: approved by piwi'
   SCOPE_LABEL: auto-doc-healing
-  # The account behind PAT_TOKEN_PIWI, which the self-healing pipeline opens its
-  # PRs with. Same value as in automerge-cron.yml.
+  # The account the self-healing pipeline opens its PRs with. Same value as in
+  # automerge-cron.yml.
   PIPELINE_AUTHOR: pwizla
   # Commit status recording the verdict on the exact head commit it was reached
   # on. automerge-cron.yml merges only a head that carries a success here.
@@ -76,7 +76,7 @@ env:
 
 jobs:
   evaluate:
-    # This workflow sets REVIEW_LABEL itself, and a label set with the PAT fires
+    # This workflow sets REVIEW_LABEL itself, and a label set with a PAT fires
     # `labeled`. Re-evaluating on that event would wait out the quiet period
     # only to reach the same verdict, so it is ignored. Changes to
     # ELIGIBLE_LABEL still trigger a run: that is what removes a hand-added one.
@@ -90,7 +90,8 @@ jobs:
       - name: Check scope
         id: scope
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          # Dedicated token for this workflow.
+          GH_TOKEN: ${{ secrets.PIWI_AUTOMERGE_ELIGIBILITY_TOKEN }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
           EVENT_ACTION: ${{ github.event.action }}
           EVENT_LABEL: ${{ github.event.label.name }}
@@ -337,7 +338,8 @@ jobs:
         if: steps.scope.outputs.in_scope == 'true'
         id: label
         env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN_PIWI }}
+          # Same token as in the "Check scope" step.
+          GH_TOKEN: ${{ secrets.PIWI_AUTOMERGE_ELIGIBILITY_TOKEN }}
           PR: ${{ github.event.pull_request.number || inputs.pr_number }}
           ELIGIBLE: ${{ steps.checks.outputs.eligible }}
           EVALUATED_SHA: ${{ steps.scope.outputs.head_sha }}
@@ -379,8 +381,7 @@ jobs:
 
           ENCODED=$(jq -rn --arg l "$ELIGIBLE_LABEL" '$l|@uri')
 
-          # REST rather than `gh pr edit`: the latter goes through GraphQL and
-          # demands the read:org scope, which PAT_TOKEN_PIWI does not carry.
+          # REST rather than `gh pr edit`, which goes through GraphQL.
           if [ "$ELIGIBLE" = "true" ] && [ "$HAS_LABEL" != "true" ]; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" \
               -f "labels[]=$ELIGIBLE_LABEL" --silent
