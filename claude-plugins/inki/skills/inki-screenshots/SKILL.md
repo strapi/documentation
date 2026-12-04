@@ -132,7 +132,14 @@ Then decide what to capture, from the strapi/strapi diff (`gh pr diff <code-num>
 
 **Existing screenshots to recapture:** on those pages, list every `<ThemedImage>` and every Markdown image under `/img/assets/` (skip `interactive-demos/` and `.gif` files). Open each light image and recapture it when it shows something the strapi/strapi PR changes: a label, a button, a field, a layout, a menu entry.
 
-**New screenshots to add:** when the strapi/strapi PR adds a visible UI element (a new panel, modal, settings page, field option) and the docs PR describes it without any image, add one screenshot of it. One per new UI element at most: a page made of screenshots is not better.
+**New screenshots to add:** the default is none. Good documentation does not illustrate every action, and a page made of screenshots is harder to read and to keep up to date. Add a new screenshot only when all of these are true:
+
+1. It shows a screen, not an action: a new page, panel, modal or settings page that the reader has to find or recognize. Never a step of a procedure, a click, a button, a field, a menu entry or a renamed label: the text covers those.
+2. The text alone is not enough. If a sentence such as "Click **Settings** > **Media Library**" gets the reader to the right place, do not add an image.
+3. Nothing on the page already shows this screen, neither a screenshot nor an interactive demo. If one does, update it instead.
+4. It is the only new screenshot for this page in this run.
+
+Recaptures of existing screenshots do not count toward this limit: they are updates, not additions. Keep a list of every candidate you did not add, with the condition it failed, for the report.
 
 **UI that only shows under some conditions:** some changes are invisible in a stock app because they appear only when a plugin, a configuration or a license sets something (a flag in an API response, a feature flag, a custom field, an Enterprise feature). Add the smallest temporary code to the demo app that triggers it, for example a `strapi.server.use` middleware in the `register()` function of `examples/docs-demo/src/index.js` that sets the flag on a few seeded items. Check the result with `curl`, use realistic texts (they show in the screenshot), and remove the code in Step 7 so the kept worktree stays clean.
 
@@ -200,4 +207,5 @@ Report in a few lines:
 
 - the strapi/strapi PR and the commit the screenshots come from;
 - the screenshots recaptured, the screenshots added, and the pages whose text changed, with what changed;
+- the new screenshots you considered and did not add, each with the condition from Step 3 it failed;
 - the commit pushed to the docs PR, or why nothing was pushed.
