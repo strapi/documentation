@@ -25,6 +25,10 @@ The Users & Permissions feature allows the management of the end-users <Annotati
   <IdentityCardItem icon="desktop" title="Environment">Available in both Development & Production environment</IdentityCardItem>
 </IdentityCard>
 
+:::tip
+The [End Users plugin](/cms/plugins/end-users) <BetaBadge /> is an optional replacement for Users & Permissions, with sessions, two-factor authentication and conditions. A [migration guide](/cms/plugins/end-users/migrating-from-users-permissions) explains how to move an existing project.
+:::
+
 ## Admin panel configuration
 
 The Users & Permissions feature is configured from both the admin panel settings, and via the code base.
