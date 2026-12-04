@@ -294,3 +294,22 @@ On _Audit logs_, the export streams its rows after the controller returns, but c
 :::caution
 The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
 :::
+
+## Marking Media Library items as read-only
+
+A plugin's server code can mark a file or folder from the Media Library as read-only, so the admin panel shows the item but blocks changes to it.
+
+The `File` and `Folder` types of the Upload API carry 2 optional properties for this:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `readOnly` | `boolean` | When `true`, the admin panel locks the item: a lock icon shows next to its name, its checkbox is disabled, and it cannot be edited, replaced, renamed, moved, deleted, or dragged. Core never sets this property. |
+| `readOnlyReason` | `string` | Text shown to the user next to the lock icon, explaining why the item is read-only. Optional, even when `readOnly` is `true`. |
+
+Set these properties, for example with a server middleware, on the items returned by `GET /upload/files`, `GET /upload/files/:id`, `GET /upload/folders`, `GET /upload/folders/:id`, and `GET /upload/folder-structure`. The admin panel reads each response on its own, so an item flagged in one response and not in another only locks in some views: flag the item in every response that can return it.
+
+:::caution
+`readOnly` is a display hint for the admin panel: core's upload routes don't enforce it, and the Content Manager's media picker can still pick a read-only file for a media field. The plugin's server code must refuse any change to a read-only item itself.
+:::
+
+The flag covers the item only. Deleting or moving a writable folder still changes the read-only items inside it, unless the plugin also flags the folder or refuses the request on the server. The legacy Media Library doesn't read these properties.
