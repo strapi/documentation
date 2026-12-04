@@ -603,7 +603,7 @@ await strapi.documents('api::restaurant.restaurant').unpublish({
 Syntax: `discardDraft(parameters: Params): Promise<{ documentId: ID, entries: Document[] }>`
 
 :::note Documents without a published version
-`discardDraft()` rebuilds the draft from the published version. If none of the requested locales has a published version, it throws a `ValidationError` (`Cannot discard the draft: the document has no published version to restore`) and changes nothing. With several locales, for example `locale: '*'`, locales without a published version keep their draft, and `entries` only lists the rebuilt locales. See the [locale docs](/cms/api/document-service/locale#discard-draft).
+`discardDraft()` rebuilds the draft from the published version. If none of the requested locales has a published version, it throws a `ValidationError` (`Cannot discard the draft: the document has no published version to restore`) and changes nothing. With several locales, for example `locale: '*'`, locales without a published version keep their draft, and `entries` only lists the rebuilt locales. A call that matches no version at all returns an empty `entries` array and does not throw. See the [locale docs](/cms/api/document-service/locale#discard-draft).
 :::
 
 <Endpoint
