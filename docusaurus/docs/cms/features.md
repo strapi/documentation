@@ -45,6 +45,7 @@ Core features, such as the [admin panel](/cms/features/admin-panel), the [Conten
 | [MCP server](/cms/features/strapi-mcp-server) | ✅ | ✅ | ✅ |
 | [Media Library](/cms/features/media-library) | ✅ | ✅ | ✅ |
 | [Role-Based Access Control (RBAC)](/cms/features/rbac) | ✅ | ✅ | ✅ |
+| [Two-factor authentication](/cms/features/two-factor-authentication) <FeatureFlagBadge feature="unstableAdminMfa" noTooltip /> | ✅ | ✅ | ✅ |
 | [Users & Permissions](/cms/features/users-permissions) | ✅ | ✅ | ✅ |
 | [Preview](/cms/features/preview) | ✅ | ✅<br/>adds [Live Preview](/cms/features/preview#live-preview) | ✅<br/>adds [Live Preview](/cms/features/preview#live-preview) |
 | [Content History](/cms/features/content-history) | - | 14-day retention | 30-day retention, up to 90 days |

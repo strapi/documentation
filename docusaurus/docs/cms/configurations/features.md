@@ -116,6 +116,7 @@ Developers can use the following APIs to interact with future flags:
 | Property name | Related feature | Suggested environment variable name | Maturity |
 | ------------- | --------------- | ---------------------------------- | -------- |
 | `experimental_firstPublishedAt` | [Draft & Publish](/cms/features/draft-and-publish#recording-the-first-publication-date) | `STRAPI_FUTURE_EXPERIMENTAL_FIRST_PUBLISHED_AT` | The feature works, but its design is still being validated against real usage. |
+| `unstableAdminMfa` | [Two-factor authentication](/cms/features/two-factor-authentication) | `STRAPI_FUTURE_UNSTABLE_ADMIN_MFA` | Beta. The feature is complete and can be used on real projects, but its configuration and behavior may still change. |
 
 ## Available stable flags
 

@@ -151,6 +151,11 @@ const sidebars = {
         },
         {
           type: 'doc',
+          label: 'Two-factor authentication',
+          id: 'cms/features/two-factor-authentication',
+        },
+        {
+          type: 'doc',
           label: 'Users & Permissions',
           id: 'cms/features/users-permissions',
         },

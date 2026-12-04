@@ -33,7 +33,7 @@ Strapi CLI commands on the present page are grouped by category:
 | [Data management](#data-management) | `export`, `import`, `transfer` |
 | [Project information](#project-information) | `report`, `telemetry:disable`, `telemetry:enable`, `version`, `help` |
 | [Configuration](#configuration) | `configuration:dump`, `configuration:restore` |
-| [Administration](#administration) | `admin:create-user`, `admin:reset-user-password`, `admin:list-users`, `admin:active-user`, `admin:block-user`, `admin:delete-user` |
+| [Administration](#administration) | `admin:create-user`, `admin:reset-user-password`, `admin:list-users`, `admin:active-user`, `admin:block-user`, `admin:delete-user`, `admin:reset-user-mfa`, `admin:unlock-user-mfa` |
 | [Code generation](#code-generation) | `generate`, `openapi generate`, `templates:generate`, `ts:generate-types`, `rename:field` |
 | [Listing](#listing) | `routes:list`, `policies:list`, `middlewares:list`, `content-types:list`, `components:list`, `hooks:list`, `controllers:list`, `services:list` |
 | [Enterprise](#enterprise) | `enterprise install` |
@@ -534,6 +534,13 @@ strapi admin:reset-user-password --email=chef@strapi.io --password=Gourmet1234
 
 Displays a table listing all administrator accounts, including their ID, email, first and last name, active status, blocked status, and assigned roles.
 
+When [two-factor authentication](/cms/features/two-factor-authentication) is enabled <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, the table also includes a _2FA_ column, which displays one of the following values for each administrator:
+
+- `enrolled`: two-factor authentication is set up,
+- `required`, followed by the end of the grace period once it has started: two-factor authentication is required but not set up yet,
+- `locked`, followed by the date of the lock: the account is locked because two-factor authentication was not set up before the end of the grace period,
+- `-`: two-factor authentication is neither set up nor required.
+
 ```bash
 strapi admin:list-users
 ```
@@ -588,6 +595,52 @@ Deletes an existing administrator account. The email can be passed as an option 
 
 ```bash
 strapi admin:delete-user --email=chef@strapi.io
+```
+
+**Options**
+
+| Option          | Type   | Description                   | Required |
+| --------------- | ------ | ----------------------------- | -------- |
+| -e, --email     | string | The administrator's email     | Yes      |
+| -h, --help      |        | display help for command      | No       |
+
+### `strapi admin:reset-user-mfa` <FeatureFlagBadge feature="unstableAdminMfa" /> {#strapi-adminreset-user-mfa}
+
+**Alias** `admin:reset-mfa`
+
+Resets the [two-factor authentication](/cms/features/two-factor-authentication) of an administrator: their authenticator app, recovery codes, passkeys, and trusted devices are removed, and they are logged out of every device. The administrator can then log in with their password alone, and set up two-factor authentication again.
+
+Use this command when an administrator lost both their authenticator app and their recovery codes and nobody else can reset it from the admin panel. Resetting two-factor authentication does not unlock a locked account: use [`admin:unlock-user-mfa`](#strapi-adminunlock-user-mfa) for that.
+
+The email can be passed as an option or provided interactively if you call the command without options. The confirmation prompt is only shown in interactive mode.
+
+**Example**
+
+```bash
+strapi admin:reset-user-mfa --email=chef@strapi.io
+```
+
+**Options**
+
+| Option          | Type   | Description                   | Required |
+| --------------- | ------ | ----------------------------- | -------- |
+| -e, --email     | string | The administrator's email     | Yes      |
+| -h, --help      |        | display help for command      | No       |
+
+### `strapi admin:unlock-user-mfa` <FeatureFlagBadge feature="unstableAdminMfa" /> {#strapi-adminunlock-user-mfa}
+
+**Alias** `admin:unlock-mfa`
+
+Unlocks an administrator account that was locked because [two-factor authentication](/cms/features/two-factor-authentication) was not set up before the end of the grace period. The administrator can log in with their password again, and a new grace period starts at their next login.
+
+Unlocking an account does not change its two-factor authentication. The command exits with an error if the account is not locked.
+
+The email can be passed as an option or provided interactively if you call the command without options. The confirmation prompt is only shown in interactive mode.
+
+**Example**
+
+```bash
+strapi admin:unlock-user-mfa --email=chef@strapi.io
 ```
 
 **Options**
