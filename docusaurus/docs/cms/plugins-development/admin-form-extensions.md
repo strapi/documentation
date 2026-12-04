@@ -1,0 +1,150 @@
+---
+title: Admin form field extensions
+description: Add fields to the role, user, and API token forms using the formFields.unstable_register() API.
+sidebar_label: Form field extensions
+pagination_prev: cms/plugins-development/list-extensions
+pagination_next: cms/plugins-development/admin-localization
+displayed_sidebar: cmsSidebar
+tags:
+- admin panel
+- admin panel customization
+- admin panel API
+- plugins development
+---
+
+import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-admin-panel.md'
+
+# Admin Panel API: Form field extensions
+
+<Tldr>
+
+`app.formFields.unstable_register()` lets a plugin add its own fields to the role, user, and content API token forms. Each field renders on its own row and sends its value to the server under `plugins.<pluginId>`. On user forms only, a field can also replace the core roles field.
+
+</Tldr>
+
+<Prerequisite />
+
+A plugin can add fields to 3 admin forms: roles (create, duplicate, edit), users (invite, edit), and content API tokens (create, edit; admin tokens are left out). Without a plugin, the forms and the requests they send are unchanged.
+
+:::caution
+This API is unstable: it can change in a minor release.
+:::
+
+## Adding fields
+
+A plugin registers its fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, or `content-api-token`, and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/admin/src/index.js"
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+Adding the same plugin id to a form twice throws. `Component` renders on a row of its own, at the end of the role Details card, the content API token Details card, and the user roles card, and receives the following props:
+
+| Prop | Description |
+|------|--------------|
+| `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. It is `undefined` until the component changes it, including on edit: core never sends plugin values back, so the component loads them itself, for example from `entityId`. |
+| `onChange` | Sets the plugin's value. It only changes `plugins.<pluginId>`, so 2 plugins on the same form keep both their values. `onChange` stays the same function while the field is on screen, so it can be listed in an effect's dependencies. |
+| `disabled` | `true` when the form cannot be edited, for example without the update permission. |
+| `entityId` | The edited entity, `undefined` when the form creates one. It is also `undefined` on role duplicate: plugin values start empty. |
+| `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path. Render it: a refused save shows validation errors on the fields, without a notification. |
+| `replacedFields` | The core fields the plugin replaces, see [Replacing a core field](#replacing-a-core-field). Empty for a plugin that replaces none. |
+
+After a successful save on an edit form, `value` goes back to `undefined` and the field remounts, so the component loads its saved values again. Role and token create open the edit page with fresh fields, and the user invite keeps its fields, disabled, until the modal closes.
+
+Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
+
+## Replacing a core field
+
+On user forms only, a field can hide the core roles field and take it over with the `replaces` option. Registering `replaces` on another form throws, and only one plugin can replace a given field: registering a second one throws too.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/admin/src/index.js"
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin then sends the roles as the component sets them, even none: the server checks the roles the plugin returns.
+
+On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as they do today when it refuses the name.
+
+## Error handling
+
+A server error on the plugin's value comes back as `error`, and an error on a replaced field comes back as `replacedFields.<field>.error`. Both render on the fields only, without a notification, the same way core fields do.
