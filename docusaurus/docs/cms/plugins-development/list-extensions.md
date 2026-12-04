@@ -304,7 +304,15 @@ The `File` and `Folder` types of the Upload API carry 2 optional properties for 
 | Property | Type | Description |
 |----------|------|-------------|
 | `readOnly` | `boolean` | When `true`, the admin panel locks the item: a lock icon shows next to its name, its checkbox is disabled, and it cannot be edited, replaced, renamed, moved, deleted, or dragged. Core never sets this property. |
-| `readOnlyReason` | `string` | Text shown to the user next to the lock icon, explaining why the item is read-only. Optional, even when `readOnly` is `true`. |
+| `readOnlyReason` | `string` | Text shown in a tooltip when the user hovers the lock icon, explaining why the item is read-only. Optional, even when `readOnly` is `true`. |
+
+<ThemedImage
+  alt="Media Library grid with a writable file and a read-only file: the read-only file has a disabled checkbox and a lock icon, and hovering the lock shows the reason"
+  sources={{
+    light: '/img/assets/media-library/media-library_read-only-item.png',
+    dark: '/img/assets/media-library/media-library_read-only-item_DARK.png',
+  }}
+/>
 
 Set these properties, for example with a server middleware, on the items returned by `GET /upload/files`, `GET /upload/files/:id`, `GET /upload/folders`, `GET /upload/folders/:id`, and `GET /upload/folder-structure`. The admin panel reads each response on its own, so an item flagged in one response and not in another only locks in some views: flag the item in every response that can return it.
 
