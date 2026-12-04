@@ -88,8 +88,10 @@ With strict types, type generation writes 6 more files in `types/generated/`, ne
 
 Do not edit these files: each type generation rewrites them.
 
-:::caution
-Keep `types/generated` in the TypeScript program. If `tsconfig.json` excludes it, the project type-checks without strict types and reports no error. Type generation then logs a warning that starts with `typescript.strictTypes is on, but tsconfig.json leaves out types/generated/…`.
+:::warning Keep the generated types in the TypeScript program
+If `tsconfig.json` excludes `types/generated`, for instance with `types/generated/**` in its `exclude` array, strict types are off: the project type-checks without them and reports no error. Type generation only logs a warning that starts with `typescript.strictTypes is on, but tsconfig.json leaves out types/generated/…`.
+
+To check that strict types are active, run `npx tsc --listFilesOnly` and make sure that the output lists `types/generated/strict.d.ts`.
 :::
 
 ### Licensed features
