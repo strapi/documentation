@@ -2879,6 +2879,31 @@
       "number": 28776,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3743",
       "added": "2026-12-02"
+    },
+    {
+      "number": 28961,
+      "reason": "Triage: type definitions only, no runtime behavior change",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28830,
+      "reason": "Triage: documentation update only",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28983,
+      "reason": "Router: Internal implementation fix to plugin options handling; no user-facing API change",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28963,
+      "reason": "Router: Release merge-back PR; version bump only, not documentation content",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28870,
+      "reason": "Router: EE UI enhancement for license date formatting; no behavior or API change requiring documentation",
+      "added": "2026-12-04"
     }
   ]
 }
