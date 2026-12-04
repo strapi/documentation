@@ -144,4 +144,5 @@ To turn strict types off, set `strictTypes` to `false` in `config/typescript.ts`
 - Type your services and controllers with [application contracts](/cms/typescript/strict-types#application-contracts).
 - [Declare the permission actions](/cms/typescript/strict-types#permission-actions) your application registers.
 - Review the [limitations](/cms/typescript/strict-types#known-limitations) of strict types.
+- Let an AI coding agent fix strict type errors with the [`strapi-strict-types` skill](/cms/typescript/strict-types).
 :::

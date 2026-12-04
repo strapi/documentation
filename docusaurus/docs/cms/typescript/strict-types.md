@@ -26,6 +26,14 @@ Strict types do not change runtime behavior, and they are not the TypeScript com
 
 This page explains how to turn strict types on, what they check, how to write contracts for your own code, and their current limitations.
 
+:::tip Tip: Use strict types with an AI coding agent
+The <ExternalLink to="https://github.com/strapi/skills" text="Strapi agent skills"/> include a `strapi-strict-types` skill. It helps AI coding agents turn strict types on, fix strict type errors without `any`, and write contracts. To install it in your project, run the following command:
+
+```bash
+npx skills add https://github.com/strapi/skills/tree/main/skills/cms/strapi-strict-types
+```
+:::
+
 ## Turn strict types on
 
 To turn strict types on, set `strictTypes` to `true` in the [TypeScript configuration file](/cms/configurations/typescript#strapi-specific-configuration-for-typescript). New TypeScript projects already have this file, with `strictTypes: false`:
