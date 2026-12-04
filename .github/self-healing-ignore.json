@@ -2904,6 +2904,31 @@
       "number": 28870,
       "reason": "Router: EE UI enhancement for license date formatting; no behavior or API change requiring documentation",
       "added": "2026-12-04"
+    },
+    {
+      "number": 28932,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3750",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28914,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3751",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28910,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3752",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28907,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3753",
+      "added": "2026-12-04"
+    },
+    {
+      "number": 28753,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3754",
+      "added": "2026-12-04"
     }
   ]
 }
