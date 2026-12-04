@@ -440,6 +440,10 @@ It's not recommended to update repeatable components by reusing published compon
 
 Syntax: `delete(parameters: Params): Promise<{ documentId: ID, entries: Document[] }>`
 
+:::note Deleting only the draft
+`delete()` removes both the draft and published versions of the targeted locales. On a content-type with Draft & Publish enabled, passing `status: 'draft'` throws a `ValidationError` (`Cannot delete only the draft of a document.`) and deletes nothing. To remove only the published version, use [`unpublish()`](#unpublish). To reset the draft to the published version, use [`discardDraft()`](#discarddraft). On content-types without Draft & Publish, `status` is ignored.
+:::
+
 <Endpoint
   kind="js"
   path="strapi.documents().delete()"
@@ -597,6 +601,10 @@ await strapi.documents('api::restaurant.restaurant').unpublish({
 ### `discardDraft()`
 
 Syntax: `discardDraft(parameters: Params): Promise<{ documentId: ID, entries: Document[] }>`
+
+:::note Documents without a published version
+`discardDraft()` rebuilds the draft from the published version. If none of the requested locales has a published version, it throws a `ValidationError` (`Cannot discard the draft: the document has no published version to restore`) and changes nothing. With several locales, for example `locale: '*'`, locales without a published version keep their draft, and `entries` only lists the rebuilt locales. See the [locale docs](/cms/api/document-service/locale#discard-draft).
+:::
 
 <Endpoint
   kind="js"

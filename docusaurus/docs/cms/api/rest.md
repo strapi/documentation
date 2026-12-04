@@ -565,6 +565,23 @@ const response = await fetch(
 `DELETE` requests only send a `204` HTTP status code on success and do not return any data in the response body.
 
 </ResponseTab>
+<ResponseTab status={400} statusText="Bad Request">
+
+On a content-type with Draft & Publish enabled, `DELETE` with `?status=draft` is rejected and nothing is deleted, because deleting removes both the draft and published versions.
+
+```json
+{
+  "data": null,
+  "error": {
+    "status": 400,
+    "name": "ValidationError",
+    "message": "Cannot delete only the draft of a document.",
+    "details": {}
+  }
+}
+```
+
+</ResponseTab>
 </Responses>
 
 </Endpoint>
