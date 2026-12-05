@@ -355,7 +355,7 @@ The command accepts the following flags:
 | `--short-log` | Trim logs to the consolidated per-phase reports (omit per-agent raw reports). |
 | `--help`, `-h` | Print usage and stop. |
 
-## Special commands: run by a maintainer only
+## Special commands: run by a person only
 
 No orchestrator runs these commands, and Claude never starts them on its own (`disable-model-invocation: true`).
 
@@ -365,4 +365,12 @@ Create or update an interactive demo from a plain-text description of its steps:
 
 ```
 /inki-interactive-demo <demo-id> [description file or text]
+```
+
+### `/inki-screenshots`
+
+Update the admin panel screenshots of a docs PR: builds the documented strapi/strapi PR from a local clone (`$STRAPI_REPO`), recaptures the affected screenshots in light and dark mode, adds new ones where the new UI has none, updates the text that describes them, and pushes to the docs PR.
+
+```
+/inki-screenshots <strapi/documentation PR: number or URL>
 ```
