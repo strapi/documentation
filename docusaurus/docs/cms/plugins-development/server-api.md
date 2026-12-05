@@ -157,3 +157,61 @@ The following cards link directly to each dedicated page:
 :::strapi Backend customization
 Plugin routes, controllers, services, policies, and middlewares follow the same conventions as [backend customization](/cms/backend-customization) in a standard Strapi application. The Server API wraps these into the plugin namespace automatically (see [server content types](/cms/plugins-development/server-content-types#uids-and-naming-conventions) for details on UIDs and naming conventions).
 :::
+
+## Read-only roles
+
+A plugin can keep the admin panel from changing some roles, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service, from a plugin's `register()` or `bootstrap()` function.
+
+:::caution
+This API is unstable: it can change in a minor release.
+:::
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="/src/plugins/my-plugin/server/src/bootstrap.js"
+'use strict';
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId, user, ability }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="/src/plugins/my-plugin/server/src/bootstrap.ts"
+import type { Core } from '@strapi/strapi';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId, user, ability }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+The function receives the role's `entityId` (its id), and the `user` and `ability` of the current admin request. It returns the reason, a string written for the admin user, or `null` or `undefined` to leave the role editable.
+
+### Restrictions
+
+- `unstable_addReadOnlyReasons()` only accepts `'role'` as its first argument today. Any other value throws.
+- Each plugin registers at most one reason function per form. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- The reason function must be a function. It can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other return value, or an error thrown inside the function, makes the request fail with a 500 response.
+- When several plugins register a reason for the same form, Strapi uses the first non-empty reason, in the order the plugins were added.
+
+:::tip
+Strapi calls the reason function once per role, on every request that lists or loads roles. A plugin that needs database data for the check should load it once per request and reuse it, for example with [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere), instead of querying per role.
+:::
+
+### Effect on the roles API and admin panel
+
+- `GET /admin/roles` and `GET /admin/roles/:id` add `readOnly: true` and `readOnlyReason` to the roles that have a reason. Roles without a reason are returned unchanged.
+- Strapi refuses `PUT /admin/roles/:id`, `PUT /admin/roles/:id/permissions`, `DELETE /admin/roles/:id`, and `POST /admin/roles/batch-delete` for a read-only role, with a 400 response whose error message is the reason. On `PUT` requests, this check runs after Strapi's own check for the `Super Admin` role, so editing the `Super Admin` role still answers with its own error. A batch delete that includes a read-only role deletes none of the roles in the batch.
+- In the admin panel, a read-only role shows a view action instead of an edit action in the roles list, and has no delete action. Opening it shows the reason above a disabled form. Opening a read-only role still requires the `roles.update` permission, as editing any other role does.
