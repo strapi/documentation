@@ -2964,6 +2964,11 @@
       "number": 27724,
       "reason": "Triage: admin UI crash fix",
       "added": "2026-12-05"
+    },
+    {
+      "number": 28865,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3760",
+      "added": "2026-12-05"
     }
   ]
 }
