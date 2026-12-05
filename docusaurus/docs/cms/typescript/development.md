@@ -18,6 +18,7 @@ TypeScript development showcases Strapi typings for autocompletion, schema type 
 While developing a [TypeScript](/cms/typescript)-based application with Strapi, you can:
 
 - access [typings for the `Strapi`](#use-strapi-typescript-typings) class with autocompletion,
+- [type the application entry file](#type-the-application-entry-file) with `defineApp`,
 - [generate typings](#generate-typings-for-content-types-schemas) for your project's content-types,
 - [start Strapi programmatically](#start-strapi-programmatically),
 - and follow some TypeScript-specific instructions for [plugins development](#develop-a-plugin-using-typescript).
@@ -50,6 +51,53 @@ To experience TypeScript-based autocomplete while developing Strapi applications
 4. Choose `runLifecyclesFunctions` from the list.
 
 5. When the `strapi.runLifecyclesFunctions` method is added, a list of available lifecycle types (i.e. `register`, `bootstrap` and `destroy`) are returned by the code editor. Use keyboard arrows to choose one of the lifecycles and the code will autocomplete.
+
+## Type the application entry file
+
+<VersionBadge version="5.66.0" />
+
+The `./src/index.ts` file exports the application's [lifecycle functions](/cms/configurations/functions). Wrap the exported object in `defineApp`, exported from `@strapi/strapi`, to type it without annotating each function:
+
+```ts title="./src/index.ts"
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    // strapi is typed as Core.Strapi
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+`defineApp` returns the object it receives. An exported plain object, with or without the `{ strapi }: { strapi: Core.Strapi }` annotation, keeps working.
+
+The following types describe the application entry file:
+
+| Type | Description |
+|------|-------------|
+| `Core.AppModule` | The type of the object exported by `./src/index.ts`, with optional `register`, `bootstrap` and `destroy` functions. `defineApp` accepts and returns this type. |
+| `Core.AppLifecycle` | The type of each `Core.AppModule` function: `({ strapi }) => unknown`, called with `this` typed as `void`. Using `this` inside a lifecycle function is a type error. |
+| `Core.Module` | The type of a loaded plugin server module, not of the application entry file. |
+
+`strapi.app` holds the loaded application entry file and is typed as `Core.AppModule | undefined`. It is `undefined` before Strapi loads `./src/index.ts`, when the application has no `./src/index.ts` file, and after the application is destroyed. Code that reads `strapi.app` must handle the `undefined` case:
+
+```ts
+const bootstrap = strapi.app?.bootstrap;
+```
+
+To type a plain object without `defineApp`, use the `satisfies` operator. Using `this` inside a lifecycle function is a type error in this case too:
+
+```ts title="./src/index.ts"
+import type { Core } from '@strapi/strapi';
+
+export default {
+  bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+} satisfies Core.AppModule;
+```
 
 ## Generate typings for content-types schemas
 

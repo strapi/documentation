@@ -26,6 +26,8 @@ The `./src/index.js` file (or `./src/index.ts` file in a [TypeScript-based](/cms
 
 The functions can be synchronous, asynchronous, or return a promise.
 
+You can export the functions as a plain object, or wrap them in the [`defineApp` helper](#type-lifecycle-functions-with-defineapp) to get typed `{ strapi }` arguments and editor completion.
+
 <MermaidWithFallback
     chartFile="/diagrams/functions.mmd"
     fallbackImage="/img/assets/diagrams/functions.png"
@@ -511,6 +513,80 @@ export default {
   },
 };
 ```
+
+### Type lifecycle functions with `defineApp`
+
+<VersionBadge version="5.66.0" />
+
+`defineApp`, exported from `@strapi/strapi`, types the object exported by `src/index`. It returns the object unchanged, so Strapi runs the lifecycle functions exactly as it runs a plain object.
+
+With `defineApp`:
+
+- the `{ strapi }` argument of `register()`, `bootstrap()` and `destroy()` is typed as `Core.Strapi`, without a manual annotation,
+- code editors provide autocompletion on `strapi`, in JavaScript and TypeScript files,
+- an object that includes a key other than `register`, `bootstrap` or `destroy` is a type error, because Strapi rejects such a key at startup.
+
+Applications created with `create-strapi-app` use `defineApp` in `src/index`. A plain object export keeps working, so existing applications don't need any change.
+
+<Tabs groupId="js-ts">
+
+<TabItem value="javascript" label="JavaScript">
+
+```js title="src/index.js"
+const { defineApp } = require('@strapi/strapi');
+
+module.exports = defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+</TabItem>
+
+<TabItem value="typescript" label="TypeScript">
+
+```ts title="src/index.ts"
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+</TabItem>
+
+</Tabs>
+
+Strapi calls each lifecycle function detached from the exported object, so `this` is not the object inside a lifecycle function. In TypeScript, using `this` inside a lifecycle function is a type error. To share code between lifecycle functions, call a function declared in the module instead:
+
+```ts title="src/index.ts"
+import { defineApp } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+
+const seedCategories = async (strapi: Core.Strapi) => {
+  // ...
+};
+
+export default defineApp({
+  async bootstrap({ strapi }) {
+    await seedCategories(strapi); // ✅
+    // await this.seedCategories(strapi); ❌ type error
+  },
+});
+```
+
+:::tip
+For the TypeScript types that describe `src/index`, such as `Core.AppModule`, see [TypeScript development](/cms/typescript/development#type-the-application-entry-file).
+:::
 
 :::strapi Additional information
 You might find additional information in <ExternalLink to="https://strapi.io/blog/how-to-use-register-function-to-customize-your-strapi-app" text="this blog article"/> about registering lifecycle functions.
