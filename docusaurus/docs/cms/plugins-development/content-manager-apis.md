@@ -542,3 +542,163 @@ callout: {
 :::tip
 More information about types can be found in <ExternalLink to="https://github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/pages/EditView/components/FormInputs/BlocksInput/BlocksEditor.tsx" text="Strapi's codebase, in the BlocksEditor.tsx file"/>.
 :::
+
+## Bulk publish modal column and selection label
+
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin show its own information about the entries selected in the List view: a column in the bulk publish modal, and the label next to the bulk actions ("2 entries selected" by default). With no handler registered, both are unchanged.
+
+:::caution
+Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types (`unstable_InjectBulkPublishColumnsArgs`, `unstable_InjectableBulkPublishHeader`, `unstable_MutateSelectionLabelArgs`, from `@strapi/content-manager/strapi-admin`). Their shape can change in a minor release.
+:::
+
+### Bulk publish modal column
+
+The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook receives `{ displayedHeaders, model }` and returns it, like the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). A header a plugin adds renders its cell with `cellFormatter(row, header, meta)`. `meta` holds `{ collectionType, model }`, the same shape passed to the List view's `cellFormatter`, so a formatter can serve both tables.
+
+The core headers, in this order: `documentId`, `name` (the main field, shown only when it is not `id` or `documentId`), `status`, `publicationStatus`. The edit button column always stays last and is not part of `displayedHeaders`.
+
+The following example adds a "Space" column after `status`:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/index.js"
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_InjectBulkPublishColumnsArgs as InjectBulkPublishColumnsArgs } from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }: InjectBulkPublishColumnsArgs) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+- Give plugin headers a name no core column uses, for example prefixed with the plugin id: a header that reuses the name of a core column conflicts with that column.
+- The hook returns the whole header list, as the Content Manager's list view hook does: a handler that drops core headers removes those columns. Each modal gets its own copies of the core headers, so a handler that edits one in place only changes that modal.
+- `cellFormatter` is called as a plain function, in the modal and in the List view. Never call hooks in it: the rows change while the modal is open, once the validation fetch returns. Return a component that calls hooks instead, as `SpaceCell` above.
+- The row is the document the modal fetched for validation, not the List view row: it has no field a plugin adds on the server unless the plugin also adds it to that response.
+- `model` is typed `UID.ContentType`. `collectionType` in `meta` is always `collection-types`, since bulk publish only applies to collection types.
+
+### Selection label
+
+The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook receives `{ label, documents, model }` and returns it. `label` is the text shown next to the bulk actions, "2 entries selected" unless an earlier handler changed it. The hook runs only when at least 1 row is selected.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/index.js"
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_MutateSelectionLabelArgs as MutateSelectionLabelArgs } from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }: MutateSelectionLabelArgs) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+- `documents` are the selected List view rows. The selection survives pagination and is not refreshed when the list refetches, so it can hold rows from other pages, in the state they had when they were selected. Rely on `id`, `documentId`, and `locale` only, and load any other data in a component.
+- Return the `label` you were given inside yours, so that other plugins and the count still show. A `null` or `undefined` label shows the count again.
+- The handler runs during render: never call hooks in it. Return a component that loads its data with hooks, as `SelectionLabel` above.
+
+:::note
+`Table.ActionBar`, exported from `@strapi/admin/strapi-admin`, takes the same `label` prop (also experimental) for any list built with `Table.Root` outside the Content Manager.
+:::
