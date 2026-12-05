@@ -681,8 +681,8 @@ Example response (201): A user object with the populated role.
 
 :::tip
 The `role` field accepts both numeric `id` (legacy) and `documentId` (Strapi v5 convention). Examples:
-- `"role": 1` — numeric ID
-- `"role": "x74detpqybxw0bn6ormua5g2"` — documentId
+- `"role": 1`: numeric ID
+- `"role": "x74detpqybxw0bn6ormua5g2"`: documentId
 :::
 
 ### Update a user
@@ -868,6 +868,10 @@ curl -X POST http://localhost:1337/api/users-permissions/roles \
 
 </ApiCall>
 
+:::note
+`type` is optional: when omitted, the role service derives it from `name`. `description` accepts `null` in addition to a string.
+:::
+
 ### Update a role
 
 `PUT /api/users-permissions/roles/:id`
@@ -898,6 +902,10 @@ curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
 </Response>
 
 </ApiCall>
+
+:::note
+`description` accepts `null` to clear it.
+:::
 
 ### Delete a role
 
