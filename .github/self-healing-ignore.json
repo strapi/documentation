@@ -2929,6 +2929,41 @@
       "number": 28753,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3754",
       "added": "2026-12-04"
+    },
+    {
+      "number": 29000,
+      "reason": "Triage: type safety improvement, no behavior change",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 28958,
+      "reason": "Triage: permission enforcement fix",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 28894,
+      "reason": "Triage: performance optimization, response unchanged",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 28757,
+      "reason": "Triage: SQLite :memory: mode fix",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 28751,
+      "reason": "Triage: internal testing documentation",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 28102,
+      "reason": "Triage: bug fix enabling documented populate feature",
+      "added": "2026-12-05"
+    },
+    {
+      "number": 27724,
+      "reason": "Triage: admin UI crash fix",
+      "added": "2026-12-05"
     }
   ]
 }
