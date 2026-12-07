@@ -142,7 +142,16 @@ Other Strapi errors answer as they do in any controller, not under `plugins.<plu
 
 ## Save order
 
-On the create and update routes of the 3 forms, core handles a save in the following order:
+On the create and update routes of the 3 forms, core handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after core has saved the entity:
+
+<MermaidWithFallback
+    chartFile="/diagrams/form-extensions-save.mmd"
+    fallbackImage="/img/assets/diagrams/form-extensions-save.png"
+    fallbackImageDark="/img/assets/diagrams/form-extensions-save_DARK.png"
+    alt="Diagram of how core handles a save with form extensions, from the entity checks to the afterSave steps"
+/>
+
+The steps are the following:
 
 1. On update, checks that the entity exists and, for roles, that it is not the Super Admin role.
 2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
