@@ -29,15 +29,15 @@ These extensions only apply to the current Media Library page, from `@strapi/upl
 
 The column and filter hooks work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`.
 
-`@strapi/upload/strapi-admin` exports the argument types with the `unstable_` prefix, as in the following names: 
+`@strapi/upload/strapi-admin` exports 4 TypeScript types for these 2 hooks:
 
-* `unstable_InjectMediaLibraryColumnsArgs`,
-* `unstable_InjectMediaLibraryFiltersArgs`,
-* `unstable_MediaLibraryTableHeader`,
-* and `unstable_MediaLibraryTableItem`.
+* `unstable_InjectMediaLibraryColumnsArgs`: the argument of the column hook
+* `unstable_InjectMediaLibraryFiltersArgs`: the argument of the filter hook
+* `unstable_MediaLibraryTableHeader`: an entry of the `displayedHeaders` array of the column hook
+* `unstable_MediaLibraryTableItem`: the row that a column's `cellFormatter` receives
 
 :::caution
-The column and filter hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
+The 2 hooks and their 4 types are experimental, hence the `unstable_` prefix on their names. Their shape can change in a minor release.
 :::
 
 ## Adding a column
