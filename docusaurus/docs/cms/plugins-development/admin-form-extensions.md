@@ -1,6 +1,6 @@
 ---
 title: Admin form field extensions
-description: Add fields to the role, user, and API token forms using the formFields.unstable_register() API.
+description: Add fields to the role, user, and content API token forms using the formFields.unstable_register() API.
 sidebar_label: Form field extensions
 pagination_prev: cms/plugins-development/list-extensions
 pagination_next: cms/plugins-development/admin-localization
@@ -18,7 +18,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-`app.formFields.unstable_register()` lets a plugin add its own fields to the role, user, and content API token forms. Each field renders on its own row and sends its value to the server under `plugins.<pluginId>`. On user forms only, a field can also replace the core roles field.
+`app.formFields.unstable_register()` lets a plugin add its own fields to the role, user, and content API token forms. Each field renders on its own row and sends its value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves it. On user forms only, a field can also replace the core roles field.
 
 </Tldr>
 
@@ -26,8 +26,10 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 A plugin can add fields to 3 admin forms: roles (create, duplicate, edit), users (invite, edit), and content API tokens (create, edit; admin tokens are left out). Without a plugin, the forms and the requests they send are unchanged.
 
+This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
+
 :::caution
-This API is unstable: it can change in a minor release.
+This API and its types are unstable: they can change in a minor release.
 :::
 
 ## Adding fields
@@ -77,7 +79,9 @@ export default {
 </TabItem>
 </Tabs>
 
-Adding the same plugin id to a form twice throws. `Component` renders on a row of its own, at the end of the role Details card, the content API token Details card, and the user roles card, and receives the following props:
+Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
+
+Adding the same plugin id to a form twice throws. `Component` renders on a row of its own at the end of the role Details card, the content API token Details card, and the user roles card. It receives the following props:
 
 | Prop | Description |
 |------|--------------|
@@ -85,12 +89,20 @@ Adding the same plugin id to a form twice throws. `Component` renders on a row o
 | `onChange` | Sets the plugin's value. It only changes `plugins.<pluginId>`, so 2 plugins on the same form keep both their values. `onChange` stays the same function while the field is on screen, so it can be listed in an effect's dependencies. |
 | `disabled` | `true` when the form cannot be edited, for example without the update permission. |
 | `entityId` | The edited entity, `undefined` when the form creates one. It is also `undefined` on role duplicate: plugin values start empty. |
-| `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path. Render it: a refused save shows validation errors on the fields, without a notification. |
-| `replacedFields` | The core fields the plugin replaces, see [Replacing a core field](#replacing-a-core-field). Empty for a plugin that replaces none. |
+| `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path (see [Showing server errors](#showing-server-errors)). |
+| `replacedFields` | The core fields the plugin replaces (see [Replacing a core field](#replacing-a-core-field)). Empty for a plugin that replaces none. |
 
-After a successful save on an edit form, `value` goes back to `undefined` and the field remounts, so the component loads its saved values again. Role and token create open the edit page with fresh fields, and the user invite keeps its fields, disabled, until the modal closes.
+Load saved values in the component, not through `onChange`: calling `onChange` marks the form as changed.
 
-Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
+### After a save
+
+What happens to the field after a successful save depends on the form:
+
+- On an edit form, `value` goes back to `undefined` and the field remounts, so the component loads its saved values again.
+- On role and token create, the admin opens the edit page with fresh fields.
+- On user invite, the fields stay on screen, disabled, until the modal closes.
+
+On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as they do when the server refuses the name.
 
 ## Replacing a core field
 
@@ -141,10 +153,11 @@ export default {
 </TabItem>
 </Tabs>
 
-The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin then sends the roles as the component sets them, even none: the server checks the roles the plugin returns.
+The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin then sends the roles as the component sets them, even none. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that core checks and saves.
 
-On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as they do today when it refuses the name.
+## Showing server errors
 
-## Error handling
+The plugin's server part refuses a value by throwing a validation error (see [Server API: Form extensions](/cms/plugins-development/server-form-extensions#returning-errors)). The error comes back as `error`, or as `replacedFields.<field>.error` for a replaced field. The component should render it, because where else it shows depends on the form:
 
-A server error on the plugin's value comes back as `error`, and an error on a replaced field comes back as `replacedFields.<field>.error`. Both render on the fields only, without a notification, the same way core fields do.
+- On role and content API token forms, a refused save shows its validation errors on the fields only, without a notification.
+- On user forms, a refused save shows its validation errors on the fields and in an error notification.
