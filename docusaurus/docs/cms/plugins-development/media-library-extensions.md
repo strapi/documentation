@@ -1,6 +1,6 @@
 ---
 title: Media Library extensions
-description: Add columns and filters to the Media Library from a plugin.
+description: Add columns and filters to the Media Library from a plugin, and mark files and folders as read-only.
 pagination_prev: cms/plugins-development/list-extensions
 pagination_next: cms/plugins-development/admin-localization
 displayed_sidebar: cmsSidebar
@@ -19,18 +19,18 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar.
+A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
 
 </Tldr>
 
 <Prerequisite />
 
-These hooks only apply to the current Media Library page, from `@strapi/upload`. The [previous Media Library](/cms/features/media-library#use-legacy-media-library) ignores them.
+These extensions only apply to the current Media Library page, from `@strapi/upload`. The [previous Media Library](/cms/features/media-library#use-legacy-media-library) ignores them.
 
-They work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`. `@strapi/upload/strapi-admin` exports the argument types with the `unstable_` prefix: `unstable_InjectMediaLibraryColumnsArgs`, `unstable_InjectMediaLibraryFiltersArgs`, `unstable_MediaLibraryTableHeader`, and `unstable_MediaLibraryTableItem`.
+The column and filter hooks work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`. `@strapi/upload/strapi-admin` exports the argument types with the `unstable_` prefix: `unstable_InjectMediaLibraryColumnsArgs`, `unstable_InjectMediaLibraryFiltersArgs`, `unstable_MediaLibraryTableHeader`, and `unstable_MediaLibraryTableItem`.
 
 :::caution
-Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
+The column and filter hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
 ## Adding a column
@@ -188,3 +188,148 @@ Core never applies a toolbar filter's value: `GET /upload/files` and `GET /uploa
 2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the `plugin::upload.file` or `plugin::upload.folder` model, the same as for the [Settings lists](/cms/plugins-development/list-extensions#applying-a-toolbar-filter-on-the-server).
 
 Name the filter's `name` with letters, digits, `_`, and `-` only, and avoid a name made only of digits: the page reads it back from the query string as an object key, and other characters break it.
+
+## Marking files and folders as read-only
+
+A plugin's server code can mark a file or folder as read-only, for example an asset that an external system manages. The Media Library still shows the item, but blocks changes to it.
+
+The files and folders that the Media Library receives from the server accept 2 optional properties:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `readOnly` | `boolean` | When `true`, the Media Library locks the item: a lock icon shows next to its name, its checkbox is disabled, and it cannot be edited, replaced, renamed, moved, deleted, or dragged. Core never sets this property. |
+| `readOnlyReason` | `string` | Text shown in a tooltip when the user hovers the lock icon, explaining why the item is read-only. Without it, the tooltip reads "Read-only". |
+
+<ThemedImage
+  alt="Media Library grid with a writable file and a read-only file: the read-only file has a disabled checkbox and a lock icon, and hovering the lock shows the reason"
+  sources={{
+    light: '/img/assets/media-library/media-library_read-only-item.png',
+    dark: '/img/assets/media-library/media-library_read-only-item_DARK.png',
+  }}
+/>
+
+The Media Library reads files and folders from 5 admin routes of the upload plugin. These are not the [REST API](/cms/api/rest/upload) routes under `/api/upload`:
+
+| Route | Handler | Response body |
+|-------|---------|---------------|
+| `GET /upload/files` | `admin-file.find` | `{ results, pagination }` |
+| `GET /upload/files/:id` | `admin-file.findOne` | The file itself |
+| `GET /upload/folders` | `admin-folder.find` | `{ data }`, plus `pagination` when the request asks for a page |
+| `GET /upload/folders/:id` | `admin-folder.findOne` | `{ data }` |
+| `GET /upload/folder-structure` | `admin-folder.getStructure` | `{ data }`, a tree of folders nested in `children`. Each folder of the tree only has its `id`, `name`, and `children`. |
+
+The Media Library reads each response separately. An item flagged in one response but not in another locks only in some views, so flag the item in every response that can return it.
+
+To flag the items, add a middleware to these 5 routes from the plugin's server `register`, which runs before the upload routes are registered, as for [a filter](#applying-a-filter-on-the-server). The middleware waits for the controller, then sets the properties on the items of `ctx.body`:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="my-plugin/server/src/register.js"
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+module.exports = ({ strapi }) => {
+  const flag = (item) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const items = ctx.body.results ?? ctx.body.data ?? ctx.body;
+    [].concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/register.ts"
+import type { Core } from '@strapi/strapi';
+
+type MediaLibraryItem = {
+  readOnly?: boolean;
+  readOnlyReason?: string;
+  children?: unknown;
+};
+
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  const flag = (item: MediaLibraryItem) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems: Core.MiddlewareHandler = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const body = ctx.body as { results?: unknown; data?: unknown };
+    const items = (body.results ?? body.data ?? body) as MediaLibraryItem | MediaLibraryItem[];
+    ([] as MediaLibraryItem[]).concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes as Record<string, Core.Router>;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler as string))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+
+</TabItem>
+</Tabs>
+
+:::caution
+`readOnly` only changes what the Media Library displays. Core's upload routes don't enforce it, and the Content Manager's [asset picker](/cms/features/content-manager#asset-picker) can still pick a read-only file for a media field. The flag also covers the item only: deleting or moving a writable folder still changes the read-only items inside it. The plugin's server code must refuse these changes itself, for example with a middleware on the upload routes that change files and folders.
+:::

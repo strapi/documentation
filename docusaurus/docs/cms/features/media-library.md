@@ -843,6 +843,10 @@ The Media Library is organized in the following areas:
 
 Each folder and asset in the list has a checkbox to select it (see [selecting items](#selecting-items)) and a <Icon name="dots-three" classes="ph-bold" /> button (see [using the item actions menu](#item-actions)). The Media Library calls a folder or an asset an _item_, and several controls use that word.
 
+:::tip
+A plugin can lock some assets and folders: they show a lock icon, their checkbox is disabled, and hovering the lock shows why. See [Media Library extensions](/cms/plugins-development/media-library-extensions#marking-files-and-folders-as-read-only).
+:::
+
 <details>
 <summary>What changed from the previous Media Library:</summary>
 
