@@ -19,6 +19,10 @@ A plugin field on the role, user, or content API token form needs 2 parts. The a
 
 </Tldr>
 
+:::caution unstable APIs
+The present guide uses 2 unstable APIs.
+:::
+
 This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It uses 2 unstable APIs, described in their own reference pages:
 
 - [Admin Panel API: Form field extensions](/cms/plugins-development/admin-form-extensions) for the field,
