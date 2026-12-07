@@ -144,14 +144,12 @@ Other Strapi errors answer as they do in any controller, not under `plugins.<plu
 
 On the create and update routes of the 3 forms, core handles a save in the following order:
 
-| Order | What core does |
-|-------|----------------|
-| First | On update, checks that the entity exists and, for roles, that it is not the Super Admin role. |
-| Then | Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values. |
-| Then | For each plugin, in the order they were added: `schema`, then `validate`. |
-| Then | Runs every `beforeSave`. |
-| Then | Runs its own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit. |
-| Last | Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails. |
+1. On update, checks that the entity exists and, for roles, that it is not the Super Admin role.
+2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
+3. For each plugin, in the order they were added, runs `schema`, then `validate`.
+4. Runs every `beforeSave`.
+5. Runs its own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
+6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
 
 The save and the `afterSave` steps are not one transaction. When core deletes a new entity after a failed `afterSave`, it emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`), which a plugin can listen to for clean-up. Values that an `afterSave` stored before the failure stay.
 
