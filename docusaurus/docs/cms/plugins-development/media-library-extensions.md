@@ -1,8 +1,8 @@
 ---
 title: Media Library extensions
 description: Add columns and filters to the Media Library from a plugin, and mark files and folders as read-only.
-pagination_prev: cms/plugins-development/list-extensions
-pagination_next: cms/plugins-development/admin-localization
+pagination_prev: cms/plugins-development/admin-request-headers
+pagination_next: cms/plugins-development/server-api
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel
