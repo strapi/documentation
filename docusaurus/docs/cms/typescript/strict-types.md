@@ -330,6 +330,43 @@ declare global {
 export {};
 ```
 
+### Server router
+
+With strict types, the server router is typed: `strapi.server.router`, `strapi.server.listRoutes()`, and the `use()`, `listRoutes()`, and `mount()` methods of `strapi.server.api('content-api')` and `strapi.server.api('admin')`. Strapi provides these types for the `@koa/router` package it uses, so you do not need to install `@types/koa__router`. In a router middleware, `ctx.params` is typed `Record<string, string>`, and `use()` returns the type it is called on, so chained calls keep an extended type.
+
+Router code that does not fit these types is a type error and stops `strapi build`:
+
+- A value that is not a middleware, for instance `strapi.server.router.use('/x', 'not a middleware')`.
+- A middleware passed to `use()`, `register()`, or `param()` that is annotated with a context the router cannot provide. Handlers annotated with the Koa `Context` type, with `any`, or with `Context & { params: { id: string } }` keep compiling.
+
+The following example shows a correct router middleware and a middleware that requires a context the router cannot provide:
+
+```ts title="/src/index.ts"
+import type { Core } from '@strapi/strapi';
+import type { DefaultState, Next, ParameterizedContext } from 'koa';
+
+export default {
+  register({ strapi }: { strapi: Core.Strapi }) {
+    strapi.server.router.use('/articles/:id', async (ctx, next) => {
+      const id: string = ctx.params.id;
+      ctx.set('x-article-id', id);
+      await next();
+    });
+
+    const withCustomContext = async (
+      ctx: ParameterizedContext<DefaultState, { custom: number }>,
+      next: Next
+    ) => next();
+
+    // @ts-expect-error The router does not provide `custom` on the context.
+    strapi.server.router.use(withCustomContext);
+  },
+  bootstrap() {},
+};
+```
+
+Without strict types, the router types do not change.
+
 ## Permission actions
 
 With strict types, the permission actions named in typed configurations, such as the `actions` of the `admin::hasPermissions` policy, only accept declared action IDs. Declare the actions your application registers from the `as const` list that you pass to `registerMany()`:
@@ -419,7 +456,7 @@ Strapi plans to fix the following limitations during the beta. As the beta cauti
 The following limitations also apply when strict types are on:
 
 - Plugin configuration values: `strapi.plugin(name).config()` and `strapi.config.get('plugin::…')` return the configuration type that the plugin declares. TypeScript does not check the values you write in `config/plugins.ts` against that type, except `enabled`. A wrong value compiles, and reading it still returns the declared type. This affects every project that configures plugins in `config/plugins.ts`. Check each value against the documentation of the plugin. A later major version may address this.
-- Request input: `ctx.request.body`, `ctx.params`, and `ctx.state.user` stay `any`, so request data passes strict contracts unchecked. This affects every custom controller and policy that reads the request. Validate and [sanitize](/cms/backend-customization/controllers#sanitization-and-validation-in-controllers) request input yourself.
+- Request input: `ctx.request.body`, `ctx.params`, and `ctx.state.user` stay `any`, so request data passes strict contracts unchecked. Only the middlewares of the [server router](#server-router) get a typed `ctx.params`. This affects every custom controller and policy that reads the request. Validate and [sanitize](/cms/backend-customization/controllers#sanitization-and-validation-in-controllers) request input yourself.
 - Users & Permissions services: lookups are `unknown` until <ExternalLink to="https://github.com/strapi/strapi/pull/27928" text="strapi/strapi#27928"/> adds their contracts. This affects projects that look up these services. Pass a type argument (see [plugins without contracts](#plugins-without-contracts)).
 - Lifecycle parameters: in database lifecycle hooks, `event.params.data` and `event.params.where` are `unknown`. This affects every hook that reads them. Narrow the values at runtime.
 - Query Engine: `strapi.db.query()` results stay `any`, so TypeScript does not check the code that reads them. This affects projects that call `strapi.db.query()`. Narrow the results at runtime, or use the [Document Service API](/cms/api/document-service).
