@@ -589,6 +589,13 @@ const sidebars = {
                 new: true
               }
             },
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/admin-form-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
@@ -619,6 +626,13 @@ const sidebars = {
             'cms/plugins-development/server-policies-middlewares',
             'cms/plugins-development/server-getters-usage',
             'cms/plugins-development/extend-mcp-server',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/server-form-extensions',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         {
@@ -631,6 +645,13 @@ const sidebars = {
             'cms/plugins-development/guides/store-and-access-data',
             'cms/plugins-development/guides/create-components-for-plugins',
             'cms/plugins-development/guides/reuse-admin-panel-components',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/guides/add-fields-to-admin-forms',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         'cms/plugins-development/plugins-extension',
