@@ -287,6 +287,11 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
 
+
+:::caution
+This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
+:::
+
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
 ```tsx
@@ -295,10 +300,6 @@ runHookWaterfall(INJECT_COLUMN_IN_BULK_PUBLISH_TABLE, {
   model: UID.ContentType,
 });
 ```
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
 
 The modal shows the following core headers, in this order: `documentId`, `name`, `status`, and `publicationStatus`. `name` is the main field, shown only when it is not `id` or `documentId`. The edit button column always stays last and is not part of `displayedHeaders`.
 
@@ -419,6 +420,11 @@ interface ListCellMeta {
 
 ### `UNSTABLE_MUTATE-SELECTION-LABEL`
 
+
+:::caution
+This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
+:::
+
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
 ```tsx
@@ -428,10 +434,6 @@ runHookWaterfall(MUTATE_SELECTION_LABEL, {
   model: UID.ContentType,
 });
 ```
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
 
 `label` is "2 entries selected" by default, or the label an earlier handler returned. The hook runs only when at least 1 row is selected.
 
