@@ -589,6 +589,13 @@ const sidebars = {
                 new: true
               }
             },
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/media-library-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
