@@ -1,0 +1,175 @@
+---
+title: Server form extensions
+description: Check and save the values that plugin fields send with the role, user, and content API token forms, using the admin::form-extensions service.
+sidebar_label: Form extensions
+pagination_prev: cms/plugins-development/extend-mcp-server
+pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
+displayed_sidebar: cmsSidebar
+toc_max_heading_level: 4
+tags:
+- server API
+- plugin APIs
+- plugins development
+- admin panel customization
+---
+
+import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-server.md'
+
+# Server API: Form extensions
+
+<Tldr>
+
+The `admin::form-extensions` service lets a plugin accept its own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the core values, and store the plugin's values once core has saved the entity.
+
+</Tldr>
+
+<Prerequisite />
+
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin sends their values under `plugins.<pluginId>` in the request body. Core hands them to the plugin and stores none of them, so the plugin's server part declares the values it accepts, checks them, and stores them. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin and server parts together.
+
+:::caution
+This API and its types are unstable: they can change in a minor release.
+:::
+
+## Adding input params
+
+A plugin declares its values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from its `register()` or `bootstrap()` function. It works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)): keys are param names, here the plugin ids under `plugins`. `form` is `role`, `user`, or `content-api-token`:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/server/src/register.js"
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/register.ts"
+import type { Core } from '@strapi/strapi';
+import type { unstable_FormExtensionsService } from '@strapi/admin/strapi-server';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  const formExtensions = strapi.service(
+    'admin::form-extensions'
+  ) as unstable_FormExtensionsService;
+
+  formExtensions.unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+`strapi.service()` returns an untyped service, so TypeScript code casts it as above. The `unstable_FormInputParam`, `unstable_FormContext`, and `unstable_ExtensibleForm` types are also exported from `@strapi/admin/strapi-server`.
+
+Adding the same plugin id to a form twice throws, and so does a form other than `role`, `user`, or `content-api-token`.
+
+### `schema`
+
+`schema` is optional. It is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns one. Use `z` from `@strapi/utils`. Core calls the factory once, when the param is added. Anything else, such as `null` or a factory that returns nothing, throws when the param is added.
+
+The schema checks the values when the body has them, and can be async, for example with an async `refine`. Without a schema, the plugin takes no values: a body with values for it gets a 400 response. The steps below receive the values with the type the schema returns, or `undefined` when the body has none.
+
+### `validate`
+
+`validate` is optional. It runs checks that need more than the shape of the values, such as a database lookup or a permission check. It runs before core checks, also when the body has no values for the plugin, so a plugin can refuse a save it does not allow.
+
+To refuse the save, throw a `ValidationError` (see [Returning errors](#returning-errors)). Returning a value, such as `false`, refuses nothing: core treats it as a plugin bug and answers with a 500 response.
+
+### `beforeSave`
+
+`beforeSave` is optional. It receives the core values as `data` and returns the core values that core then checks and saves. Returning anything but an object answers with a 500 response. With several plugins, each one receives what the previous one returned.
+
+For example, a plugin that [replaces the roles field](/cms/plugins-development/admin-form-extensions#replacing-a-core-field) of the user form returns the roles to save in `data.roles`. Core still requires at least one role in what `beforeSave` returns.
+
+On user update, `data` can hold the new password in plain text: never log or store it.
+
+### `afterSave`
+
+`afterSave` is optional. It runs once core has saved the entity, and receives its id as `entityId`. It does not run when core saved nothing. Store the plugin's values here.
+
+Any error thrown in `afterSave` answers with a 500 response, a `ValidationError` included, because every check has already passed. On create, core then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another one fails.
+
+:::caution
+`validate` and `beforeSave` must not write anything. Core checks that run after them can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
+:::
+
+### Step arguments
+
+Each step receives an object with the following properties:
+
+| Property | Description |
+|----------|-------------|
+| `values` | The plugin's values, as returned by `schema`. `undefined` when the body has none. |
+| `data` | `beforeSave` only: the core values to check and save. |
+| `entityId` | On update, the id of the edited entity, in every step. On create, it is missing in `validate` and `beforeSave`, and `afterSave` receives the saved id. |
+| `user` | The admin user who sends the form. With an admin token, the token's owner. |
+| `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than its owner's. Check permissions with `ability.can(action)`, not with `user.roles`. |
+
+## Returning errors
+
+Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response, and their errors go under `plugins.<pluginId>`. For a `ValidationError`:
+
+- Without field errors in its details, core adds one at `plugins.<pluginId>`.
+- Field errors keep their message, and core puts their path under `plugins.<pluginId>`: a path of `['teams']` becomes `plugins.<pluginId>.teams`.
+
+The admin shows these errors on the plugin's field, as its `error` prop (see [Showing server errors](/cms/plugins-development/admin-form-extensions#showing-server-errors)). A plugin cannot set an error on a core field.
+
+Other Strapi errors answer as they do in any controller, not under `plugins.<pluginId>`, so the admin does not show them on the plugin's field. When a body has both plugin and core errors, the response contains the plugin errors.
+
+## Save order
+
+On the create and update routes of the 3 forms, core handles a save in the following order:
+
+| Order | What core does |
+|-------|----------------|
+| First | On update, checks that the entity exists and, for roles, that it is not the Super Admin role. |
+| Then | Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values. |
+| Then | For each plugin, in the order they were added: `schema`, then `validate`. |
+| Then | Runs every `beforeSave`. |
+| Then | Runs its own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit. |
+| Last | Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails. |
+
+The save and the `afterSave` steps are not one transaction. When core deletes a new entity after a failed `afterSave`, it emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`), which a plugin can listen to for clean-up. Values that an `afterSave` stored before the failure stay.
+
+## Where form extensions run
+
+Form extensions are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the plugin steps. Everything else skips them, for example:
+
+- users created or changed elsewhere: the first admin registration, accepting an invite, forgot and reset password, the `admin:create-user` CLI command, and SSO auto-registration,
+- `PUT /admin/users/me`, which updates the user's own profile,
+- `PUT /admin/roles/:id/permissions`, which updates a role's permissions,
+- API token regeneration, and admin tokens,
+- deletes of roles, users, and tokens.
+
+A plugin that needs values for every user handles the users created elsewhere itself, for example with a default value. A plugin that must block a permission change guards `PUT /admin/roles/:id/permissions` itself.
