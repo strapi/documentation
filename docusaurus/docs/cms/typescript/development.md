@@ -79,7 +79,7 @@ The following types describe the application entry file:
 |------|-------------|
 | `Core.AppModule` | The type of the object exported by `./src/index.ts`, with optional `register`, `bootstrap` and `destroy` functions. `defineApp` accepts and returns this type. |
 | `Core.AppLifecycle` | The type of each `Core.AppModule` function: `({ strapi }) => unknown`, called with `this` typed as `void`. Using `this` inside a lifecycle function is a type error. |
-| `Core.Module` | The type of a loaded plugin server module, not of the application entry file. |
+| `Core.Module` | The type of a loaded plugin server module, with required lifecycle functions, routes, controllers and services. It does not describe the application entry file. |
 
 `strapi.app` holds the loaded application entry file and is typed as `Core.AppModule | undefined`. It is `undefined` before Strapi loads `./src/index.ts`, when the application has no `./src/index.ts` file, and after the application is destroyed. Code that reads `strapi.app` must handle the `undefined` case:
 

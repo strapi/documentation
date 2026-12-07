@@ -566,7 +566,7 @@ export default defineApp({
 
 </Tabs>
 
-Strapi calls each lifecycle function detached from the exported object, so `this` is not the object inside a lifecycle function. In TypeScript, using `this` inside a lifecycle function is a type error. To share code between lifecycle functions, call a function declared in the module instead:
+Strapi calls each lifecycle function detached from the exported object, so `this` is `undefined` inside a lifecycle function. In TypeScript, `this` is typed as `void` and using it inside a lifecycle function is a type error. To share code between lifecycle functions, call a function declared in the module instead:
 
 ```ts title="src/index.ts"
 import { defineApp } from '@strapi/strapi';
@@ -579,7 +579,7 @@ const seedCategories = async (strapi: Core.Strapi) => {
 export default defineApp({
   async bootstrap({ strapi }) {
     await seedCategories(strapi); // ✅
-    // await this.seedCategories(strapi); ❌ type error
+    // this.register?.({ strapi }); ❌ type error: `this` is `void`
   },
 });
 ```
