@@ -63,15 +63,10 @@ module.exports = ({ strapi }) => {
 
 ```ts title="my-plugin/server/src/register.ts"
 import type { Core } from '@strapi/strapi';
-import type { unstable_FormExtensionsService } from '@strapi/admin/strapi-server';
 import { errors, z } from '@strapi/utils';
 
 export default ({ strapi }: { strapi: Core.Strapi }) => {
-  const formExtensions = strapi.service(
-    'admin::form-extensions'
-  ) as unstable_FormExtensionsService;
-
-  formExtensions.unstable_addInputParams('user', {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
     'my-plugin': {
       schema: z.object({ teams: z.array(z.string()).min(1) }),
       validate: async ({ values, ability }) => {
@@ -89,8 +84,6 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 
 </TabItem>
 </Tabs>
-
-`strapi.service()` returns an untyped service, so TypeScript code casts it as above. The `unstable_FormInputParam`, `unstable_FormContext`, and `unstable_ExtensibleForm` types are also exported from `@strapi/admin/strapi-server`.
 
 Adding the same plugin id to a form twice throws, and so does a form other than `role`, `user`, or `content-api-token`.
 

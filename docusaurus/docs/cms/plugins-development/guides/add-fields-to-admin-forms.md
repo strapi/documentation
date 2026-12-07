@@ -63,15 +63,10 @@ module.exports = ({ strapi }) => {
 
 ```ts title="my-plugin/server/src/register.ts"
 import type { Core } from '@strapi/strapi';
-import type { unstable_FormExtensionsService } from '@strapi/admin/strapi-server';
 import { z } from '@strapi/utils';
 
 export default ({ strapi }: { strapi: Core.Strapi }) => {
-  const formExtensions = strapi.service(
-    'admin::form-extensions'
-  ) as unstable_FormExtensionsService;
-
-  formExtensions.unstable_addInputParams('user', {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
     'my-plugin': {
       schema: z.object({ team: z.string().max(50) }),
       afterSave: async ({ values, entityId }) => {
