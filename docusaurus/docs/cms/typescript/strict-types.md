@@ -383,6 +383,13 @@ Code shared between projects, such as a plugin or a library, must compile with s
 
 Plugins can also publish their own contracts, so that applications get typed lookups for their services. This is documented for contributors in the <ExternalLink to="https://github.com/strapi/strapi/blob/feat/strict-types-exploration/docs/docs/contributing/05-typescript.md#declaring-a-packages-contracts" text="Strapi TypeScript contributor guide"/>.
 
+To publish a plugin with type contracts, build it with `@strapi/sdk-plugin` 6.1.0 or later. Version 6.0.1 only writes the entry declaration file, `dist/server/src/index.d.ts`, and leaves out the declaration files that it imports, such as the module that declares the contracts of the plugin. The SDK build and `strapi-plugin verify` still pass, because `verify` only checks that the export targets exist.
+
+Projects that use such a plugin then lose its types. With `skipLibCheck: true`, the default in new projects, its lookups silently become `unknown` with strict types, or `any` without them. With `skipLibCheck: false`, TypeScript reports `Cannot find module` errors in the declaration of the plugin. Before you publish, check the declarations in one of the following ways:
+
+- Pack the plugin, install it in a project, and type-check that project with `skipLibCheck: false`.
+- Check that the `dist` folder contains a `.d.ts` file for each module that the entry declaration imports.
+
 ## Sharing types with front-end applications
 
 A front-end application or a shared types package can include `types/generated/contentTypes.d.ts` and `types/generated/components.d.ts`. These files are typed as without strict types.
