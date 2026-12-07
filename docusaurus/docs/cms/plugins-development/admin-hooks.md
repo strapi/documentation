@@ -161,7 +161,7 @@ Strapi includes predefined hooks for the Content Manager's List and Edit views. 
 
 ### `INJECT-COLUMN-IN-TABLE`
 
-The `Admin/CM/pages/ListView/inject-column-in-table` hook can add or mutate columns in the List View of the [Content Manager](/cms/intro):
+The `Admin/CM/pages/ListView/inject-column-in-table` hook can add or mutate columns in the List view of the [Content Manager](/cms/intro):
 
 ```tsx
 runHookWaterfall(INJECT_COLUMN_IN_TABLE, {
@@ -501,7 +501,7 @@ When writing a handler for this hook:
 
 ### `MUTATE-EDIT-VIEW-LAYOUT`
 
-The `Admin/CM/pages/EditView/mutate-edit-view-layout` hook can mutate the Edit View layout of the [Content Manager](/cms/intro).
+The `Admin/CM/pages/EditView/mutate-edit-view-layout` hook can mutate the Edit view layout of the [Content Manager](/cms/intro).
 
 The following example subscribes to this hook to force all fields to full width:
 
