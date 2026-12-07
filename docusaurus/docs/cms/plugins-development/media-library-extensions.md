@@ -27,7 +27,14 @@ A plugin can extend the [Media Library](/cms/features/media-library) page. 2 exp
 
 These extensions only apply to the current Media Library page, from `@strapi/upload`. The [previous Media Library](/cms/features/media-library#use-legacy-media-library) ignores them.
 
-The column and filter hooks work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`. `@strapi/upload/strapi-admin` exports the argument types with the `unstable_` prefix: `unstable_InjectMediaLibraryColumnsArgs`, `unstable_InjectMediaLibraryFiltersArgs`, `unstable_MediaLibraryTableHeader`, and `unstable_MediaLibraryTableItem`.
+The column and filter hooks work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`.
+
+`@strapi/upload/strapi-admin` exports the argument types with the `unstable_` prefix, as in the following names: 
+
+* `unstable_InjectMediaLibraryColumnsArgs`,
+* `unstable_InjectMediaLibraryFiltersArgs`,
+* `unstable_MediaLibraryTableHeader`,
+* and `unstable_MediaLibraryTableItem`.
 
 :::caution
 The column and filter hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
