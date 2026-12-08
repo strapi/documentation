@@ -1,9 +1,8 @@
 ---
 name: inki-screenshots
-description: "Update the admin panel screenshots of a strapi/documentation PR: builds the documented strapi/strapi PR locally, recaptures the affected screenshots in light and dark mode, adds new ones where the new UI has none, fixes the text that describes them, and pushes everything to the docs PR."
+description: "Update the admin panel screenshots of a strapi/documentation PR: builds the documented strapi/strapi PR locally, recaptures the affected screenshots in light and dark mode, adds new ones where the new UI has none, fixes the text that describes them, and pushes everything to the docs PR. Use when asked to update, recapture or add the screenshots of a strapi/documentation PR."
 argument-hint: "<strapi/documentation PR: number or URL>"
 user-invocable: true
-disable-model-invocation: true
 ---
 
 # /inki-screenshots: update the screenshots of a docs PR

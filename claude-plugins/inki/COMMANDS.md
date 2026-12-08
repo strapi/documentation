@@ -355,9 +355,9 @@ The command accepts the following flags:
 | `--short-log` | Trim logs to the consolidated per-phase reports (omit per-agent raw reports). |
 | `--help`, `-h` | Print usage and stop. |
 
-## Special commands: run by a person only
+## Special commands: no orchestrator runs them
 
-No orchestrator runs these commands, and Claude never starts them on its own (`disable-model-invocation: true`).
+No orchestrator runs these commands. Claude never starts `/inki-interactive-demo` on its own (`disable-model-invocation: true`), and starts `/inki-screenshots` only when a prompt asks to update the screenshots of a docs PR.
 
 ### `/inki-interactive-demo`
 
