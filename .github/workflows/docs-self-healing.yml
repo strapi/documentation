@@ -1123,13 +1123,10 @@ jobs:
 
             # The self-healing system does not capture screenshots. When the
             # source PR changes the admin panel, list the screenshots of the
-            # published pages and point to /inki-screenshots.
+            # sections the draft changed and point to /inki-screenshots.
             if gh api --paginate "repos/strapi/strapi/pulls/$NUMBER/files" --jq '.[].filename' 2>/dev/null \
                 | grep -qE '^packages/(core|plugins)/[^/]+/admin/'; then
-              SCREENSHOTS=$(for f in "${FILES[@]}"; do
-                  grep -oE "(light: *'|\]\()/img/assets/[^')]+\.(png|jpg|jpeg|webp)" "$f" \
-                    | sed -E "s/^(light: *'|\]\()//" | grep -v '_DARK\.' | sed "s|.*|- \`&\` (${f#docusaurus/docs/})|"
-                done | sort -u)
+              SCREENSHOTS=$(bash .github/scripts/self-healing/list-screenshots.sh origin/main HEAD "${FILES[@]}")
               if [ -n "$SCREENSHOTS" ]; then
                 {
                   printf 'This PR might need updated screenshots:\n\n%s\n\n' "$SCREENSHOTS"
