@@ -18,10 +18,11 @@ name: 'Auto-merge: trigger on an unflag'
 # the moment it starts looking moves.
 
 on:
-  # pull_request_target so the trigger also fires on PRs from forks. Safe: the
-  # job only reads labels and check states through the API, and never checks out
-  # the PR's code.
-  pull_request_target:
+  # pull_request is enough: only pipeline PRs can be auto-merged, and they are
+  # branches of this repository, so the token keeps `actions: write`. On a fork
+  # PR the token is read-only, but such a PR never carries an auto-merge label
+  # and the job stops before dispatching.
+  pull_request:
     types: [unlabeled]
     branches: [main]
 

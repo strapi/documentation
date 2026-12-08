@@ -1,10 +1,10 @@
 name: Block PRs with specific labels
 
 on:
-  # pull_request_target so PRs from forks are checked without waiting for a
-  # maintainer's approval. Safe: the job only reads labels through the API and
-  # never checks out the PR's code.
-  pull_request_target:
+  # pull_request is enough: the job only reads labels through the API, which a
+  # fork's read-only token can do. On a first-time contributor's PR, the check
+  # waits until a maintainer approves the run.
+  pull_request:
     types: [opened, labeled, unlabeled, synchronize]
     branches:
       - main
