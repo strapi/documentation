@@ -46,7 +46,7 @@ A menu is a component that renders `unstable_MainNavMenu`. The following compone
 <TabItem value="js" label="JavaScript" default>
 
 ```jsx title="my-plugin/admin/src/components/ContextMenu.jsx"
-import { unstable_MainNavMenu as MainNavMenu } from '@strapi/admin/strapi-admin';
+import { unstable_MainNavMenu as MainNavMenu } from '@strapi/strapi/admin';
 
 // useContexts is a hook of your plugin
 import { useContexts } from '../hooks/useContexts';
@@ -79,7 +79,7 @@ export const ContextMenu = ({ showLabel }) => {
 import {
   unstable_MainNavMenu as MainNavMenu,
   type unstable_MainNavMenuComponentProps,
-} from '@strapi/admin/strapi-admin';
+} from '@strapi/strapi/admin';
 
 // useContexts is a hook of your plugin
 import { useContexts } from '../hooks/useContexts';
@@ -130,7 +130,7 @@ export default {
 <TabItem value="ts" label="TypeScript">
 
 ```ts title="my-plugin/admin/src/index.ts"
-import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { StrapiApp } from '@strapi/strapi/admin';
 
 import { ContextMenu } from './components/ContextMenu';
 
@@ -185,7 +185,7 @@ A tint is a component that renders `unstable_MainNavTint` with a color. The foll
 <TabItem value="js" label="JavaScript" default>
 
 ```jsx title="my-plugin/admin/src/components/ContextTint.jsx"
-import { unstable_MainNavTint as MainNavTint } from '@strapi/admin/strapi-admin';
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
 
 // useContexts is a hook of your plugin
 import { useContexts } from '../hooks/useContexts';
@@ -201,7 +201,7 @@ export const ContextTint = () => {
 <TabItem value="ts" label="TypeScript">
 
 ```tsx title="my-plugin/admin/src/components/ContextTint.tsx"
-import { unstable_MainNavTint as MainNavTint } from '@strapi/admin/strapi-admin';
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
 
 // useContexts is a hook of your plugin
 import { useContexts } from '../hooks/useContexts';
@@ -215,6 +215,10 @@ export const ContextTint = () => {
 
 </TabItem>
 </Tabs>
+
+:::note
+Import `unstable_MainNavTint` from `@strapi/strapi/admin`, as above. A plugin built with the [Plugin SDK](/cms/plugins-development/plugin-sdk) bundles any package it does not declare as a dependency, so importing from `@strapi/admin/strapi-admin` puts a second copy of the admin panel code in the plugin, and the tint never reaches the navigation.
+:::
 
 Then add the tint with `app.unstable_addMainNavTint()` in the plugin's `register` lifecycle function:
 
@@ -238,7 +242,7 @@ export default {
 <TabItem value="ts" label="TypeScript">
 
 ```ts title="my-plugin/admin/src/index.ts"
-import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { StrapiApp } from '@strapi/strapi/admin';
 
 import { ContextTint } from './components/ContextTint';
 
