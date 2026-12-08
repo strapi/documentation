@@ -40,6 +40,24 @@ Menus show in the order the plugins add them:
 - On desktop, they appear at the bottom of the main navigation, above the profile menu, and their menu opens to the right of the navigation.
 - On mobile, they appear in the burger menu, above the profile menu, with their name.
 
+<ThemedImage
+  alt="Bottom of the main navigation on desktop: a plugin menu sits above the profile menu, and its open menu lists 3 contexts to the right of the navigation"
+  sources={{
+    light: '/img/assets/plugins-development/main-nav-menu-open.png',
+    dark: '/img/assets/plugins-development/main-nav-menu-open_DARK.png',
+  }}
+  width="50%"
+/>
+
+<ThemedImage
+  alt="Mobile burger menu: the plugin menu shows its name and current value, Context: Marketing, above the profile menu"
+  sources={{
+    light: '/img/assets/plugins-development/main-nav-menu-mobile.png',
+    dark: '/img/assets/plugins-development/main-nav-menu-mobile_DARK.png',
+  }}
+  width="60%"
+/>
+
 A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the others. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between them:
 
 <Tabs groupId="js-ts">
@@ -285,3 +303,12 @@ Core sets the color as the `--main-nav-tint` CSS custom property on the navigati
 - Link icons get a darker shade.
 - Badges on links and the navigation text keep their own colors, so they stay readable in light and dark mode.
 - The mobile burger menu panel renders outside the navigation, so it is not tinted.
+
+<ThemedImage
+  alt="Main navigation tinted with a green color: the background and the active link get a green wash, next to the untinted home page"
+  sources={{
+    light: '/img/assets/plugins-development/main-nav-tint.png',
+    dark: '/img/assets/plugins-development/main-nav-tint_DARK.png',
+  }}
+  width="75%"
+/>
