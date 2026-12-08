@@ -229,6 +229,8 @@ Use the following table to find which function to use and where to declare it. C
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
 | Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
+| Add a menu to the bottom of the main navigation | [`unstable_addMainNavMenu()`](/cms/plugins-development/main-nav-extensions#adding-a-menu) | [`register()`](#register) |
+| Tint the main navigation with a color | [`unstable_addMainNavTint()`](/cms/plugins-development/main-nav-extensions#tinting-the-navigation) | [`register()`](#register) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
 <br/>
@@ -244,6 +246,7 @@ Click on any of the following cards to get more details about a specific topic:
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
 <CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />
+<CustomDocCard icon="compass" title="Main navigation extensions" description="Add a menu and a color tint to the admin panel's main navigation." link="/cms/plugins-development/main-nav-extensions" />
 </CustomDocCardsWrapper>
 
 :::tip Replacing the WYSIWYG
