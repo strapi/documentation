@@ -212,9 +212,9 @@ const documents = await strapi.documents("api::article.article").findMany({
 
 ### Select the attributes of a media field
 
-A media field points to files stored in the [Media Library](/cms/features/media-library). Each file is an entry of the `plugin::upload.file` content-type. Populating a media field without `fields` returns every attribute of the file, including `url`. To return only some attributes, pass the `fields` parameter in the populate object of the media field. The response always includes `id` and `documentId`.
+A media field points to entries of the `plugin::upload.file` content-type, the files of the [Media Library](/cms/features/media-library). To return only some attributes of a file, pass `fields` in the populate object of the media field. The response always includes `id` and `documentId`.
 
-The main attributes of a file are listed in the following table. You can pass any of them to `fields`. Required attributes have a value on every file:
+You can pass any of the following attributes to `fields`. Required attributes have a value on every file:
 
 | Attribute | Type | Required |
 | --- | --- | --- |
@@ -234,13 +234,13 @@ The main attributes of a file are listed in the following table. You can pass an
 | `provider_metadata` | `json` | No |
 | `focalPoint` | `json` | No |
 
-Files also have the `createdAt`, `updatedAt`, and `publishedAt` timestamps. `formats` holds the URLs and dimensions of the resized versions of an image (see [responsive images](/cms/features/media-library#responsive-images)), for example `thumbnail`, `small`, `medium`, and `large`.
+The following example returns only the `url` of the `file` media field of a `shared.media` component in the `blocks` [dynamic zone](#components--dynamic-zones):
 
 <Endpoint
   kind="js"
   path='strapi.documents("api::article.article").findMany()'
   title="Select the attributes of a media field"
-  description="Return only the URL, alternative text, and dimensions of the file in a media field."
+  description="Return only the URL of a media field inside a dynamic zone component."
   id="populate-media-fields">
 
 <Tabs>
@@ -249,8 +249,16 @@ Files also have the `createdAt`, `updatedAt`, and `publishedAt` timestamps. `for
 ```js
 const documents = await strapi.documents("api::article.article").findMany({
   populate: {
-    headerImage: {
-      fields: ["url", "alternativeText", "width", "height"],
+    blocks: {
+      on: {
+        "shared.media": {
+          populate: {
+            file: {
+              fields: ["url"],
+            },
+          },
+        },
+      },
     },
   },
 });
@@ -266,19 +274,20 @@ const documents = await strapi.documents("api::article.article").findMany({
 [
   {
     "id": 1,
-    "documentId": "cjld2cjxh0000qzrmn831i7rn",
-    "title": "Test Article",
-    "slug": "test-article",
-    "body": "Test 1",
+    "documentId": "udclte96wcbsrjomgu4yit8y",
+    "title": "The internet's Own boy",
     // ...
-    "headerImage": {
-      "id": 1,
-      "documentId": "sj15t85iiib8cmb63lm8hnh8",
-      "url": "/uploads/17520_73c601c014.jpg",
-      "alternativeText": "17520.jpg",
-      "width": 1200,
-      "height": 707
-    }
+    "blocks": [
+      {
+        "id": 1,
+        "__component": "shared.media",
+        "file": {
+          "id": 4,
+          "documentId": "d65p70jezdkd7w2g5dep84qy",
+          "url": "/uploads/coffee_art_01da7394ff.jpeg"
+        }
+      }
+    ]
   }
   // ...
 ]
@@ -290,10 +299,8 @@ const documents = await strapi.documents("api::article.article").findMany({
 </Endpoint>
 
 :::tip Check the attributes in your project
-Run the query without `fields` and log the result: the populated media field contains every attribute the file returns. In a TypeScript project, you can also read the [generated types](/cms/typescript/development#generate-typings-for-content-types-schemas). In `types/generated/contentTypes.d.ts`, the `'plugin::upload.file'` key maps to the `PluginUploadFile` interface. This interface declares each attribute with its type, for example `url: Schema.Attribute.Text & Schema.Attribute.Required`.
+Populate a media field without `fields` to see every attribute of a file. In a TypeScript project, the `PluginUploadFile` interface in `types/generated/contentTypes.d.ts` also lists them.
 :::
-
-A media field inside a dynamic zone component is not populated by `populate: '*'`. To populate it and select its attributes, see [Populate media fields in dynamic zones](#populate-media-fields-in-dynamic-zones).
 
 ### Sort populated relations
 
@@ -503,86 +510,6 @@ const documents = await strapi.documents("api::article.article").findMany({
         "testNestedCompo": {
           "id": 3,
           "testNestedString": "testNested1"
-        }
-      }
-    ]
-  }
-  // ...
-]
-```
-
-</ResponseTab>
-</Responses>
-
-</Endpoint>
-
-### Populate media fields in dynamic zones
-
-To populate a media field inside a dynamic zone component, nest a `populate` object for the media field in the component query. To return only some attributes of the file, add `fields`. The available attributes are listed in [Select the attributes of a media field](#select-the-attributes-of-a-media-field).
-
-Unlike the `testDZ` examples above, the following example uses the article content-type of the example data that the [`--example` option of `create-strapi-app`](/cms/installation/cli) adds to a new project. Its `blocks` dynamic zone accepts a `shared.media` component whose `file` attribute is a media field:
-
-```json title="src/components/shared/media.json"
-{
-  "attributes": {
-    "file": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": ["images", "files", "videos"]
-    }
-  }
-}
-```
-
-<Endpoint
-  kind="js"
-  path='strapi.documents("api::article.article").findMany()'
-  title="Populate media fields in dynamic zones"
-  description="Return only the URL of the file in a media field of a dynamic zone component."
-  id="populate-media-dynamic-zones">
-
-<Tabs>
-<TabItem value="javascript" label="JavaScript">
-
-```js
-const documents = await strapi.documents("api::article.article").findMany({
-  populate: {
-    blocks: {
-      on: {
-        "shared.media": {
-          populate: {
-            file: {
-              fields: ["url"],
-            },
-          },
-        },
-      },
-    },
-  },
-});
-```
-
-</TabItem>
-</Tabs>
-
-<Responses>
-<ResponseTab status={200} statusText="OK">
-
-```json
-[
-  {
-    "id": 1,
-    "documentId": "udclte96wcbsrjomgu4yit8y",
-    "title": "The internet's Own boy",
-    // ...
-    "blocks": [
-      {
-        "id": 1,
-        "__component": "shared.media",
-        "file": {
-          "id": 4,
-          "documentId": "d65p70jezdkd7w2g5dep84qy",
-          "url": "/uploads/coffee_art_01da7394ff.jpeg"
         }
       }
     ]
