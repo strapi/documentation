@@ -1,9 +1,7 @@
 name: Block PRs with specific labels
 
 on:
-  # pull_request is enough: the job only reads labels through the API, which a
-  # fork's read-only token can do. On a first-time contributor's PR, the check
-  # waits until a maintainer approves the run.
+  # Only reads labels through the API.
   pull_request:
     types: [opened, labeled, unlabeled, synchronize]
     branches:

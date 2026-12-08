@@ -18,10 +18,7 @@ name: 'Auto-merge: trigger on an unflag'
 # the moment it starts looking moves.
 
 on:
-  # pull_request is enough: only pipeline PRs can be auto-merged, and they are
-  # branches of this repository, so the token keeps `actions: write`. On a fork
-  # PR the token is read-only, but such a PR never carries an auto-merge label
-  # and the job stops before dispatching.
+  # Only pipeline PRs, which are branches of this repository, can be auto-merged.
   pull_request:
     types: [unlabeled]
     branches: [main]

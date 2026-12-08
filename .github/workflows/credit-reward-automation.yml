@@ -1,13 +1,7 @@
 name: Credit Reward Automation
 
-# Runs on the push a merge makes to main, not on pull_request_target: the
-# workflow always comes from main, and fork PRs need no approval. The merged PR
-# is found from the pushed commit through the API. The job never runs the PR's
-# code: it only reads its commits with git. Every PR-controlled value (title,
-# branch name) goes through env vars, never through ${{ }} inside a script, to
-# prevent shell injection.
-#
-# The webhook URL is a secret because anyone who has it can post a credit.
+# Credits merged community PRs. Runs on the push a merge makes to main and
+# finds the merged PR from the pushed commit.
 on:
   push:
     branches: [main]
@@ -52,8 +46,6 @@ jobs:
             echo "base_sha=$(jq -r '.base.sha' <<< "$PR_JSON")"
             echo "base_ref=$(jq -r '.base.ref' <<< "$PR_JSON")"
             echo "login=$(jq -r '.user.login' <<< "$PR_JSON")"
-            # The title is free text: written with a delimiter so a newline in
-            # it cannot start a new output.
             echo "title<<TITLE_EOF"
             jq -r '.title' <<< "$PR_JSON"
             echo "TITLE_EOF"
