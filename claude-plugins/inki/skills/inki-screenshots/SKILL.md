@@ -150,7 +150,7 @@ If nothing needs a screenshot, say so in the report, run Step 7, and stop.
 
 Write a small Node script in a scratch folder outside both repositories, and capture each screenshot like this:
 
-- **Browser:** `chromium.launch({ headless: true })`, then one new context per theme with `deviceScaleFactor: 2`. For the viewport, match the old image: a full-screen screenshot `W` pixels wide was taken with a viewport `W / 2` wide (`sips -g pixelWidth -g pixelHeight <file>` on macOS). Use `1440 x 900` for a new screenshot.
+- **Browser:** `chromium.launch({ headless: true })`, then one new context per theme with `deviceScaleFactor: 2`. For the viewport, match the old image: a full-screen screenshot `W` pixels wide was taken with a viewport `W / 2` wide (`sips -g pixelWidth -g pixelHeight <file>` on macOS). Use `1800 x 1125` for a new screenshot (a 3600 x 2250 image, like the recent full-screen screenshots).
 - **Before any page loads**, with `context.addInitScript`, set two `localStorage` keys:
   - `STRAPI_GUIDED_TOUR` to `{"tours":{},"enabled":false,"hidden":true,"completedActions":[]}`, or the guided tour overlay greys out the interface;
   - `STRAPI_THEME` to `light`, then `dark` in the second context.
