@@ -134,9 +134,10 @@ Composition, not duplication: `submit` doesn't reinvent git logic. Each sub-skil
 
 ## Special commands
 
-Special commands sit outside the four families: no orchestrator runs them, and Claude never starts them on its own. Only a maintainer runs them, by typing the command.
+Special commands sit outside the four families: no orchestrator runs them. Claude never starts `/inki-interactive-demo` on its own, and starts `/inki-screenshots` only when a prompt asks to update the screenshots of a docs PR.
 
 - `/inki-interactive-demo <demo-id>`: create or update an interactive demo embedded in a feature page, from a plain-text description of the tour. It finds the UI elements in a running Strapi demo app, writes the YAML scenario, captures the demo and checks the result. See [its README](./skills/inki-interactive-demo/README.md).
+- `/inki-screenshots <docs PR>`: update the admin panel screenshots of a docs PR, typically one opened by the self-healing system. It builds the documented strapi/strapi PR from a local clone, recaptures the affected screenshots in light and dark mode, adds new ones where the new UI has none, updates the text that describes them, and pushes to the docs PR.
 
 ## Command reference
 
@@ -202,9 +203,10 @@ Find out what already exists, where to put new content, what's missing.
 - `/inki-pr [issue]`: open a PR with a compliant title and description.
 - `/inki-pr-fix <title|description|body> [--non-interactive] [--include-old] [PR# or URL...]`: rewrite the title or body of existing PRs (`body` is an alias of `description`).
 
-### Special commands: run by a maintainer only
+### Special commands: no orchestrator runs them
 
 - `/inki-interactive-demo <demo-id> [description file or text]`: create or update an interactive demo from a plain-text description of its steps.
+- `/inki-screenshots <docs PR>`: update the admin panel screenshots of a docs PR from a local build of the documented strapi/strapi PR.
 
 ### Common flags
 
