@@ -1126,7 +1126,7 @@ jobs:
             # sections the draft changed and point to /inki-screenshots.
             if gh api --paginate "repos/strapi/strapi/pulls/$NUMBER/files" --jq '.[].filename' 2>/dev/null \
                 | grep -qE '^packages/(core|plugins)/[^/]+/admin/'; then
-              SCREENSHOTS=$(bash .github/scripts/self-healing/list-screenshots.sh origin/main HEAD "${FILES[@]}")
+              SCREENSHOTS=$(node .github/scripts/self-healing/list-screenshots.mjs origin/main HEAD "${FILES[@]}")
               if [ -n "$SCREENSHOTS" ]; then
                 {
                   printf 'This PR might need updated screenshots:\n\n%s\n\n' "$SCREENSHOTS"
