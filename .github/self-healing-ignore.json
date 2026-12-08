@@ -2994,6 +2994,11 @@
       "number": 28991,
       "reason": "Router: Internal CLI implementation improvement. The command behavior remains the same from a user perspective; this is a fix to prevent stale compiled files in dist directory.",
       "added": "2026-12-08"
+    },
+    {
+      "number": 28791,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3765",
+      "added": "2026-12-08"
     }
   ]
 }
