@@ -2969,6 +2969,31 @@
       "number": 28865,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3760",
       "added": "2026-12-05"
+    },
+    {
+      "number": 29052,
+      "reason": "Triage: internal dev dependency security update",
+      "added": "2026-12-08"
+    },
+    {
+      "number": 28829,
+      "reason": "Triage: admin UI styling change with no behavior change",
+      "added": "2026-12-08"
+    },
+    {
+      "number": 28997,
+      "reason": "Router: Internal admin UI bug fix for form field behavior. Changes to contributor documentation (form-extensions.md) only. No user-facing API or feature change.",
+      "added": "2026-12-08"
+    },
+    {
+      "number": 28995,
+      "reason": "Router: Security fix that corrects incorrect behavior in token deletion (prevents admin tokens being deleted through content-api route). No new user-facing functionality or API changes.",
+      "added": "2026-12-08"
+    },
+    {
+      "number": 28991,
+      "reason": "Router: Internal CLI implementation improvement. The command behavior remains the same from a user perspective; this is a fix to prevent stale compiled files in dist directory.",
+      "added": "2026-12-08"
     }
   ]
 }
