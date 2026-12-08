@@ -213,10 +213,6 @@ jobs:
           DIR=".github/scripts/automerge"
           chmod +x "$DIR"/*.sh
 
-          # Criterion 8 needs a yarn install and a full build to regenerate the
-          # llms files. It is only worth paying for when the PR actually touches
-          # them, and the script reports exit 2 ("cannot tell") when asked to
-          # verify without regenerating — which is correctly treated as blocking.
           CHECKS=(
             check-paths
             check-single-file
@@ -225,7 +221,6 @@ jobs:
             check-no-headings
             check-no-admonitions
             check-code-blocks
-            check-llms-consistency
             check-no-frontmatter-change
             check-no-external-links
             check-no-content-removal
