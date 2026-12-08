@@ -1120,6 +1120,25 @@ jobs:
             fi
             echo "strapi/strapi#$NUMBER -> $PR_URL (style-lint exit $LINT_STATUS)"
 
+            # The self-healing system does not capture screenshots. When the
+            # source PR changes the admin panel, list the screenshots of the
+            # published pages and point to /inki-screenshots.
+            if gh api --paginate "repos/strapi/strapi/pulls/$NUMBER/files" --jq '.[].filename' 2>/dev/null \
+                | grep -qE '^packages/(core|plugins)/[^/]+/admin/'; then
+              SCREENSHOTS=$(for f in "${FILES[@]}"; do
+                  grep -oE "(light: *'|\]\()/img/assets/[^')]+\.(png|jpg|jpeg|webp)" "$f" \
+                    | sed -E "s/^(light: *'|\]\()//" | grep -v '_DARK\.' | sed "s|.*|- \`&\` (${f#docusaurus/docs/})|"
+                done | sort -u)
+              if [ -n "$SCREENSHOTS" ]; then
+                {
+                  printf 'This PR might need updated screenshots:\n\n%s\n\n' "$SCREENSHOTS"
+                  printf 'You may ask [Inki](https://github.com/strapi/documentation/blob/main/claude-plugins/inki/README.md), Strapi Docs'"'"' content AI creation tool, to do it for you, for instance by including the following in a prompt: "Update the screenshots of strapi/documentation#%s"\n' "${PR_URL##*/}"
+                } > /tmp/screenshots-$NUMBER.md
+                gh pr comment "$PR_URL" --body-file /tmp/screenshots-$NUMBER.md \
+                  || echo "::warning::could not post the screenshots comment on $PR_URL"
+              fi
+            fi
+
             # Micro PRs are reported from the Router results, full drafts from
             # the summary, as when the Router and the Drafter opened them.
             if [ "$COMPLEXITY" = "micro" ]; then
