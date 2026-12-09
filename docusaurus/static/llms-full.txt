@@ -15874,6 +15874,14 @@ Queries can accept `pagination` parameters. Results can be paginated:
 Pagination methods can not be mixed. Always use either `page` with `pageSize` **or** `start` with `limit`.
 :::
 
+:::note
+Pagination parameters sent as query string values are automatically converted: `pagination[page]`, `pagination[pageSize]`, `pagination[start]`, and `pagination[limit]` accept integer strings (e.g. `?pagination[page]=2`), and `pagination[withCount]` accepts `true`, `t`, or `1` for `true`, and `false`, `f`, or `0` for `false`.
+
+An empty value, such as `?pagination[page]=` or `?pagination[page]` with no value, is treated as if the parameter was not sent, and its default applies. For example, `?pagination[page]=2` alone returns page 2 using the default page size, and `?pagination[limit]=-1` returns every entry (or up to `api.rest.maxLimit` when it is set).
+
+A value below its valid range is clamped to the closest valid value: `pagination[page]` and `pagination[pageSize]` below `1` become `1`, and `pagination[start]` below `0` becomes `0`.
+:::
+
 ### Pagination by page
 
 To paginate results by page, use the following parameters:
@@ -42523,8 +42531,8 @@ Example response (201): A user object with the populated role.
 
 :::tip
 The `role` field accepts both numeric `id` (legacy) and `documentId` (Strapi v5 convention). Examples:
-- `"role": 1` — numeric ID
-- `"role": "x74detpqybxw0bn6ormua5g2"` — documentId
+- `"role": 1`: numeric ID
+- `"role": "x74detpqybxw0bn6ormua5g2"`: documentId
 :::
 
 ### Update a user
@@ -42632,6 +42640,10 @@ curl -X POST http://localhost:1337/api/users-permissions/roles \
   -d '{"name": "Editor", "description": "Can edit content", "type": "editor"}'
 ```
 
+:::note
+`type` is optional: when omitted, the role service derives it from `name`. `description` accepts `null` in addition to a string.
+:::
+
 ### Update a role
 
 `PUT /api/users-permissions/roles/:id`
@@ -42645,6 +42657,10 @@ curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{"description": "Updated description"}'
 ```
+
+:::note
+`description` accepts `null` to clear it.
+:::
 
 ### Delete a role
 
