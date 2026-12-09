@@ -516,7 +516,7 @@ export default {
 
 ### Type lifecycle functions with `defineApp`
 
-<VersionBadge version="5.66.0" />
+<VersionBadge version="5.67.0" />
 
 `defineApp`, exported from `@strapi/strapi`, types the object exported by `src/index`. It returns the object unchanged, so Strapi runs the lifecycle functions exactly as it runs a plain object.
 
