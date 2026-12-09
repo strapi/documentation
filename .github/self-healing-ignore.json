@@ -2999,6 +2999,31 @@
       "number": 28791,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3765",
       "added": "2026-12-08"
+    },
+    {
+      "number": 29064,
+      "reason": "Triage: bug fix restoring intended UI behavior",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28643,
+      "reason": "Triage: bug fix restoring complete entry loading",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 29066,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/cli/create-strapi-app/index.md). These are internal docs for Strapi maintainers about CLI tooling behavior, not user-facing documentation published at docs.strapi.io.",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28998,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/core/content-manager/03-RBAC.md). The fix adds a permissions check to an internal Content Manager API route and documents it in internal contributor docs, not user-facing documentation.",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28838,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/plugins/i18n/index.md). This is a Document Service API fix for handling self-relations in components. The documentation changes are to internal i18n plugin contributor docs, not user-facing docs at docs.strapi.io.",
+      "added": "2026-12-09"
     }
   ]
 }
