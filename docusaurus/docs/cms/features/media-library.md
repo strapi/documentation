@@ -1092,9 +1092,10 @@ The _Usage status_ filter is only available when the `unstableMediaLibraryAssetU
 - Drafts, published versions and all locales count, including entries you are not allowed to read.
 - A _Usage status_ badge hides folders.
 - Only one _Usage status_ badge can be applied: picking another value in the menu changes the existing badge.
+- The filter is also available in the [asset picker](/cms/features/content-manager#asset-picker) of the Content Manager's media fields.
 
 :::caution
-Rich text fields are not checked yet, so an asset used only in a Rich text field counts as unused. Check such assets before deleting them.
+Rich text fields are not checked yet, so an asset used only in a Rich text field counts as unused. Check such assets before deleting them. While a _Usage status_ badge is applied, the Media Library displays the same reminder next to the badge: _Assets placed inside formatted text aren’t detected yet._
 :::
 
 When the active filters match nothing, the list is replaced by a _No items matched current filters_ message with a <Icon name="x" classes="ph-bold" /> **Clear filters** button that removes all of them. There is no clear-all control in the toolbar: as long as the filters match something, remove the badges one by one.
