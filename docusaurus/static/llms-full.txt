@@ -6852,6 +6852,108 @@ const documents = await strapi.documents("api::article.article").findMany({
 ]
 ```
 
+### Select the attributes of a media field
+
+A media field points to entries of the `plugin::upload.file` content-type, the files of the [Media Library](/cms/features/media-library). To return only some attributes of a file, pass `fields` in the populate object of the media field. The response always includes `id` and `documentId`.
+
+You can pass any of the following attributes to `fields`. Required attributes have a value on every file:
+
+| Attribute | Type | Required |
+| --- | --- | --- |
+| `name` | `string` | Yes |
+| `alternativeText` | `text` | No |
+| `caption` | `text` | No |
+| `width` | `integer` | No |
+| `height` | `integer` | No |
+| `formats` | `json` | No |
+| `hash` | `string` | Yes |
+| `ext` | `string` | No |
+| `mime` | `string` | Yes |
+| `size` | `decimal` | Yes |
+| `url` | `text` | Yes |
+| `previewUrl` | `text` | No |
+| `provider` | `string` | Yes |
+| `provider_metadata` | `json` | No |
+| `focalPoint` | `json` | No |
+
+In the following example, the Article content-type has a `blocks` [dynamic zone](#components--dynamic-zones) that accepts several components, including `shared.media`:
+
+```json title="src/api/article/content-types/article/schema.json"
+{
+  "attributes": {
+    "blocks": {
+      "type": "dynamiczone",
+      "components": ["shared.media", "shared.quote", "shared.rich-text", "shared.slider"]
+    }
+  }
+}
+```
+
+The `shared.media` component holds a single media field named `file`:
+
+```json title="src/components/shared/media.json"
+{
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files", "videos"]
+    }
+  }
+}
+```
+
+The query returns only the `url` of the `file` media field, for the `shared.media` items of the `blocks` dynamic zone:
+
+#### GET strapi.documents( — Select the attributes of a media field
+
+Return only the URL of a media field inside a dynamic zone component.
+
+```js
+const documents = await strapi.documents("api::article.article").findMany({
+  populate: {
+    blocks: { //  name of the dynamic zone
+      on: { // one populate object per component type
+        "shared.media": {
+          populate: {
+            file: { // the media field of the component
+              fields: ["url"],
+            },
+          },
+        },
+      },
+    },
+  },
+});
+```
+
+```json
+[
+  {
+    "id": 1,
+    "documentId": "udclte96wcbsrjomgu4yit8y",
+    "title": "The internet's Own boy",
+    // ...
+    "blocks": [
+      {
+        "id": 1,
+        "__component": "shared.media",
+        "file": {
+          "id": 4,
+          "documentId": "d65p70jezdkd7w2g5dep84qy",
+          "url": "/uploads/coffee_art_01da7394ff.jpeg"
+        }
+      }
+    ]
+  }
+  // ...
+]
+```
+
+:::tip Check the attributes in your project
+Populate a media field without `fields` to see every attribute of a file. In a TypeScript project, the `PluginUploadFile` interface in `types/generated/contentTypes.d.ts` also lists them.
+:::
+
 ### Sort populated relations
 
 Use the `sort` parameter inside a `populate` object to order related entries by an attribute. For many-to-many and other join-table relations, an explicit `sort` takes precedence over the default connect order.

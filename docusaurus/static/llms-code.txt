@@ -4507,6 +4507,87 @@ File path: N/A
 ```
 
 
+## Select the attributes of a media field
+Description: In the following example, the Article content-type has a blocks dynamic zone that accepts several components, including shared.media:
+(Source: https://docs.strapi.io/cms/api/document-service/populate#select-the-attributes-of-a-media-field)
+
+Language: JavaScript
+File path: N/A
+
+```js
+const documents = await strapi.documents("api::article.article").findMany({
+  populate: {
+    blocks: { //  name of the dynamic zone
+      on: { // one populate object per component type
+        "shared.media": {
+          populate: {
+            file: { // the media field of the component
+              fields: ["url"],
+            },
+          },
+        },
+      },
+    },
+  },
+});
+```
+
+Language: JSON
+File path: src/api/article/content-types/article/schema.json
+
+```json
+{
+  "attributes": {
+    "blocks": {
+      "type": "dynamiczone",
+      "components": ["shared.media", "shared.quote", "shared.rich-text", "shared.slider"]
+    }
+  }
+}
+```
+
+Language: JSON
+File path: src/components/shared/media.json
+
+```json
+{
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files", "videos"]
+    }
+  }
+}
+```
+
+Language: JSON
+File path: N/A
+
+```json
+[
+  {
+    "id": 1,
+    "documentId": "udclte96wcbsrjomgu4yit8y",
+    "title": "The internet's Own boy",
+    // ...
+    "blocks": [
+      {
+        "id": 1,
+        "__component": "shared.media",
+        "file": {
+          "id": 4,
+          "documentId": "d65p70jezdkd7w2g5dep84qy",
+          "url": "/uploads/coffee_art_01da7394ff.jpeg"
+        }
+      }
+    ]
+  }
+  // ...
+]
+```
+
+
 ## Sort populated relations
 Description: kind="js" path='strapi.documents("api::article.article").findMany()' title="Sort populated relations" description="Order related entries by an attribute using the sort parameter inside a populate object." id="populate-sort-relations">
 (Source: https://docs.strapi.io/cms/api/document-service/populate#sort-populated-relations)
