@@ -25,7 +25,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Prerequisite />
 
-A plugin that lets admin users work in one context at a time, such as a tenant, a workspace, or an environment, can show that context in the main navigation, the navigation sidebar on the left of the admin panel. A menu shows the current context and lets the user switch to another one. A tint colors the navigation, so the user sees at a glance which context is active. The 2 APIs are independent, and a plugin can use either one or both.
+Some plugins let admin users work in one context at a time, such as a tenant, a workspace, or an environment. Such a plugin can show that context in the main navigation, the navigation sidebar on the left of the admin panel. A menu shows the current context and lets the user switch to another one. A tint colors the navigation, so the user sees at a glance which context is active. The 2 APIs are independent, and a plugin can use either one or both.
 
 To add links to the main navigation instead, use `addMenuLink()` (see [Navigation & settings](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links)).
 
