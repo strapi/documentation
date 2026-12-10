@@ -21,7 +21,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 # Admin Panel API for plugins: An overview
 
 <Tldr>
-The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends.
+The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends, and a form fields API lets them add fields to the role, user, and content API token forms.
 </Tldr>
 
 A Strapi plugin can interact with both the back end and the front end of a Strapi application. The Admin Panel API covers the front-end part: it allows a plugin to customize Strapi's [admin panel](/cms/intro). The admin panel is a <ExternalLink to="https://reactjs.org/" text="React"/> application, and each plugin contributes its own React application to it. Customization consists of editing an [entry file](#entry-file) to export the required interface and choosing which [actions](#available-actions) to perform.
@@ -55,6 +55,7 @@ Within the `register()` function, a plugin can:
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
 * add headers to the requests sent to the Strapi server (see [Request headers](/cms/plugins-development/admin-request-headers))
+* add fields to the role, user, and content API token forms (see [Form extensions](/cms/plugins-development/admin-form-extensions))
 
 **Example:**
 
@@ -226,6 +227,7 @@ Use the following table to find which function to use and where to declare it. C
 | Create a hook                          | [`createHook()`](/cms/plugins-development/admin-hooks)                    | [`register()`](#register)   |
 | Register a hook                          | [`registerHook()`](/cms/plugins-development/admin-hooks)                    | [`bootstrap()`](#bootstrap)   |
 | Add columns and filters to Settings lists | [`registerHook()`](/cms/plugins-development/list-extensions) | [`bootstrap()`](#bootstrap) |
+| Add fields to the role, user, and content API token forms | [`formFields.unstable_register()`](/cms/plugins-development/admin-form-extensions) | [`register()`](#register) |
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
 | Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
@@ -242,6 +244,7 @@ Click on any of the following cards to get more details about a specific topic:
 <CustomDocCard icon="database" title="Redux store & reducers" description="Add custom reducers, read state, dispatch actions, and subscribe to changes in the Redux store." link="/cms/plugins-development/admin-redux-store" />
 <CustomDocCard icon="git-branch" title="Hooks" description="Create and register hooks to let other plugins add personalized behavior." link="/cms/plugins-development/admin-hooks" />
 <CustomDocCard icon="funnel" title="Settings list columns and filters" description="Add columns and filters to the API tokens, roles, users, and audit logs lists in Settings." link="/cms/plugins-development/list-extensions" />
+<CustomDocCard icon="note-pencil" title="Form extensions" description="Add fields to the role, user, and content API token forms, and replace the roles field on user forms." link="/cms/plugins-development/admin-form-extensions" />
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
 <CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />

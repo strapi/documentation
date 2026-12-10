@@ -2,7 +2,7 @@
 title: Settings list columns and filters
 description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages.
 pagination_prev: cms/plugins-development/admin-hooks
-pagination_next: cms/plugins-development/admin-localization
+pagination_next: cms/plugins-development/admin-form-extensions
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel

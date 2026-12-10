@@ -1,0 +1,182 @@
+---
+title: Server form extensions
+description: Check and save the values that plugin fields send with the role, user, and content API token forms, using the admin::form-extensions service.
+sidebar_label: Form extensions (server)
+pagination_prev: cms/plugins-development/extend-mcp-server
+pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
+displayed_sidebar: cmsSidebar
+toc_max_heading_level: 4
+tags:
+- server API
+- plugin APIs
+- plugins development
+- admin panel customization
+---
+
+import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-server.md'
+
+# Server API: Form extensions
+
+<Tldr>
+
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity.
+
+</Tldr>
+
+<Prerequisite />
+
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together.
+
+:::caution
+The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
+:::
+
+## Adding input parameters
+
+A plugin declares the plugin's values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from the plugin's `register()` or `bootstrap()` function:
+
+- `form` is the form to extend: `role`, `user`, or `content-api-token`.
+- `params` is an object whose keys are plugin ids. Each entry describes the values that plugin sends under `plugins.<pluginId>` in the request body.
+
+The method works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)). For example, the following code lets `my-plugin` send a list of teams with the user form:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/server/src/register.js"
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/register.ts"
+import type { Core } from '@strapi/strapi';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+Adding the same plugin id to a form twice throws, and so does a form other than `role`, `user`, or `content-api-token`.
+
+### `schema`
+
+`schema` is optional. `schema` is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns a Zod schema. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the plugin adds the parameter. Any other `schema` value, such as `null` or a factory that returns nothing, throws when the plugin adds the parameter.
+
+The schema checks the plugin's values when the request body contains values for the plugin. The schema can be async, for example with an async `refine`. Without a schema, the plugin accepts no values: a request body with values for the plugin gets a 400 response. The steps below receive the values with the type that the schema returns, or `undefined` when the request body has no values for the plugin.
+
+### `validate`
+
+`validate` is optional. `validate` runs checks that need more than the shape of the values, such as a database lookup or a permission check. `validate` runs before Strapi's own checks, even when the request body has no values for the plugin. This way, a plugin can refuse a save even when the admin user did not fill in the plugin's field.
+
+To refuse the save, throw a `ValidationError` in `validate` (see [Returning errors](#returning-errors)). Returning a value from `validate`, such as `false`, refuses nothing: Strapi treats the returned value as a plugin bug and answers with a 500 response.
+
+### `beforeSave`
+
+`beforeSave` is optional. `beforeSave` receives the values of the form's built-in fields, such as a user's email or roles, as `data`. `beforeSave` returns the built-in values that Strapi then checks and saves. If `beforeSave` returns anything but an object, Strapi answers with a 500 response. With several plugins, each `beforeSave` receives what the previous plugin's `beforeSave` returned.
+
+For example, a plugin that [replaces the roles field](/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field) of the user form returns the roles to save in `data.roles`. Strapi still requires at least one role in what `beforeSave` returns.
+
+On user update, `data` can hold the new password in plain text: never log or store the password.
+
+### `afterSave`
+
+`afterSave` is optional. `afterSave` runs once Strapi has saved the entity, and receives the entity's id as `entityId`. `afterSave` does not run when Strapi saved nothing. Store the plugin's values in `afterSave`.
+
+Any error thrown in `afterSave` answers with a 500 response, even a `ValidationError`, because every check has already passed. On create, Strapi then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another plugin's `afterSave` fails.
+
+:::caution
+`validate` and `beforeSave` must not write anything. Strapi's own checks run after `validate` and `beforeSave` and can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
+:::
+
+### Step arguments
+
+Each step receives an object with the following properties:
+
+| Property | Description |
+|----------|-------------|
+| `values` | The plugin's values, as returned by `schema`.<br/>`undefined` when the request body has no values for the plugin. |
+| `data` | `beforeSave` only: the built-in values to check and save. |
+| `entityId` | <ul><li>On update, the id of the edited entity, in every step.</li><li>On create, `entityId` is missing in `validate` and `beforeSave`, and `afterSave` receives the id of the saved entity.</li></ul> |
+| `user` | The admin user who sends the form.<br/>With an admin token, the token's owner. |
+| `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than the permissions of the token's owner.<br/>Check permissions with `ability.can(action)`, not with `user.roles`. |
+
+## Returning errors
+
+Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response. Strapi puts these errors under `plugins.<pluginId>`.
+
+For instance, for a `ValidationError`:
+
+- When the details of the `ValidationError` hold no field errors, Strapi adds a field error at `plugins.<pluginId>`.
+- Each field error keeps the error message, and Strapi puts the path of the field error under `plugins.<pluginId>`: a path of `['teams']` becomes `plugins.<pluginId>.teams`.
+
+The admin panel shows these errors on the plugin's field, as the `error` prop of the field component (see [Showing server errors](/cms/plugins-development/admin-form-extensions#showing-server-errors)). A plugin cannot set an error on a built-in field.
+
+Other Strapi errors answer as errors do in any controller, not under `plugins.<pluginId>`, so the admin panel does not show these errors on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
+
+## Save order
+
+On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
+
+<MermaidWithFallback
+    chartFile="/diagrams/form-extensions-save.mmd"
+    fallbackImage="/img/assets/diagrams/form-extensions-save.png"
+    fallbackImageDark="/img/assets/diagrams/form-extensions-save_DARK.png"
+    alt="Diagram of how Strapi handles a save with form extensions, from the entity checks to the afterSave steps"
+/>
+
+The steps are the following:
+
+1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role.
+2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
+3. For each plugin, in the order the plugins were added, runs `schema`, then `validate`.
+4. Runs every `beforeSave`.
+5. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
+6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
+
+The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
+
+## Where form extensions run
+
+Form extensions are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the plugin steps. Everything else skips the plugin steps, for example:
+
+- users created or changed elsewhere: the first admin registration, accepting an invite, forgot and reset password, the `admin:create-user` CLI command, and SSO auto-registration,
+- `PUT /admin/users/me`, which updates the user's own profile,
+- `PUT /admin/roles/:id/permissions`, which updates a role's permissions,
+- API token regeneration, and admin tokens,
+- deletes of roles, users, and tokens.
+
+A plugin that needs values for every user must handle the users created elsewhere, for example with a default value. A plugin that must block a permission change has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.

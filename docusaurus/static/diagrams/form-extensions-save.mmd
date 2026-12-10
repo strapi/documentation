@@ -1,0 +1,13 @@
+flowchart TB
+    A([A role, user, or content API token form is saved.]) --> B[Entity checks]
+    B --> C["plugins value checks"]
+    C --> D["schema, then validate, for each plugin"]
+    D --> F[Every beforeSave]
+    F --> G[Strapi checks]
+    G --> H[Strapi saves the entity.]
+    H --> I[Every afterSave]
+    I -- OK --> S([Success response])
+    B & C & D & F & G -- Refused --> R["4xx response, nothing is saved"]
+    I -- Error --> J{Create or update?}
+    J -- Create --> K["Strapi deletes the new entity.<br/>500 response"]
+    J -- Update --> L["The entity stays saved.<br/>500 response"]

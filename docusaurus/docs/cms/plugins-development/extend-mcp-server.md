@@ -3,7 +3,7 @@ title: Extending the MCP server with plugins
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
 pagination_prev: cms/plugins-development/server-getters-usage
-pagination_next: cms/plugins-development/plugins-extension
+pagination_next: cms/plugins-development/server-form-extensions
 description: Register additional MCP tools from a Strapi plugin through the strapi.ai.mcp service.
 tags:
   - plugin APIs
