@@ -51,6 +51,7 @@ Within the `register()` function, a plugin can:
 
 * register itself using [`registerPlugin()`](#registerplugin) to make it available in the admin panel
 * add a new link to the main navigation (see [Admin navigation & settings](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links))
+* add a menu or a color tint to the main navigation (see [Main navigation extensions](/cms/plugins-development/main-nav-extensions))
 * [create a new settings section](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section)
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
@@ -218,6 +219,8 @@ Use the following table to find which function to use and where to declare it. C
 | Action                                   | Function to use                                   | Related lifecycle function  |
 | ---------------------------------------- | ------------------------------------------------- | --------------------------- |
 | Add a new link to the main navigation    | [`addMenuLink()`](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links)                      | [`register()`](#register)   |
+| Add a menu to the bottom of the main navigation | [`unstable_addMainNavMenu()`](/cms/plugins-development/main-nav-extensions#adding-a-menu) | [`register()`](#register) |
+| Tint the main navigation with a color | [`unstable_addMainNavTint()`](/cms/plugins-development/main-nav-extensions#tinting-the-navigation) | [`register()`](#register) |
 | Create a new settings section            | [`addSettingsLink()`](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section) (with a section object) | [`register()`](#register)   |
 | Add one or several links to a settings section | [`addSettingsLink()`](/cms/plugins-development/admin-navigation-settings#adding-links-to-existing-settings-sections) (with a section id) | [`bootstrap()`](#bootstrap) |
 | Add panels, options, and actions to the Content Manager's Edit view and List view | <ul><li>[`addEditViewSidePanel()`](/cms/plugins-development/content-manager-apis#addeditviewsidepanel)</li><li>[`addDocumentAction()`](/cms/plugins-development/content-manager-apis#adddocumentaction)</li><li>[`addDocumentHeaderAction()`](/cms/plugins-development/content-manager-apis#adddocumentheaderaction)</li><li>[`addBulkAction()`](/cms/plugins-development/content-manager-apis#addbulkaction)</li></ul> | [`bootstrap()`](#bootstrap) |
@@ -239,6 +242,7 @@ Click on any of the following cards to get more details about a specific topic:
 
 <CustomDocCardsWrapper>
 <CustomDocCard icon="wrench" title="Navigation & settings" description="Add menu links and configure settings sections for your plugin." link="/cms/plugins-development/admin-navigation-settings" />
+<CustomDocCard icon="compass" title="Main navigation extensions" description="Add a menu and a color tint to the admin panel's main navigation." link="/cms/plugins-development/main-nav-extensions" />
 <CustomDocCard icon="layout" title="Content Manager APIs" description="Add panels, actions, and options to the Content Manager List and Edit views." link="/cms/plugins-development/content-manager-apis" />
 <CustomDocCard icon="syringe" title="Injection zones" description="Inject React components into predefined or custom areas of the admin panel." link="/cms/plugins-development/admin-injection-zones" />
 <CustomDocCard icon="database" title="Redux store & reducers" description="Add custom reducers, read state, dispatch actions, and subscribe to changes in the Redux store." link="/cms/plugins-development/admin-redux-store" />

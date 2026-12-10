@@ -578,6 +578,13 @@ const sidebars = {
           items: [
             'cms/plugins-development/admin-panel-api',
             'cms/plugins-development/admin-navigation-settings',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/main-nav-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/content-manager-apis',
             'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
