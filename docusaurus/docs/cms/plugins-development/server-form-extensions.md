@@ -19,13 +19,13 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-The `admin::form-extensions` service lets a plugin accept its own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the core values, and store the plugin's values once core has saved the entity.
+The `admin::form-extensions` service lets a plugin accept its own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin sends their values under `plugins.<pluginId>` in the request body. Core hands them to the plugin and stores none of them, so the plugin's server part declares the values it accepts, checks them, and stores them. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin and server parts together.
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin sends their values under `plugins.<pluginId>` in the request body. Strapi hands them to the plugin and stores none of them, so the plugin's server part declares the values it accepts, checks them, and stores them. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin and server parts together.
 
 :::caution
 This API and its types are unstable: they can change in a minor release.
@@ -94,32 +94,32 @@ Adding the same plugin id to a form twice throws, and so does a form other than 
 
 ### `schema`
 
-`schema` is optional. It is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns one. Use `z` from `@strapi/utils`. Core calls the factory once, when the param is added. Anything else, such as `null` or a factory that returns nothing, throws when the param is added.
+`schema` is optional. It is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns one. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the param is added. Anything else, such as `null` or a factory that returns nothing, throws when the param is added.
 
 The schema checks the values when the body has them, and can be async, for example with an async `refine`. Without a schema, the plugin takes no values: a body with values for it gets a 400 response. The steps below receive the values with the type the schema returns, or `undefined` when the body has none.
 
 ### `validate`
 
-`validate` is optional. It runs checks that need more than the shape of the values, such as a database lookup or a permission check. It runs before core checks, also when the body has no values for the plugin, so a plugin can refuse a save it does not allow.
+`validate` is optional. It runs checks that need more than the shape of the values, such as a database lookup or a permission check. It runs before Strapi's own checks, also when the body has no values for the plugin, so a plugin can refuse a save it does not allow.
 
-To refuse the save, throw a `ValidationError` (see [Returning errors](#returning-errors)). Returning a value, such as `false`, refuses nothing: core treats it as a plugin bug and answers with a 500 response.
+To refuse the save, throw a `ValidationError` (see [Returning errors](#returning-errors)). Returning a value, such as `false`, refuses nothing: Strapi treats it as a plugin bug and answers with a 500 response.
 
 ### `beforeSave`
 
-`beforeSave` is optional. It receives the core values as `data` and returns the core values that core then checks and saves. Returning anything but an object answers with a 500 response. With several plugins, each one receives what the previous one returned.
+`beforeSave` is optional. It receives the values of the form's built-in fields, such as a user's email or roles, as `data`. It returns the built-in values that Strapi then checks and saves. Returning anything but an object answers with a 500 response. With several plugins, each one receives what the previous one returned.
 
-For example, a plugin that [replaces the roles field](/cms/plugins-development/admin-form-extensions#replacing-a-core-field) of the user form returns the roles to save in `data.roles`. Core still requires at least one role in what `beforeSave` returns.
+For example, a plugin that [replaces the roles field](/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field) of the user form returns the roles to save in `data.roles`. Strapi still requires at least one role in what `beforeSave` returns.
 
 On user update, `data` can hold the new password in plain text: never log or store it.
 
 ### `afterSave`
 
-`afterSave` is optional. It runs once core has saved the entity, and receives its id as `entityId`. It does not run when core saved nothing. Store the plugin's values here.
+`afterSave` is optional. It runs once Strapi has saved the entity, and receives its id as `entityId`. It does not run when Strapi saved nothing. Store the plugin's values here.
 
-Any error thrown in `afterSave` answers with a 500 response, a `ValidationError` included, because every check has already passed. On create, core then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another one fails.
+Any error thrown in `afterSave` answers with a 500 response, a `ValidationError` included, because every check has already passed. On create, Strapi then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another one fails.
 
 :::caution
-`validate` and `beforeSave` must not write anything. Core checks that run after them can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
+`validate` and `beforeSave` must not write anything. Strapi's own checks run after them and can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
 :::
 
 ### Step arguments
@@ -129,7 +129,7 @@ Each step receives an object with the following properties:
 | Property | Description |
 |----------|-------------|
 | `values` | The plugin's values, as returned by `schema`. `undefined` when the body has none. |
-| `data` | `beforeSave` only: the core values to check and save. |
+| `data` | `beforeSave` only: the built-in values to check and save. |
 | `entityId` | On update, the id of the edited entity, in every step. On create, it is missing in `validate` and `beforeSave`, and `afterSave` receives the saved id. |
 | `user` | The admin user who sends the form. With an admin token, the token's owner. |
 | `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than its owner's. Check permissions with `ability.can(action)`, not with `user.roles`. |
@@ -138,22 +138,22 @@ Each step receives an object with the following properties:
 
 Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response, and their errors go under `plugins.<pluginId>`. For a `ValidationError`:
 
-- Without field errors in its details, core adds one at `plugins.<pluginId>`.
-- Field errors keep their message, and core puts their path under `plugins.<pluginId>`: a path of `['teams']` becomes `plugins.<pluginId>.teams`.
+- Without field errors in its details, Strapi adds one at `plugins.<pluginId>`.
+- Field errors keep their message, and Strapi puts their path under `plugins.<pluginId>`: a path of `['teams']` becomes `plugins.<pluginId>.teams`.
 
-The admin shows these errors on the plugin's field, as its `error` prop (see [Showing server errors](/cms/plugins-development/admin-form-extensions#showing-server-errors)). A plugin cannot set an error on a core field.
+The admin shows these errors on the plugin's field, as its `error` prop (see [Showing server errors](/cms/plugins-development/admin-form-extensions#showing-server-errors)). A plugin cannot set an error on a built-in field.
 
-Other Strapi errors answer as they do in any controller, not under `plugins.<pluginId>`, so the admin does not show them on the plugin's field. When a body has both plugin and core errors, the response contains the plugin errors.
+Other Strapi errors answer as they do in any controller, not under `plugins.<pluginId>`, so the admin does not show them on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
 
 ## Save order
 
-On the create and update routes of the 3 forms, core handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after core has saved the entity:
+On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
 <MermaidWithFallback
     chartFile="/diagrams/form-extensions-save.mmd"
     fallbackImage="/img/assets/diagrams/form-extensions-save.png"
     fallbackImageDark="/img/assets/diagrams/form-extensions-save_DARK.png"
-    alt="Diagram of how core handles a save with form extensions, from the entity checks to the afterSave steps"
+    alt="Diagram of how Strapi handles a save with form extensions, from the entity checks to the afterSave steps"
 />
 
 The steps are the following:
@@ -165,7 +165,7 @@ The steps are the following:
 5. Runs its own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
 6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
 
-The save and the `afterSave` steps are not one transaction. When core deletes a new entity after a failed `afterSave`, it emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`), which a plugin can listen to for clean-up. Values that an `afterSave` stored before the failure stay.
+The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, it emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`), which a plugin can listen to for clean-up. Values that an `afterSave` stored before the failure stay.
 
 ## Where form extensions run
 

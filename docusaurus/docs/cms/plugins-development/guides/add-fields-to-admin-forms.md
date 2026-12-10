@@ -15,7 +15,7 @@ tags:
 
 <Tldr>
 
-A plugin field on the role, user, or content API token form needs 2 parts. The admin part renders the field with `app.formFields.unstable_register()`. The server part declares, checks, and stores its value with the `admin::form-extensions` service. Core never sends plugin values back, so the plugin also exposes a route to load them.
+A plugin field on the role, user, or content API token form needs 2 parts. The admin part renders the field with `app.formFields.unstable_register()`. The server part declares, checks, and stores its value with the `admin::form-extensions` service. Strapi never sends plugin values back, so the plugin also exposes a route to load them.
 
 </Tldr>
 
@@ -35,7 +35,7 @@ This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It
 
 ## Accept the value on the server
 
-The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` param on the `user` form. The schema accepts a `team` string. `afterSave` stores it in the plugin store once core has saved the user:
+The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` param on the `user` form. The schema accepts a `team` string. `afterSave` stores it in the plugin store once Strapi has saved the user:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -95,7 +95,7 @@ A team longer than 50 characters now gets a 400 response, with the error at `plu
 
 ## Expose the saved value
 
-Core never sends plugin values back with the user, so the field loads its value from a plugin route. Add an admin route that reads the plugin store, protected by the same permission as the core user routes:
+Strapi never sends plugin values back with the user, so the field loads its value from a plugin route. Add an admin route that reads the plugin store, protected by the same permission as Strapi's own user routes:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -328,5 +328,5 @@ The `pluginId` must match the param name declared on the server: the admin sends
 The following issues are the most common ones when adding a form field:
 
 - **Every save fails with a 400 response at `plugins.my-plugin`.** The server has no param for this plugin id, or the param has no `schema`. Add the param with a schema, and check that the server `pluginId` matches the admin one.
-- **The field is empty after a reload.** Core never sends plugin values back. Load the saved value from a plugin route with `entityId`.
+- **The field is empty after a reload.** Strapi never sends plugin values back. Load the saved value from a plugin route with `entityId`.
 - **The form shows unsaved changes as soon as it opens.** The component calls `onChange` to load the saved value. Keep the saved value in the component's state instead.

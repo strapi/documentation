@@ -18,7 +18,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-`app.formFields.unstable_register()` lets a plugin add its own fields to the role, user, and content API token forms. Each field renders on its own row and sends its value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves it. On user forms only, a field can also replace the core roles field.
+`app.formFields.unstable_register()` lets a plugin add its own fields to the role, user, and content API token forms. Each field renders on its own row and sends its value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves it. On user forms only, a field can also replace the built-in roles field.
 
 </Tldr>
 
@@ -85,12 +85,12 @@ Adding the same plugin id to a form twice throws. `Component` renders on a row o
 
 | Prop | Description |
 |------|--------------|
-| `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. It is `undefined` until the component changes it, including on edit: core never sends plugin values back, so the component loads them itself, for example from `entityId`. |
+| `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. It is `undefined` until the component changes it, including on edit: Strapi never sends plugin values back, so the component loads them itself, for example from `entityId`. |
 | `onChange` | Sets the plugin's value. It only changes `plugins.<pluginId>`, so 2 plugins on the same form keep both their values. `onChange` stays the same function while the field is on screen, so it can be listed in an effect's dependencies. |
 | `disabled` | `true` when the form cannot be edited, for example without the update permission. |
 | `entityId` | The edited entity, `undefined` when the form creates one. It is also `undefined` on role duplicate: plugin values start empty. |
 | `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path (see [Showing server errors](#showing-server-errors)). |
-| `replacedFields` | The core fields the plugin replaces (see [Replacing a core field](#replacing-a-core-field)). Empty for a plugin that replaces none. |
+| `replacedFields` | The built-in fields the plugin replaces (see [Replacing a built-in field](#replacing-a-built-in-field)). Empty for a plugin that replaces none. |
 
 Load saved values in the component, not through `onChange`: calling `onChange` marks the form as changed.
 
@@ -104,9 +104,9 @@ What happens to the field after a successful save depends on the form:
 
 On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as they do when the server refuses the name.
 
-## Replacing a core field
+## Replacing a built-in field
 
-On user forms only, a field can hide the core roles field and take it over with the `replaces` option. Registering `replaces` on another form throws, and only one plugin can replace a given field: registering a second one throws too.
+On user forms only, a field can hide the built-in roles field, which Strapi provides on the form, and take it over with the `replaces` option. Registering `replaces` on another form throws, and only one plugin can replace a given field: registering a second one throws too.
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -153,7 +153,7 @@ export default {
 </TabItem>
 </Tabs>
 
-The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin then sends the roles as the component sets them, even none. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that core checks and saves.
+The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin then sends the roles as the component sets them, even none. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that Strapi checks and saves.
 
 ## Showing server errors
 
