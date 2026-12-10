@@ -34033,6 +34033,104 @@ const MyComponent = () => {
 
 
 
+# Admin form extensions
+Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions
+
+## Adding fields
+Description: A plugin registers plugin fields with app.formFields.unstable_register(form, fields), like app.widgets.register().
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#adding-fields)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+
+## Replacing a built-in field
+Description: On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the replaces option.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+
+
 # Admin hooks
 Source: https://docs.strapi.io/cms/plugins-development/admin-hooks
 
@@ -37266,6 +37364,286 @@ export const appContext = ai.mcp.definePrompt({
 
 
 
+# How to add fields to admin forms from plugins
+Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms
+
+## Accept the value on the server
+Description: The server refuses values that no plugin declared, so start with the server part (see Form extensions (server) for more details).
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#accept-the-value-on-the-server)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const { z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ team: z.string().max(50) }),
+      afterSave: async ({ values, entityId }) => {
+        // values is undefined when the field was not changed
+        if (!values) {
+          return;
+        }
+
+        await strapi
+          .store({ type: 'plugin', name: 'my-plugin' })
+          .set({ key: `team-${entityId}`, value: values.team });
+      },
+    },
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+import { z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ team: z.string().max(50) }),
+      afterSave: async ({ values, entityId }) => {
+        // values is undefined when the field was not changed
+        if (!values) {
+          return;
+        }
+
+        await strapi
+          .store({ type: 'plugin', name: 'my-plugin' })
+          .set({ key: `team-${entityId}`, value: values.team });
+      },
+    },
+  });
+};
+```
+
+
+## Expose the saved value
+Description: Strapi never sends plugin values back with the user, so the field loads the saved value from a plugin route.
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#expose-the-saved-value)
+
+Language: JavaScript
+File path: my-plugin/server/src/routes/index.js
+
+```js
+module.exports = {
+  admin: {
+    type: 'admin',
+    routes: [
+      {
+        method: 'GET',
+        path: '/users/:id/team',
+        handler: 'team.find',
+        config: {
+          policies: [
+            { name: 'admin::hasPermissions', config: { actions: ['admin::users.read'] } },
+          ],
+        },
+      },
+    ],
+  },
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/server/src/controllers/team.js
+
+```js
+module.exports = ({ strapi }) => ({
+  async find(ctx) {
+    const team = await strapi
+      .store({ type: 'plugin', name: 'my-plugin' })
+      .get({ key: `team-${ctx.params.id}` });
+
+    ctx.body = { team: team ?? '' };
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/routes/index.ts
+
+```ts
+export default {
+  admin: {
+    type: 'admin',
+    routes: [
+      {
+        method: 'GET',
+        path: '/users/:id/team',
+        handler: 'team.find',
+        config: {
+          policies: [
+            { name: 'admin::hasPermissions', config: { actions: ['admin::users.read'] } },
+          ],
+        },
+      },
+    ],
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/controllers/team.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => ({
+  async find(ctx) {
+    const team = await strapi
+      .store({ type: 'plugin', name: 'my-plugin' })
+      .get({ key: `team-${ctx.params.id}` });
+
+    ctx.body = { team: team ?? '' };
+  },
+});
+```
+
+
+## Render the field in the admin panel
+Description: The field component receives the plugin's value as value, which stays undefined until the admin user changes the field.
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#render-the-field-in-the-admin-panel)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/TeamField.jsx
+
+```js
+import { useEffect, useState } from 'react';
+import { Field, TextInput } from '@strapi/design-system';
+import { useFetchClient } from '@strapi/strapi/admin';
+
+export const TeamField = ({ value, onChange, disabled, entityId, error }) => {
+  const { get } = useFetchClient();
+  const [savedTeam, setSavedTeam] = useState('');
+
+  useEffect(() => {
+    if (entityId === undefined) {
+      return;
+    }
+
+    get(`/my-plugin/users/${entityId}/team`).then(({ data }) => setSavedTeam(data.team));
+  }, [entityId, get]);
+
+  // The server error is a string, or an object of errors by path
+  const message = typeof error === 'string' ? error : error?.team;
+
+  return (
+    <Field.Root name="my-plugin-team" error={message}>
+      <Field.Label>Team</Field.Label>
+      <TextInput
+        value={value?.team ?? savedTeam}
+        onChange={(event) => onChange({ team: event.target.value })}
+        disabled={disabled}
+      />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/TeamField.tsx
+
+```ts
+import { useEffect, useState } from 'react';
+import { Field, TextInput } from '@strapi/design-system';
+import { useFetchClient } from '@strapi/strapi/admin';
+import type { unstable_FormFieldsProps } from '@strapi/admin/strapi-admin';
+
+type TeamValue = { team: string } | undefined;
+
+export const TeamField = ({
+  value,
+  onChange,
+  disabled,
+  entityId,
+  error,
+}: unstable_FormFieldsProps) => {
+  const { get } = useFetchClient();
+  const [savedTeam, setSavedTeam] = useState('');
+
+  useEffect(() => {
+    if (entityId === undefined) {
+      return;
+    }
+
+    get<{ team: string }>(`/my-plugin/users/${entityId}/team`).then(({ data }) =>
+      setSavedTeam(data.team)
+    );
+  }, [entityId, get]);
+
+  // The server error is a string, or an object of errors by path
+  const message =
+    typeof error === 'string' ? error : (error as Record<string, string> | undefined)?.team;
+
+  return (
+    <Field.Root name="my-plugin-team" error={message}>
+      <Field.Label>Team</Field.Label>
+      <TextInput
+        value={(value as TeamValue)?.team ?? savedTeam}
+        onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+          onChange({ team: event.target.value })
+        }
+        disabled={disabled}
+      />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { TeamField } from './components/TeamField';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamField,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { TeamField } from './components/TeamField';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamField,
+      },
+    ]);
+  },
+};
+```
+
+
+
 # How to create admin permissions from plugins
 Source: https://docs.strapi.io/cms/plugins-development/guides/admin-permissions-for-plugins
 
@@ -39286,6 +39664,63 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
     return strapi.documents('plugin::my-plugin.article').create({ data });
   },
 });
+```
+
+
+
+# Server form extensions
+Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions
+
+## Adding input parameters
+Description: The method works like strapi.contentAPI.addInputParams() (see Routes).
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#adding-input-parameters)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
 ```
 
 
