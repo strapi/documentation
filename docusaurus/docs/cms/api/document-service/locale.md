@@ -255,7 +255,7 @@ await strapi.documents('api::restaurant.restaurant').update({
 
 ## `delete()` locale versions {#delete}
 
-Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. This always deletes both the draft and published versions of the targeted locales: the `status` parameter does not limit the deletion.
+Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. This always deletes both the draft and published versions of the targeted locales. The `status` parameter cannot limit the deletion to drafts: on a content-type with Draft & Publish enabled, `status: 'draft'` throws a `ValidationError` and deletes nothing.
 
 ### Delete a locale version
 
@@ -541,7 +541,27 @@ const document = await strapi.documents('api::article.article').unpublish({
 
 ## `discardDraft()` for locale versions {#discard-draft}
 
-To discard draft data only for some locales versions of a document with the [`discardDraft()` method](/cms/api/document-service#discarddraft) of the Document Service API, pass `locale` as a parameter:
+To discard draft data only for some locales versions of a document with the [`discardDraft()` method](/cms/api/document-service#discarddraft) of the Document Service API, pass `locale` as a parameter.
+
+A locale without a published version keeps its draft. With `locale: '*'` or a list of locales, only the locales that have a published version are rebuilt and listed in `entries`. The draft-only locales keep their localized content, but still receive the non-localized fields of the rebuilt draft, as after any update to one locale.
+
+If none of the requested locales has a published version, for example a single locale that was never published, `discardDraft()` throws a `ValidationError` and changes nothing. The error message ends with the requested locales that have a draft, which `details.locales` also lists:
+
+```js
+// The 'en' locale was published, the 'fr' locale is draft-only
+const { entries } = await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: '*',
+});
+// entries only lists the rebuilt 'en' locale, the 'fr' draft is not rebuilt
+
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore in fr"
+// error.details.locales is ['fr']
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: 'fr',
+});
+```
 
 ### Discard draft for a locale version
 
