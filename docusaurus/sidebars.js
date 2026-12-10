@@ -593,7 +593,13 @@ const sidebars = {
               }
             },
             'cms/plugins-development/list-extensions',
-            'cms/plugins-development/admin-form-extensions',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/admin-form-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
@@ -605,7 +611,13 @@ const sidebars = {
               id: 'cms/plugins-development/admin-request-headers',
               label: 'Request headers',
             },
-            'cms/plugins-development/media-library-extensions',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/media-library-extensions',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         {
@@ -626,7 +638,7 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/server-form-extensions',
               customProps: {
-                updated: true
+                new: true
               }
             },
           ],
@@ -641,7 +653,13 @@ const sidebars = {
             'cms/plugins-development/guides/store-and-access-data',
             'cms/plugins-development/guides/create-components-for-plugins',
             'cms/plugins-development/guides/reuse-admin-panel-components',
-            'cms/plugins-development/guides/add-fields-to-admin-forms',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/guides/add-fields-to-admin-forms',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         'cms/plugins-development/plugins-extension',
