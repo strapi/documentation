@@ -3084,6 +3084,16 @@
       "number": 27712,
       "reason": "Router: Internal validation fix for nested component unique fields. No public API change",
       "added": "2026-12-10"
+    },
+    {
+      "number": 28966,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3771",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28611,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3772",
+      "added": "2026-12-10"
     }
   ]
 }
