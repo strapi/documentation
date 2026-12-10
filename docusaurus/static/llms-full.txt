@@ -53436,7 +53436,7 @@ The database is not available in the `register` lifecycle function. Strapi initi
 # Settings list columns and filters
 Source: https://docs.strapi.io/cms/plugins-development/list-extensions
 
-# Settings list columns and filters
+# Admin Panel API: Settings list columns and filters
 
 2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
 
@@ -53666,7 +53666,7 @@ The export's continuation token and audit event only cover `filters`, not `plugi
 # Media Library extensions
 Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
 
-# Media Library extensions
+# Admin Panel API: Media Library extensions
 
 A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
 
