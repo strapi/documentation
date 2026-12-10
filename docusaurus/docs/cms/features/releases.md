@@ -411,3 +411,5 @@ With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a spa
 The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
 
 When a release publishes entries, unique values are checked within the space of each entry. The limit of pending releases of your license counts the releases of every space.
+
+<!-- TODO: add the UI labels and screenshots of the release scope, project-wide or one space, once available. -->

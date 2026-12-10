@@ -195,3 +195,5 @@ In the Control center, the list of API tokens shows the space of each token, and
 />
 
 The [Spaces and the Content API](/cms/plugins/spaces/content-api) page describes how each kind of token reads and writes content.
+
+<!-- TODO: check the final label of the Space column and filter before release. -->

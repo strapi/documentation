@@ -209,7 +209,7 @@ The following limits apply in the current version of the plugin:
 - **End users are project-wide.** One [Users & Permissions](/cms/features/users-permissions) account works on every website of the project, and the Public and Authenticated roles give the same rights in every space (see [Content API](/cms/plugins/spaces/content-api#public-and-authenticated-requests)).
 - **Media URLs are not isolated.** The public URL of a file works whatever its space. Spaces isolates media in the admin panel and in the APIs only.
 
-<!-- TODO: add the UI labels and screenshots of the role form and of the Media Library space assignment once available. -->
+<!-- TODO: add the UI labels and screenshots of the role and user forms with spaces, of the space of files and folders, and of moving entries between spaces once available. -->
 
 ### Working in a space
 
@@ -263,7 +263,7 @@ Websites usually read their content with a Space token, so that their API calls 
 
 ### Deleting a space
 
-To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: check that a space can be deleted from Settings > Spaces before release. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
+To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
 
 :::warning
 A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.

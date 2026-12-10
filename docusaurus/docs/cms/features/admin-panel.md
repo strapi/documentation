@@ -217,3 +217,5 @@ With the [Spaces plugin](/cms/plugins/spaces), the admin panel works in one plac
 Each browser tab keeps its own place, so you can work in 2 spaces at once in 2 tabs. To open a tab directly in a space, add `?space=<slug>` to any admin panel URL, for example `/admin/content-manager?space=france`.
 
 In a space, the main navigation and the settings only show what the space can use. Project-wide settings, such as the Content-type Builder, webhooks, or transfer tokens, are managed from the Control center.
+
+<!-- TODO: check the final position and look of the space switcher before release. -->

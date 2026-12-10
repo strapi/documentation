@@ -691,3 +691,5 @@ In the Control center, the bulk publish window shows the space of each selected 
 A space can read central entries but cannot create, edit, publish, or delete them: the server refuses these actions, and central entries are managed from the Control center. <!-- TODO: check whether the edit view shows central entries as read-only in a space. -->
 
 In a per-space content-type, unique fields are unique within each space: 2 spaces can each hold an entry with the same unique value.
+
+<!-- TODO: document moving entries to another space, one by one or in bulk, once available. -->

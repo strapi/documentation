@@ -1396,4 +1396,4 @@ With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a
 
 Moving a file to another space is refused when an entry that uses the file cannot reach it from that space. The error names the file and the entry: remove the file from the entry first.
 
-The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
+The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: document choosing the space of a file or folder (upload, folder settings, asset details) once available, and confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
