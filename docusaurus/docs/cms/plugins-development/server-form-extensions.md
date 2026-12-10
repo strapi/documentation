@@ -33,7 +33,12 @@ This API and its types are unstable: they can change in a minor release.
 
 ## Adding input params
 
-A plugin declares its values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from its `register()` or `bootstrap()` function. It works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)): keys are param names, here the plugin ids under `plugins`. `form` is `role`, `user`, or `content-api-token`:
+A plugin declares its values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from its `register()` or `bootstrap()` function:
+
+- `form` is the form to extend: `role`, `user`, or `content-api-token`.
+- `params` is an object whose keys are plugin ids. Each entry describes the values that plugin sends under `plugins.<pluginId>` in the request body.
+
+The method works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)). For example, the following code lets `my-plugin` send a list of teams with the user form:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
