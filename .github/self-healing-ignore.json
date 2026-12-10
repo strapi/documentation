@@ -3024,6 +3024,66 @@
       "number": 28838,
       "reason": "Router: Changes to contributor documentation (docs/docs/packages/plugins/i18n/index.md). This is a Document Service API fix for handling self-relations in components. The documentation changes are to internal i18n plugin contributor docs, not user-facing docs at docs.strapi.io.",
       "added": "2026-12-09"
+    },
+    {
+      "number": 29086,
+      "reason": "Triage: release merge-back, no user-facing changes",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29060,
+      "reason": "Triage: security fix without user-facing API changes",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29014,
+      "reason": "Triage: internal error logging fix",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28825,
+      "reason": "Triage: development-time warning only",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28399,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29047,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/database), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28988,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/strapi), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28689,
+      "reason": "Router: Minor CLI UX improvement (spinner instead of audit output). No public API change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28616,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/upload), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28509,
+      "reason": "Router: Internal API fix for folder path handling. No public API change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28504,
+      "reason": "Router: Internal admin UI fix for upload behavior. No public API or configuration change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 27712,
+      "reason": "Router: Internal validation fix for nested component unique fields. No public API change",
+      "added": "2026-12-10"
     }
   ]
 }
