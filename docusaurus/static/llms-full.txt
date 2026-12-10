@@ -43001,20 +43001,6 @@ Congratulations on being a new Strapi user! You're now ready to discover all the
 
 
 
-# cms/guides-best-practices/production-best-practices
-Source: https://docs.strapi.io/cms/guides-best-practices/production-best-practices
-
-
-
-
-
-# cms/guides-best-practices/security-best-practices
-Source: https://docs.strapi.io/cms/guides-best-practices/security-best-practices
-
-
-
-
-
 # Installation
 Source: https://docs.strapi.io/cms/installation
 
