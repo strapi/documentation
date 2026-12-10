@@ -233,7 +233,9 @@ The reason function receives the id of the role as `entityId`, and the same `use
 - When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
 
 :::tip
-Strapi calls each reason function once per role, until a plugin returns a reason. Strapi makes these calls on `GET /admin/roles`, `GET /admin/roles/:id`, and the routes that refuse changes to read-only roles. A plugin that needs database data for the check should load the data once per request and reuse the data for every role, instead of querying the database for each role. For example, use [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
+Strapi calls each reason function once per role, until a plugin returns a reason. Strapi makes these calls on `GET /admin/roles`, `GET /admin/roles/:id`, and the routes that refuse changes to read-only roles. On `GET /admin/roles`, Strapi checks all the roles at the same time.
+
+A plugin that needs database data for the check should query the database once per request, not once per role. Store the pending promise of the query, not the query result, so that the checks running at the same time share a single query. For example, store the promise on the request context returned by [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
 :::
 
 ### Effect on the roles API and admin panel
