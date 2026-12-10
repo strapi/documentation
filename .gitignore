@@ -21,3 +21,6 @@ docs/superpowers/
 # Playwright MCP local artifacts (snapshots, screenshots, console logs) created
 # during local visual QA. Never tracked.
 .playwright-mcp/
+
+# Local git worktrees created inside the repository. Never tracked.
+.worktrees/
