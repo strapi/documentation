@@ -30,18 +30,18 @@ Some plugins let admin users work in one context at a time, such as a tenant, a 
 To add links to the main navigation instead, use `addMenuLink()` (see [Navigation & settings](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links)).
 
 :::caution
-These APIs and their components are unstable: they can change in a minor release.
+These APIs and the components of these APIs are unstable: the APIs and the components can change in a minor release.
 :::
 
 ## Adding a menu
 
-Menus show in the order the plugins add them:
+Menus show in the order the plugins add the menus:
 
-- On desktop, they appear at the bottom of the main navigation, above the profile menu, and their menu opens to the right of the navigation.
-- On mobile, they appear in the burger menu, above the profile menu, with their name.
+- On desktop, plugin menus appear at the bottom of the main navigation, above the profile menu, and each plugin menu opens to the right of the navigation.
+- On mobile, plugin menus appear in the burger menu, above the profile menu, with the menu name.
 
 <ThemedImage
-  alt="Bottom of the main navigation on desktop: a plugin menu sits above the profile menu, and its open menu lists 3 contexts to the right of the navigation"
+  alt="Bottom of the main navigation on desktop: a plugin menu sits above the profile menu, and the open plugin menu lists 3 contexts to the right of the navigation"
   sources={{
     light: '/img/assets/plugins-development/main-nav-menu-open.png',
     dark: '/img/assets/plugins-development/main-nav-menu-open_DARK.png',
@@ -50,7 +50,7 @@ Menus show in the order the plugins add them:
 />
 
 <ThemedImage
-  alt="Mobile burger menu: the plugin menu shows its name and current value, Context: Marketing, above the profile menu"
+  alt="Mobile burger menu: the plugin menu shows the menu name and the current value, Context: Marketing, above the profile menu"
   sources={{
     light: '/img/assets/plugins-development/main-nav-menu-mobile.png',
     dark: '/img/assets/plugins-development/main-nav-menu-mobile_DARK.png',
@@ -58,7 +58,7 @@ Menus show in the order the plugins add them:
   width="60%"
 />
 
-A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the others. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between them:
+A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the other contexts. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -172,11 +172,11 @@ export default {
 | Parameter   | Type                                          | Description |
 | ----------- | --------------------------------------------- | ----------- |
 | `id`        | String                                        | Unique id for the menu. Registering the same id twice, or registering a menu after the admin panel has rendered, throws an error. |
-| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu. Receives `showLabel`, `true` in the mobile burger menu. Rendering `null` hides the menu, for example for users who should not see it. |
+| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu. Receives `showLabel`, `true` in the mobile burger menu. Rendering `null` hides the menu, for example for users who should not see the menu. |
 
 ### `unstable_MainNavMenu` props
 
-`unstable_MainNavMenu` draws the menu like the profile menu, so every plugin menu looks the same. It accepts the following props:
+`unstable_MainNavMenu` draws the menu like the profile menu, so every plugin menu looks the same. `unstable_MainNavMenu` accepts the following props:
 
 | Prop        | Type                                               | Description |
 | ----------- | -------------------------------------------------- | ----------- |
@@ -185,19 +185,19 @@ export default {
 | `loading`   | Boolean, default `false`                           | Shows a round placeholder instead of the menu, for example while the data first loads. |
 | `readOnly`  | Boolean, default `false`                           | Shows the current value without a menu, for example when there is nothing to switch to. |
 | `showLabel` | Boolean                                            | The `showLabel` prop the menu component receives. Shows the name next to the icon instead of in a tooltip. |
-| `children`  | React.ReactNode                                    | Optional. `MainNavMenu.Item`, `MainNavMenu.Label`, and `MainNavMenu.Separator`: the design system `Menu` parts, re-exported so a plugin imports them from a single place. |
+| `children`  | React.ReactNode                                    | Optional. `MainNavMenu.Item`, `MainNavMenu.Label`, and `MainNavMenu.Separator`: the design system `Menu` parts, re-exported so a plugin imports these parts from a single place. |
 
-Selecting a `MainNavMenu.Item` closes the mobile menu, unless its `onSelect` calls `event.preventDefault()`.
+Selecting a `MainNavMenu.Item` closes the mobile menu, unless the `onSelect` handler of the item calls `event.preventDefault()`.
 
-Core renders each menu component in its own slot:
+Strapi renders each menu component in a separate slot:
 
 - The slot is the size of the trigger, plus 4px on each side for the focus ring. Anything larger is clipped.
 - A component that fails to render is hidden, with an error logged to the console, and the rest of the admin panel keeps working.
-- A component that suspends, for example a `React.lazy` one, waits in its own slot instead of blocking the navigation.
+- A component that suspends, for example a `React.lazy` component, waits in a separate slot instead of blocking the navigation.
 
 ## Tinting the navigation
 
-A tint is a component that renders `unstable_MainNavTint` with a color. The following component tints the navigation with the color of the current context, when that context asks for it:
+A tint is a component that renders `unstable_MainNavTint` with a color. The following component tints the navigation with the color of the current context, when the current context asks for a tint:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -235,7 +235,7 @@ export const ContextTint = () => {
 </Tabs>
 
 :::caution
-Import `unstable_MainNavTint` and `unstable_MainNavMenu` from `@strapi/strapi/admin`, as above. A plugin built with the [Plugin SDK](/cms/plugins-development/plugin-sdk) bundles any package it does not declare as a dependency. Importing them from `@strapi/admin/strapi-admin` puts a second copy of the admin panel code in the plugin, and the tint never reaches the navigation.
+Import `unstable_MainNavTint` and `unstable_MainNavMenu` from `@strapi/strapi/admin`, as above. A plugin built with the [Plugin SDK](/cms/plugins-development/plugin-sdk) bundles any package that the plugin does not declare as a dependency. Importing these components from `@strapi/admin/strapi-admin` puts a second copy of the admin panel code in the plugin, and the tint never reaches the navigation.
 :::
 
 Then add the tint with `app.unstable_addMainNavTint()` in the plugin's `register` lifecycle function:
@@ -290,19 +290,19 @@ export default {
 
 ### Which tint applies
 
-- The first tint with a valid color wins, in the order plugins added them.
+- The first tint with a valid color wins, in the order the plugins added the tints.
 - Values that are not colors are skipped, including CSS-wide keywords such as `inherit`.
-- `var()` and `env()` values are skipped too: they cannot be checked before rendering, and an unresolved value would make the navigation transparent.
-- Without a valid tint, the navigation keeps its default colors.
+- `var()` and `env()` values are skipped too: Strapi cannot check these values before rendering, and an unresolved value would make the navigation transparent.
+- Without a valid tint, the navigation keeps the default colors.
 
 ### What gets tinted
 
-Core sets the color as the `--main-nav-tint` CSS custom property on the navigation, and mixes it into the theme's colors:
+Strapi sets the color as the `--main-nav-tint` CSS custom property on the navigation, and mixes the color into the theme's colors:
 
 - The background, the border, and the hover and active links get a light wash of the color.
 - Link icons get a darker shade.
-- Badges on links and the navigation text keep their own colors, so they stay readable in light and dark mode.
-- The mobile burger menu panel renders outside the navigation, so it is not tinted.
+- Badges on links and the navigation text are not tinted, so badges and text stay readable in light and dark mode.
+- The mobile burger menu panel renders outside the navigation, so the burger menu panel is not tinted.
 
 <ThemedImage
   alt="Main navigation tinted with a green color: the background and the active link get a green wash, next to the untinted home page"
