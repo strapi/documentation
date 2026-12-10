@@ -25,7 +25,7 @@ The `admin::form-extensions` service lets a plugin accept its own values on the 
 
 <Prerequisite />
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin sends their values under `plugins.<pluginId>` in the request body. Strapi hands them to the plugin and stores none of them, so the plugin's server part declares the values it accepts, checks them, and stores them. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin and server parts together.
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin sends their values under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing them. The plugin's server part declares which values the plugin accepts, checks these values, and stores them. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together.
 
 :::caution
 This API and its types are unstable: they can change in a minor release.
@@ -128,15 +128,17 @@ Each step receives an object with the following properties:
 
 | Property | Description |
 |----------|-------------|
-| `values` | The plugin's values, as returned by `schema`. `undefined` when the body has none. |
+| `values` | The plugin's values, as returned by `schema`.<br/>`undefined` when the request body has no values for the plugin. |
 | `data` | `beforeSave` only: the built-in values to check and save. |
-| `entityId` | On update, the id of the edited entity, in every step. On create, it is missing in `validate` and `beforeSave`, and `afterSave` receives the saved id. |
-| `user` | The admin user who sends the form. With an admin token, the token's owner. |
-| `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than its owner's. Check permissions with `ability.can(action)`, not with `user.roles`. |
+| `entityId` | <ul><li>On update, the id of the edited entity, in every step.</li><li>On create, `entityId` is missing in `validate` and `beforeSave`, and `afterSave` receives the id of the saved entity.</li></ul> |
+| `user` | The admin user who sends the form.<br/>With an admin token, the token's owner. |
+| `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than the permissions of the token's owner.<br/>Check permissions with `ability.can(action)`, not with `user.roles`. |
 
 ## Returning errors
 
-Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response, and their errors go under `plugins.<pluginId>`. For a `ValidationError`:
+Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response, and their errors go under `plugins.<pluginId>`.
+
+For instance, for a `ValidationError`:
 
 - Without field errors in its details, Strapi adds one at `plugins.<pluginId>`.
 - Field errors keep their message, and Strapi puts their path under `plugins.<pluginId>`: a path of `['teams']` becomes `plugins.<pluginId>.teams`.
