@@ -317,7 +317,7 @@ export default {
 The `pluginId` must match the parameter name declared on the server: the admin sends the value as `plugins.my-plugin`, and the server only accepts the plugin ids added with `unstable_addInputParams()`.
 
 ## Validation
-
+To validate that the new field works, do as follows:
 1. Restart the Strapi server and open the admin panel.
 2. Go to <Icon name="gear-six" /> _Settings > Administration panel > Users_ and edit a user. The _Team_ field shows at the end of the roles card.
 3. Type a team and save. Reload the page: the field shows the saved team.
