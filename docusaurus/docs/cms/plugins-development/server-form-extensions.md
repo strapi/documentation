@@ -1,7 +1,7 @@
 ---
 title: Server form extensions
 description: Check and save the values that plugin fields send with the role, user, and content API token forms, using the admin::form-extensions service.
-sidebar_label: Form extensions
+sidebar_label: Form extensions (server)
 pagination_prev: cms/plugins-development/extend-mcp-server
 pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
 displayed_sidebar: cmsSidebar
