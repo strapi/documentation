@@ -1,7 +1,7 @@
 ---
 title: Admin form extensions
 description: Add fields to the role, user, and content API token forms using the formFields.unstable_register() API.
-sidebar_label: Form extensions
+sidebar_label: Form extensions (admin panel)
 pagination_prev: cms/plugins-development/list-extensions
 pagination_next: cms/plugins-development/admin-localization
 displayed_sidebar: cmsSidebar
