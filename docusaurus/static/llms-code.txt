@@ -16423,9 +16423,46 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
 ```
 
 
-## Creating custom routers
-Description: In the following example, the custom routes file name is prefixed with 01- to make sure the route is reached before the core routes.
-(Source: https://docs.strapi.io/cms/backend-customization/routes#creating-custom-routers)
+## Documenting the response status for OpenAPI
+Description: The following example documents a custom route that creates a sub-resource and answers 201:
+(Source: https://docs.strapi.io/cms/backend-customization/routes#response-status)
+
+Language: JavaScript
+File path: ./src/api/restaurant/routes/custom-restaurant.js
+
+```js
+module.exports = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+```
+
+---
+Language: TypeScript
+File path: ./src/api/restaurant/routes/custom-restaurant.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+const config: Core.RouterConfig = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+
+export default config;
+```
 
 Language: JavaScript
 File path: ./src/api/restaurant/routes/01-custom-restaurant.js
@@ -25880,6 +25917,25 @@ The `PolicyError` class is a specific error designed to be used with [route poli
 | --- | --- | --- | --- |
 | `message` | `string` | The error message | `Policy Failed` |
 | `details` | `object` | Object to define additional details | `{}` |
+```
+
+---
+Language: JavaScript
+File path: N/A
+
+```
+
+</TabItem>
+
+</Tabs>
+
+:::tip
+For handling HTTP errors in the admin panel (e.g., in plugins making API requests), use the `isFetchError` utility and the `FetchError` class from Strapi's built-in fetch client. See [Admin Panel API: Fetch client > Error handling](/cms/plugins-development/admin-fetch-client#error-handling) for details.
+:::
+
+## Bootstrap validation errors
+
+Before building the database models, Strapi checks that every [dynamic zone](/cms/backend-customization/models#dynamic-zones) attribute lists only registered components. Boot stops if a dynamic zone references a component that is not registered, or if its `components` value is not an array:
 ```
 
 

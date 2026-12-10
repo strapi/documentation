@@ -10377,6 +10377,12 @@ The generated OpenAPI specification follows the [OpenAPI 3.1.0 standard](https:/
 
 <br/>
 
+### Response status codes
+
+Generated responses document a route's response schema under the `200` HTTP status by default. Core content-API routes document a different status where the handler sends one: `201` for `create` on collection types and for the users-permissions user registration route, and `204` with no content for `delete` on collection types and single types.
+
+To document a different status for your own routes, for example a custom route that answers `201`, set the `responseStatus` field on the route. See [Documenting the response status for OpenAPI](/cms/backend-customization/routes#response-status) for details and an example. A route that sets `responseStatus` without a `response` schema is documented with no content, the same way the core `204` routes are.
+
 The generated OpenAPI specification includes all available API endpoints in your Strapi application, and information about these endpoints, such as the following:
 
 - CRUD operations for all content types
@@ -20955,6 +20961,7 @@ Creating custom routers consists in creating a file that exports an array of obj
 | `path`                     | Path to reach, starting with a forward-leading slash (e.g. `/articles`)| `String` |
 | `handler`                  | Function to execute when the route is reached.<br/>Use the fully-qualified syntax `api::api-name.controllerName.actionName` (or `plugin::plugin-name.controllerName.actionName`). The short `<controllerName>.<actionName>` form for legacy projects also works. | `String` |
 | `config`<br /><br />_Optional_ | Configuration to handle [policies](#policies), [middlewares](#middlewares) and [public availability](#public-routes) for the route<br/><br/>           | `Object` |
+| `responseStatus`<br /><br/>_Optional_ | HTTP status documented as the success response for the route in the [generated OpenAPI specification](/cms/api/openapi) (e.g. `201`, `204`). Accepts an integer between `100` and `599`. It does not change the status code the handler actually sends. See [Documenting the response status for OpenAPI](#response-status). | `Integer` |
 
 <br/>
 
@@ -20963,6 +20970,42 @@ Dynamic routes can be created using parameters and regular expressions. These pa
 :::caution
 Routes files are loaded in alphabetical order. To load custom routes before core routes, make sure to name custom routes appropriately (e.g. `01-custom-routes.js` and `02-core-routes.js`).
 :::
+
+#### Documenting the response status for OpenAPI {#response-status}
+
+By default, Strapi documents a route's response schema under the `200` HTTP status in the [generated OpenAPI specification](/cms/api/openapi). Set the optional `responseStatus` field on a route to document a different status, for example `201` for a route whose handler answers "Created", or `204` for a route whose handler sends an empty body.
+
+The following example documents a custom route that creates a sub-resource and answers `201`:
+
+```js title="./src/api/restaurant/routes/custom-restaurant.js"
+module.exports = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+```
+
+```ts title="./src/api/restaurant/routes/custom-restaurant.ts"
+
+const config: Core.RouterConfig = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+
+```
+
+A route that sets `responseStatus` without a `response` schema is documented with no content under that status, as is the case for the core `delete` routes (`204`).
 
 :::info Controller handler naming reference
 The `handler` string acts as a pointer to the controller action that should run for the route. Strapi supports the following formats:
@@ -33868,6 +33911,29 @@ throw new errors.PolicyError('Something went wrong', { policy: 'my-policy' });
 For handling HTTP errors in the admin panel (e.g., in plugins making API requests), use the `isFetchError` utility and the `FetchError` class from Strapi's built-in fetch client. See [Admin Panel API: Fetch client > Error handling](/cms/plugins-development/admin-fetch-client#error-handling) for details.
 :::
 
+## Bootstrap validation errors
+
+Before building the database models, Strapi checks that every [dynamic zone](/cms/backend-customization/models#dynamic-zones) attribute lists only registered components. Boot stops if a dynamic zone references a component that is not registered, or if its `components` value is not an array:
+
+```
+Dynamic zone attribute "<attribute>" of "<content-type or component uid>" references an unknown component: "<component uid>"
+```
+
+```
+Dynamic zone attribute "<attribute>" of "<content-type or component uid>" must list its components in an array
+```
+
+This check only applies to dynamic zones. A `component` attribute already fails earlier, with a different message, when it points to a missing component.
+
+This usually happens after a schema file is edited by hand, for example after deleting or renaming a component file without updating the dynamic zones that reference it. The Content-Type Builder never produces this situation on its own.
+
+To fix the schema:
+
+1. Open the `schema.json` file of the content type or component named in the error message.
+2. Find the attribute named in the error message.
+3. Either remove the unknown component UID from its `components` array, or restore the missing component file under `src/components/<category>/<name>.json`.
+4. Restart the application.
+
 
 
 # FAQ
@@ -37832,7 +37898,7 @@ The Email feature can be extended via the installation and configuration of addi
 
 Providers add an extension to the core capabilities of the plugin, for example to use Amazon SES for emails instead of Sendmail.
 
-There are both official providers maintained by Strapi — discoverable via the [Marketplace](/cms/plugins/installing-plugins-via-marketplace) — and many community maintained providers available via [npm](https://www.npmjs.com/).
+There are both official providers maintained by Strapi (discoverable via the [Marketplace](/cms/plugins/installing-plugins-via-marketplace)) and many community maintained providers available via [npm](https://www.npmjs.com/).
 
 ##### Installing providers
 
@@ -37991,16 +38057,16 @@ The Email feature has an `email` [service](/cms/backend-customization/services) 
 
 To trigger an email in response to a user action add the `send()` function to a [controller](/cms/backend-customization/controllers) or [service](/cms/backend-customization/services). The send function has the following properties:
 
-| Property      | Type                          | Description                                                                                      |
-|---------------|-------------------------------|--------------------------------------------------------------------------------------------------|
-| `from`        | `string` (email address)      | Sender address. If not specified, uses `defaultFrom` from `plugins.js`.                          |
-| `to`          | `string` (email address)      | Recipient address. Required.                                                                     |
-| `cc`          | `string` (email address)      | Carbon copy recipients. Optional.                                                                |
-| `bcc`         | `string` (email address)      | Blind carbon copy recipients. Optional.                                                          |
-| `replyTo`     | `string` (email address)      | Reply-to address. If not specified, uses `defaultReplyTo` from `plugins.js`.                     |
-| `subject`     | `string`                      | Email subject. Required.                                                                         |
-| `text`        | `string`                      | Plain-text body. Either `text` or `html` is required.                                            |
-| `html`        | `string`                      | HTML body. Either `text` or `html` is required.                                                  |
+| Property      | Type                                        | Description                                                                                      |
+|---------------|----------------------------------------------|--------------------------------------------------------------------------------------------------|
+| `from`        | `string` or address object                   | Sender address. If not specified, uses `defaultFrom` from `plugins.js`.                          |
+| `to`          | `string`, address object, or array of either  | Recipient address(es). Required.                                                                 |
+| `cc`          | `string`, address object, or array of either  | Carbon copy recipient(s). Optional.                                                               |
+| `bcc`         | `string`, address object, or array of either  | Blind carbon copy recipient(s). Optional.                                                         |
+| `replyTo`     | `string`, address object, or array of either  | Reply-to address(es). If not specified, uses `defaultReplyTo` from `plugins.js`.                  |
+| `subject`     | `string`                                      | Email subject. Optional for an html-only send (`html` without `text`) or a template send (e.g. `templateId` + `dynamicTemplateData`).|
+| `text`        | `string`                                      | Plain-text body. Optional for an html-only send or a template send.                              |
+| `html`        | `string`                                      | HTML body. Optional for a plain-text or template send.                                            |
 | `attachments` | `object[]`                    | Array of attachment objects.                                                                     |
 | `headers`     | `object`                      | Custom SMTP headers, for example `{ 'X-Custom-Header': 'value' }`.                               |
 | `priority`    | `'high' \| 'normal' \| 'low'` | Email priority flag.                                                                             |
@@ -38011,8 +38077,12 @@ To trigger an email in response to a user action add the `send()` function to a 
 | `icalEvent`   | `object`                      | Calendar event invitation in iCalendar format. Attach with `{ method, content }`.                |
 | `dsn`         | `object`                      | Delivery Status Notification settings. Requests bounce or delivery confirmation reports.         |
 
+:::note Address object format
+An address object takes `{ name?, address }` (the shape the Nodemailer provider expects) or `{ name?, email }` (the shape the SendGrid provider expects). Unknown keys on the object are kept, so provider-specific fields still pass through.
+:::
+
 :::note When using the Nodemailer provider
-The Nodemailer provider uses an explicit allowlist for all `send()` fields. Unknown properties are silently dropped. For the complete list of supported fields — including `dkim`, `amp`, `raw`, `auth` (per-message OAuth2), and others — see the [provider README on npm](https://www.npmjs.com/package/@strapi/provider-email-nodemailer).
+The Nodemailer provider uses an explicit allowlist for all `send()` fields. Unknown properties are silently dropped. For the complete list of supported fields, including `dkim`, `amp`, `raw`, `auth` (per-message OAuth2), and others, see the [provider README on npm](https://www.npmjs.com/package/@strapi/provider-email-nodemailer).
 :::
 
 The following code example can be used in a controller or a service:
