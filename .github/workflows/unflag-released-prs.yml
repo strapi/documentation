@@ -147,7 +147,7 @@ jobs:
             fi
 
             SOURCE=$(jq -r --argjson n "$DOC_PR" '.[] | select(.number == $n) | .body' /tmp/flagged.json \
-              | grep -oE 'strapi/strapi/pull/[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
+              | grep -oE 'strapi/strapi(/pull/|#)[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
 
             if [ -z "$SOURCE" ]; then
               echo "  #$DOC_PR — no source PR in body, leaving untouched"
