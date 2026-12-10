@@ -87,7 +87,7 @@ Registering the same plugin id twice on a form throws. `Component` renders on a 
 |------|--------------|
 | `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. `value` is `undefined` until the component changes the value, including on edit: Strapi never sends plugin values back, so the component loads the saved values, for example from `entityId`. |
 | `onChange` | Sets the plugin's value. `onChange` only changes `plugins.<pluginId>`, so 2 plugins on the same form keep the values of both plugins. `onChange` stays the same function while the field is on screen, so `onChange` can be listed in an effect's dependencies. |
-| `disabled` | `true` when the form cannot be edited, for example without the update permission. |
+| `disabled` | `true` when the form cannot be edited, for example without the update permission or on a [read-only role](/cms/plugins-development/server-form-extensions#making-roles-read-only). |
 | `entityId` | The edited entity, `undefined` when the form creates an entity. `entityId` is also `undefined` on role duplicate: plugin values start empty. |
 | `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path (see [Showing server errors](#showing-server-errors)). |
 | `replacedFields` | The built-in fields the plugin replaces (see [Replacing a built-in field](#replacing-a-built-in-field)). Empty for a plugin that replaces none. |
