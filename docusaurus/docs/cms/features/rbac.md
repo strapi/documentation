@@ -92,7 +92,7 @@ It is accessible from *Administration panel > Roles* either after clicking on th
 It isn't possible to edit the permissions of the Super Admin role. All configurations are in read-only mode.
 :::
 
-A plugin can also make a role read-only (see [Making roles read-only](/cms/plugins-development/server-form-extensions#making-roles-read-only)). In the table, such a role has a view button <Icon name="eye" /> instead of the edit button, and no delete button. The edition interface of a read-only role shows the plugin's reason above the role's details and permissions, none of which can be changed.
+A plugin can also make a role read-only (see [Making roles read-only](/cms/plugins-development/server-form-extensions#making-roles-read-only)). In the table, such a role has a view button <Icon name="eye" /> instead of the edit button, and no delete button. The edition interface of a read-only role shows the plugin's reason above the role's details and permissions, none of which can be changed. Administrators who can create roles can still duplicate a read-only role with the duplicate button <Icon name="copy" /> to get an editable copy.
 
 #### Editing role's details
 
