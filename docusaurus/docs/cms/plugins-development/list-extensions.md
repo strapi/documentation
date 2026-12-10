@@ -14,7 +14,7 @@ tags:
 
 import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-admin-panel.md'
 
-# Settings list columns and filters
+# Admin Panel API: Settings list columns and filters
 
 <Tldr>
 

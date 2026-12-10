@@ -15,7 +15,7 @@ tags:
 
 import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-admin-panel.md'
 
-# Media Library extensions
+# Admin Panel API: Media Library extensions
 
 <Tldr>
 
