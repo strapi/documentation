@@ -30,7 +30,7 @@ Plugins can customize the admin panel's navigation sidebar and settings pages to
 
 ## Navigation sidebar (menu links)
 
-The navigation sidebar is the main menu on the left side of the admin panel. Plugins can add links to this sidebar using the `addMenuLink()` method in the `register` lifecycle function. To add a menu or a color tint at the bottom of the navigation sidebar instead, see [Main navigation extensions](/cms/plugins-development/main-nav-extensions).
+The navigation sidebar is the main menu on the left side of the admin panel. Plugins can add links to this sidebar using the `addMenuLink()` method in the `register` lifecycle function. To add a menu at the bottom of the navigation sidebar, or to tint the sidebar with a color, see [Main navigation extensions](/cms/plugins-development/main-nav-extensions).
 
 ### Adding a menu link
 
