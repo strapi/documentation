@@ -26,6 +26,20 @@ Logging: unless `--no-log` is passed, write this skill's report to the run log p
 
 Fetch with `gh pr view <num> --repo <REPO> --json title,body,files,labels`.
 
+## Step 1b: Look for existing docs PRs
+
+Look for strapi/documentation PRs that already cite this code PR, as a URL (`<REPO>/pull/<num>`) or a short reference (`<REPO>#<num>`):
+
+```bash
+gh pr list --repo strapi/documentation --state all --limit 200 --json number,title,state,url,body \
+  | jq -r --arg repo "<REPO>" --arg num "<num>" \
+    '.[] | select((.body // "") | test("\($repo)(/pull/|#)\($num)\\b")) | "#\(.number) \(.state) \(.title): \(.url)"'
+```
+
+The list only covers the 200 most recent docs PRs. For an older code PR, also run `gh pr list --repo strapi/documentation --state all --search "<num> in:body"`.
+
+Keep the matches for the report. Continue routing either way: an open docs PR changes what the user should do next, not where the change belongs.
+
 ## Step 2: Apply the migrated router prompt
 
 Read `../inki-references/prompts/router.md`. Use it as the system prompt over the PR data. Target `docs/cms/` for a `strapi/strapi` PR and `docs/cloud/` for a `strapi/cloud` PR.
@@ -42,4 +56,12 @@ Recommended docs targets:
   Template: <feature | plugin | guide | api | configuration | breaking-change>
 
 Suggested branch name: <prefix>/<slug>
+
+Existing docs PRs citing this PR:
+- Open:   #<num> "<title>": <url>
+- Merged: #<num> "<title>": <url>
+- Closed: #<num> "<title>": <url>
+(or "none")
 ```
+
+When an open docs PR cites this code PR, say so first in the report, above the docs targets, and recommend reviewing or extending that PR instead of opening a new one.

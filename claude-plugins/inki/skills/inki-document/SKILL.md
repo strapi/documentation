@@ -53,6 +53,7 @@ Invoke `/inki-research` on the subject (pass the brief's topic/keywords, or the 
 **Gate on the result before continuing:**
 
 - **If research concludes the subject is already documented** (an existing page covers it): **STOP.** Report the existing page path(s) from the research output and end the workflow. Do not chain into write. The user decides what to do next (they can run `/inki-review <path>` themselves to update the existing page). This stop happens even in `--non-interactive` mode: documenting a duplicate is never the intended outcome.
+- **If research finds an open strapi/documentation PR that already covers the subject** (for a code PR, an open docs PR that cites it; for a topic, an `IN PROGRESS` verdict): **STOP.** Report the open PR(s) and end the workflow, even in `--non-interactive` mode. The user decides whether to extend that PR or start a new one anyway. A merged or closed docs PR does not stop the workflow, but carry it into the brief.
 - **Otherwise:** the research output enriches the brief (gaps, related pages, routing). Carry the enriched brief forward.
 
 **Phase gate (skipped when `AUTO=true`):** show the research summary and ask whether to proceed to writing. On no, stop.
@@ -112,7 +113,7 @@ End with a one-block summary:
 
 ```
 Documented: <SUBJECT_LABEL>
-- Research:  <already-documented at <path> | gaps found, proceeded>
+- Research:  <already-documented at <path> | open docs PR #<num> | gaps found, proceeded>
 - Write:     <draft path>
 - Review:    <ROUNDS_RUN round(s); N issues fixed, M still open by severity>
 - Submit:    <branch> · <commit SHA> · <PR URL>
@@ -126,7 +127,7 @@ In a workflow stopped at a gate, show the summary up to the phase reached and st
 ## Rules
 
 - This skill never duplicates phase logic. It only resolves the subject, sequences phases, gates, and summarizes. The review fix loop is **not** implemented here: it belongs to `/inki-review` (Step 4 just invokes review with `--fix` and the round cap, and reads back the result). Each phase is run by **invoking its top-level skill** (`/inki-research`, `/inki-write`, `/inki-review`, `/inki-submit`), never by re-implementing that phase's steps inline. In particular, the submit phase MUST go through `/inki-submit` (which itself invokes `/inki-branch` / `/inki-commit` / `/inki-push` / `/inki-pr`); do NOT branch, commit, push, or open the PR with raw `git` / `gh` commands here, as that drops behavior the sub-skills own (e.g. the `/inki-pr` Vercel preview link). Read-only git/gh inspection is fine; mutating git/gh by hand in place of a phase skill is a defect.
-- Default is **gated**: pause between every phase (research→write, write→review, review→submit). `--non-interactive` (canonical), aliases `--auto-approve`, `--auto`, `--yes`, `-y`, `--no-questions-asked` (all equivalent) removes the pauses but never the "already documented → stop" guard, the protected-path guard, or the branch discipline.
+- Default is **gated**: pause between every phase (research→write, write→review, review→submit). `--non-interactive` (canonical), aliases `--auto-approve`, `--auto`, `--yes`, `-y`, `--no-questions-asked` (all equivalent) removes the pauses but never the "already documented → stop" and "open docs PR → stop" guards, the protected-path guard, or the branch discipline.
 - `--non-interactive` approves the review fix loop too: it makes `/inki-document` pass `--non-interactive` to `/inki-review`, so review applies fixes without confirming each round. This is safe here only because the draft was generated within this same run. A bare `/inki-review --fix` on existing human-authored content still shows each round's diff and confirms first (review's human-content guard); `--fix` is always required for review to write anything at all.
 - The fix loop runs at most `MAX_FIX_ROUNDS` times (default 3 here, `--max-review-fix-rounds <N>` / `--fix-rounds <N>` to change). The loop itself is enforced by `/inki-review`, which never loops unbounded; remaining findings are reported, not forced.
 - If any phase fails, stop. Do not skip a phase.

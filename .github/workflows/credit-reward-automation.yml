@@ -1,50 +1,84 @@
 name: Credit Reward Automation
 
-# pull_request_target so merged community PRs are credited without waiting for
-# a maintainer's approval. The job never runs the PR's code: it only reads its
-# commits with git. Every PR-controlled value (title, branch name) goes through
-# env vars, never through ${{ }} inside a script, to prevent shell injection.
+# Credits merged community PRs. Runs on the push a merge makes to main and
+# finds the merged PR from the pushed commit.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   call-webhook:
-    if: >
-      github.repository == 'strapi/documentation' && (
-      github.event.pull_request.merged == true &&
-      contains(github.event.pull_request.labels.*.name, 'contribution'))
+    if: github.repository == 'strapi/documentation'
     runs-on: ubuntu-latest
     steps:
-      - name: Debug context
+      - name: Find the merged community PR
+        id: pr
         env:
-          MERGED: ${{ github.event.pull_request.merged }}
-          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
         run: |
-          echo "merged=$MERGED"
-          echo "labels=$LABELS"
+          set -euo pipefail
+
+          # Only the PR whose merge produced this exact commit. A direct push to
+          # main matches nothing.
+          PR_JSON=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" \
+            | jq -c --arg sha "$SHA" '[.[] | select(.merged_at != null and .merge_commit_sha == $sha)] | first // empty')
+
+          if [ -z "$PR_JSON" ]; then
+            echo "No merged PR for $SHA, nothing to credit"
+            echo "credit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! jq -e '[.labels[].name] | index("contribution")' <<< "$PR_JSON" > /dev/null; then
+            echo "PR #$(jq -r '.number' <<< "$PR_JSON") is not labeled contribution, nothing to credit"
+            echo "credit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          {
+            echo "credit=true"
+            echo "number=$(jq -r '.number' <<< "$PR_JSON")"
+            echo "base_sha=$(jq -r '.base.sha' <<< "$PR_JSON")"
+            echo "base_ref=$(jq -r '.base.ref' <<< "$PR_JSON")"
+            echo "login=$(jq -r '.user.login' <<< "$PR_JSON")"
+            echo "title<<TITLE_EOF"
+            jq -r '.title' <<< "$PR_JSON"
+            echo "TITLE_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Debug context
+        if: steps.pr.outputs.credit == 'true'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          BASE_REF: ${{ steps.pr.outputs.base_ref }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          MERGE_SHA: ${{ github.sha }}
+        run: |
+          echo "pr=$PR_NUMBER"
           echo "base=$BASE_REF"
-          echo "head=$HEAD_REF"
+          echo "base_sha=$BASE_SHA"
           echo "merge_commit_sha=$MERGE_SHA"
 
       - name: Checkout repo (full history)
+        if: steps.pr.outputs.credit == 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
       - name: Determine first commit of PR branch
+        if: steps.pr.outputs.credit == 'true'
         id: first_commit
         shell: bash
+        env:
+          pr: ${{ steps.pr.outputs.number }}
+          base_sha: ${{ steps.pr.outputs.base_sha }}
         run: |
           set -euo pipefail
-          pr="${{ github.event.pull_request.number }}"
-          base_sha="${{ github.event.pull_request.base.sha }}"
 
           # 1) Ensure both sides exist locally
           git fetch --no-tags origin "refs/pull/${pr}/head:pr-${pr}"
@@ -68,6 +102,7 @@ jobs:
           echo "email=${email}" >> "$GITHUB_OUTPUT"
 
       - name: Debug email extraction
+        if: steps.pr.outputs.credit == 'true'
         env:
           FIRST_SHA: ${{ steps.first_commit.outputs.sha }}
           EMAIL: ${{ steps.first_commit.outputs.email }}
@@ -76,12 +111,14 @@ jobs:
           echo "Extracted email: $EMAIL"
 
       - name: Compute PR diff stats (files/lines)
+        if: steps.pr.outputs.credit == 'true'
         id: pr_stats
         shell: bash
+        env:
+          pr: ${{ steps.pr.outputs.number }}
+          base_sha: ${{ steps.pr.outputs.base_sha }}
         run: |
           set -euo pipefail
-          pr="${{ github.event.pull_request.number }}"
-          base_sha="${{ github.event.pull_request.base.sha }}"
 
           # Make sure refs exist (already done earlier, but harmless if repeated)
           git fetch --no-tags origin "refs/pull/${pr}/head:pr-${pr}" || true
@@ -109,11 +146,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Call webhook
+        if: steps.pr.outputs.credit == 'true'
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          LOGIN: ${{ github.event.pull_request.user.login }}
+          WEBHOOK_URL: ${{ secrets.CREDIT_REWARD_WEBHOOK_URL }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          TITLE: ${{ steps.pr.outputs.title }}
+          BASE_REF: ${{ steps.pr.outputs.base_ref }}
+          LOGIN: ${{ steps.pr.outputs.login }}
           EMAIL: ${{ steps.first_commit.outputs.email }}
           FILES_CHANGED: ${{ steps.pr_stats.outputs.files_changed }}
           FILES_ADDED: ${{ steps.pr_stats.outputs.files_added }}
@@ -122,6 +161,13 @@ jobs:
           LINES_DELETED: ${{ steps.pr_stats.outputs.lines_deleted }}
           LINES_CHANGED: ${{ steps.pr_stats.outputs.lines_changed }}
         run: |
+          set -euo pipefail
+
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::error::CREDIT_REWARD_WEBHOOK_URL is not set, PR #$PR_NUMBER was not credited"
+            exit 1
+          fi
+
           # jq builds the JSON so quotes or newlines in the title stay data.
           jq -n \
             --arg pr_number "$PR_NUMBER" \
@@ -136,6 +182,6 @@ jobs:
             --arg lines_deleted "$LINES_DELETED" \
             --arg lines_changed "$LINES_CHANGED" \
             '$ARGS.named' \
-          | curl -X POST "https://hooks.zapier.com/hooks/catch/1615118/uh44k4y/" \
+          | curl -sS --fail -X POST "$WEBHOOK_URL" \
               -H "Content-Type: application/json" \
               --data-binary @-

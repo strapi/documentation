@@ -153,6 +153,12 @@ The generated OpenAPI specification follows the <ExternalLink to="https://spec.o
 
 <br/>
 
+### Response status codes
+
+Generated responses document a route's response schema under the `200` HTTP status by default. Core content-API routes document a different status where the handler sends one: `201` for `create` on collection types and for the users-permissions user registration route, and `204` with no content for `delete` on collection types and single types.
+
+To document a different status for your own routes, for example a custom route that answers `201`, set the `responseStatus` field on the route. See [Documenting the response status for OpenAPI](/cms/backend-customization/routes#response-status) for details and an example. A route that sets `responseStatus` without a `response` schema is documented with no content, the same way the core `204` routes are.
+
 The generated OpenAPI specification includes all available API endpoints in your Strapi application, and information about these endpoints, such as the following:
 
 - CRUD operations for all content types
