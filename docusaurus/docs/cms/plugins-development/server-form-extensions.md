@@ -169,7 +169,7 @@ The steps are the following:
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
-## Where form extensions run
+## Where input parameters run
 
 Input parameters are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
