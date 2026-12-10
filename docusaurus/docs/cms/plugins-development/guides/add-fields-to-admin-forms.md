@@ -91,7 +91,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 </TabItem>
 </Tabs>
 
-A team longer than 50 characters now gets a 400 response, with the error at `plugins.my-plugin.team`. To see when `schema`, `afterSave`, and the other steps run during a save, see [Save order](/cms/plugins-development/server-form-extensions#save-order).
+A team longer than 50 characters now gets a 400 response, with the error at `plugins.my-plugin.team`. To see when `schema`, `afterSave`, and the other steps run during a save, see [Handling a save](/cms/plugins-development/server-form-extensions#handling-a-save).
 
 ## Expose the saved value
 

@@ -147,7 +147,7 @@ The admin panel shows these errors on the plugin's field, as the `error` prop of
 
 Other Strapi errors answer as errors do in any controller, not under `plugins.<pluginId>`, so the admin panel does not show these errors on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
 
-## Save order
+## Handling a save
 
 On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
@@ -169,7 +169,7 @@ The steps are the following:
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
-## Where input parameters run
+## Running input parameters on form saves only
 
 Input parameters are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
@@ -242,7 +242,7 @@ A plugin that needs database data for the check should query the database once p
 
 - `GET /admin/roles` and `GET /admin/roles/:id` add `readOnly: true` and `readOnlyReason` to the roles that have a reason. Roles without a reason are returned unchanged.
 - Strapi refuses `PUT /admin/roles/:id`, `PUT /admin/roles/:id/permissions`, `DELETE /admin/roles/:id`, and `POST /admin/roles/batch-delete` for a read-only role, with a 400 response whose error message is the reason.
-- The read-only check runs after the checks that Strapi always runs on the role first: on update, that the role exists and is not the Super Admin role (see [Save order](#save-order)), and on delete, the usual delete checks, such as roles still assigned to users. Editing the Super Admin role still answers with the Super Admin error.
+- The read-only check runs after the checks that Strapi always runs on the role first: on update, that the role exists and is not the Super Admin role (see [Handling a save](#handling-a-save)), and on delete, the usual delete checks, such as roles still assigned to users. Editing the Super Admin role still answers with the Super Admin error.
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
