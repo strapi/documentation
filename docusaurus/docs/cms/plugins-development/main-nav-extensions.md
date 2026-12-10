@@ -234,8 +234,8 @@ export const ContextTint = () => {
 </TabItem>
 </Tabs>
 
-:::note
-Import `unstable_MainNavTint` from `@strapi/strapi/admin`, as above. A plugin built with the [Plugin SDK](/cms/plugins-development/plugin-sdk) bundles any package it does not declare as a dependency, so importing from `@strapi/admin/strapi-admin` puts a second copy of the admin panel code in the plugin, and the tint never reaches the navigation.
+:::caution
+Import `unstable_MainNavTint` and `unstable_MainNavMenu` from `@strapi/strapi/admin`, as above. A plugin built with the [Plugin SDK](/cms/plugins-development/plugin-sdk) bundles any package it does not declare as a dependency. Importing them from `@strapi/admin/strapi-admin` puts a second copy of the admin panel code in the plugin, and the tint never reaches the navigation.
 :::
 
 Then add the tint with `app.unstable_addMainNavTint()` in the plugin's `register` lifecycle function:
