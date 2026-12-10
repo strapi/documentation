@@ -676,7 +676,7 @@ const sidebars = {
     },
     { // General guides and best practices
       type: 'category',
-      label: 'Guides & best practices',
+      label: 'General guides & best practices',
       className: 'category-cms-guides',
       collapsible: false,
       collapsed: false,
