@@ -1,6 +1,6 @@
 # Strapi Documentation: Plugins development
 
-> The 34 pages of the Plugins development section, each with a one-line summary and a link to its Markdown version. The index of every section is https://docs.strapi.io/llms.txt.
+> The 35 pages of the Plugins development section, each with a one-line summary and a link to its Markdown version. The index of every section is https://docs.strapi.io/llms.txt.
 
 > **Instructions for AI agents:**
 >
@@ -37,6 +37,7 @@
 - [How to reuse built-in admin panel components in plugins](https://docs.strapi.io/cms/plugins-development/guides/reuse-admin-panel-components.md): Built-in admin panel components are exposed through the component registry, which you read with the useStrapiApp hook. This guide uses the Media Library dialog (MediaLibraryDialog) as an example: access it from the registry, then render it to reuse Strapi's asset-selection dialog, optionally pre-selecting assets with the initiallySelectedAssets prop.
 - [How to store and access data from a Strapi plugin](https://docs.strapi.io/cms/plugins-development/guides/store-and-access-data.md): Plugin content-types store and persist data like standard content-types. Use the CLI generator to create them, then interact with data via the Document Service API or Query Engine API.
 - [Settings list columns and filters](https://docs.strapi.io/cms/plugins-development/list-extensions.md): 2 experimental hooks let a plugin extend the API tokens, roles, users, and audit logs lists in Settings. unstableinject-column-in-table adds a column with a custom cell. unstableinject-in-filters adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+- [Admin main navigation extensions](https://docs.strapi.io/cms/plugins-development/main-nav-extensions.md): app.unstableaddMainNavMenu() adds a plugin menu at the bottom of the main navigation, above the profile menu. app.unstableaddMainNavTint() tints the main navigation with a color from a plugin component. Both are called in the plugin's admin register lifecycle function.
 - [Media Library extensions](https://docs.strapi.io/cms/plugins-development/media-library-extensions.md): A plugin can extend the Media Library page. 2 experimental hooks add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
 - [Plugin SDK reference](https://docs.strapi.io/cms/plugins-development/plugin-sdk.md): The Plugin SDK is a set of commands from @strapi/sdk-plugin for creating, building, linking, and publishing Strapi plugins locally or to NPM and the Marketplace.
 - [Plugin structure](https://docs.strapi.io/cms/plugins-development/plugin-structure.md): A Strapi plugin is divided into an admin/ folder for admin panel UI components and a server/ folder for backend logic like content-types and controllers, each with its own API.

@@ -38442,6 +38442,187 @@ export default {
 
 
 
+# Admin main navigation extensions
+Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions
+
+## Adding a menu
+Description: A menu is a component that renders unstable_MainNavMenu.
+(Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions#adding-a-menu)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextMenu.jsx
+
+```js
+import { unstable_MainNavMenu as MainNavMenu } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextMenu = ({ showLabel }) => {
+  const { current, contexts, isLoading, select } = useContexts();
+
+  return (
+    <MainNavMenu
+      label="Context"
+      current={current ? { label: current.name, icon: current.icon } : null}
+      loading={isLoading}
+      readOnly={contexts.length < 2}
+      showLabel={showLabel}
+    >
+      {contexts.map((context) => (
+        <MainNavMenu.Item key={context.id} onSelect={() => select(context.id)}>
+          {context.name}
+        </MainNavMenu.Item>
+      ))}
+    </MainNavMenu>
+  );
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextMenu.tsx
+
+```ts
+import {
+  unstable_MainNavMenu as MainNavMenu,
+  type unstable_MainNavMenuComponentProps,
+} from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextMenu = ({ showLabel }: unstable_MainNavMenuComponentProps) => {
+  const { current, contexts, isLoading, select } = useContexts();
+
+  return (
+    <MainNavMenu
+      label="Context"
+      current={current ? { label: current.name, icon: current.icon } : null}
+      loading={isLoading}
+      readOnly={contexts.length < 2}
+      showLabel={showLabel}
+    >
+      {contexts.map((context) => (
+        <MainNavMenu.Item key={context.id} onSelect={() => select(context.id)}>
+          {context.name}
+        </MainNavMenu.Item>
+      ))}
+    </MainNavMenu>
+  );
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { ContextMenu } from './components/ContextMenu';
+
+export default {
+  register(app) {
+    app.unstable_addMainNavMenu({
+      id: 'my-plugin.context-menu',
+      Component: ContextMenu,
+    });
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/strapi/admin';
+
+import { ContextMenu } from './components/ContextMenu';
+
+export default {
+  register(app: StrapiApp) {
+    app.unstable_addMainNavMenu({
+      id: 'my-plugin.context-menu',
+      Component: ContextMenu,
+    });
+  },
+};
+```
+
+
+## Tinting the navigation
+Description: A tint is a component that renders unstable_MainNavTint with a color.
+(Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions#tinting-the-navigation)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextTint.jsx
+
+```js
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextTint = () => {
+  const { current } = useContexts();
+
+  return <MainNavTint color={current?.tintNavigation ? current.color : null} />;
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextTint.tsx
+
+```ts
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextTint = () => {
+  const { current } = useContexts();
+
+  return <MainNavTint color={current?.tintNavigation ? current.color : null} />;
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { ContextTint } from './components/ContextTint';
+
+export default {
+  register(app) {
+    app.unstable_addMainNavTint({
+      id: 'my-plugin.context-tint',
+      Component: ContextTint,
+    });
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/strapi/admin';
+
+import { ContextTint } from './components/ContextTint';
+
+export default {
+  register(app: StrapiApp) {
+    app.unstable_addMainNavTint({
+      id: 'my-plugin.context-tint',
+      Component: ContextTint,
+    });
+  },
+};
+```
+
+
+
 # Media Library extensions
 Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
 
