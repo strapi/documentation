@@ -170,23 +170,23 @@ export default {
 
 `unstable_addMainNavMenu()` takes an object with the following properties, both required:
 
-| Parameter   | Type                                          | Description |
-| ----------- | --------------------------------------------- | ----------- |
-| `id`        | String                                        | Unique id for the menu. Registering the same id twice, or registering a menu after the admin panel has rendered, throws an error. |
-| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu.<br/>Receives `showLabel`, `true` in the mobile burger menu.<br/>Rendering `null` hides the menu, for example for users who should not see the menu. |
+| Parameter | Type | Description | Default |
+| --- | --- | --- | --- |
+| `id` | String | Unique id for the menu. Registering the same id twice, or registering a menu after the admin panel has rendered, throws an error. | - |
+| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu.<br/>Receives `showLabel`, `true` in the mobile burger menu.<br/>Rendering `null` hides the menu, for example for users who should not see the menu. | - |
 
 ### `unstable_MainNavMenu` props
 
 `unstable_MainNavMenu` draws the menu like the profile menu, so every plugin menu looks the same. `unstable_MainNavMenu` accepts the following props:
 
-| Prop        | Type                                               | Description |
-| ----------- | -------------------------------------------------- | ----------- |
-| `label`     | String                                             | Name of the menu, shown before the current value in the tooltip and used in the accessible name, for example "Context: My item". |
-| `current`   | `{ label: string, icon: React.ReactNode } \| null` | The current value. `null` hides the menu. |
-| `loading`   | Boolean, default `false`                           | Shows a round placeholder instead of the menu, for example while the data first loads. |
-| `readOnly`  | Boolean, default `false`                           | Shows the current value without a menu, for example when there is nothing to switch to. |
-| `showLabel` | Boolean                                            | The `showLabel` prop the menu component receives. Shows the name next to the icon instead of in a tooltip. |
-| `children`  | React.ReactNode                                    | Optional. `MainNavMenu.Item`, `MainNavMenu.Label`, and `MainNavMenu.Separator`: the design system `Menu` parts, re-exported so a plugin imports these parts from a single place. |
+| Prop | Type | Description | Default |
+| --- | --- | --- | --- |
+| `label` | String | Name of the menu, shown before the current value in the tooltip and used in the accessible name, for example "Context: My item". | - |
+| `current` | `{ label: string, icon: React.ReactNode } \| null` | The current value. `null` hides the menu. | - |
+| `loading` | Boolean | Shows a round placeholder instead of the menu, for example while the data first loads. | `false` |
+| `readOnly` | Boolean | Shows the current value without a menu, for example when there is nothing to switch to. | `false` |
+| `showLabel` | Boolean | The `showLabel` prop the menu component receives. Shows the name next to the icon instead of in a tooltip. | - |
+| `children` | React.ReactNode | Optional. `MainNavMenu.Item`, `MainNavMenu.Label`, and `MainNavMenu.Separator`: the design system `Menu` parts, re-exported so a plugin imports these parts from a single place. | - |
 
 Selecting a `MainNavMenu.Item` closes the mobile menu, unless the `onSelect` handler of the item calls `event.preventDefault()`.
 
@@ -282,10 +282,10 @@ export default {
 
 `unstable_addMainNavTint()` takes an object with the following properties, both required:
 
-| Parameter   | Type                  | Description |
-| ----------- | --------------------- | ----------- |
-| `id`        | String                | Unique id for the tint. Registering the same id twice, or registering a tint after the admin panel has rendered, throws an error. |
-| `Component` | `React.ComponentType` | Renders one `unstable_MainNavTint` with a CSS color value, or `null`. |
+| Parameter | Type | Description | Default |
+| --- | --- | --- | --- |
+| `id` | String | Unique id for the tint. Registering the same id twice, or registering a tint after the admin panel has rendered, throws an error. | - |
+| `Component` | `React.ComponentType` | Renders one `unstable_MainNavTint` with a CSS color value, or `null`. | - |
 
 `unstable_MainNavTint` takes a single `color` prop: a CSS color value such as `#2e5e3a` or `rgb(46 94 58)`, or `null` for no tint.
 
