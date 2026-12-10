@@ -234,7 +234,34 @@ You can pass any of the following attributes to `fields`. Required attributes ha
 | `provider_metadata` | `json` | No |
 | `focalPoint` | `json` | No |
 
-The following example returns only the `url` of the `file` media field of a `shared.media` component in the `blocks` [dynamic zone](#components--dynamic-zones):
+In the following example, the Article content-type has a `blocks` [dynamic zone](#components--dynamic-zones) that accepts several components, including `shared.media`:
+
+```json title="src/api/article/content-types/article/schema.json"
+{
+  "attributes": {
+    "blocks": {
+      "type": "dynamiczone",
+      "components": ["shared.media", "shared.quote", "shared.rich-text", "shared.slider"]
+    }
+  }
+}
+```
+
+The `shared.media` component holds a single media field named `file`:
+
+```json title="src/components/shared/media.json"
+{
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files", "videos"]
+    }
+  }
+}
+```
+
+The query returns only the `url` of the `file` media field, for the `shared.media` items of the `blocks` dynamic zone:
 
 <Endpoint
   kind="js"
