@@ -35,7 +35,7 @@ This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. Th
 
 ## Accept the value on the server
 
-The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores the team in the plugin store once Strapi has saved the user:
+The server refuses values that no plugin declared, so start with the server part (see [Form extensions (server)](/cms/plugins-development/server-form-extensions) for more details). In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores the team in the plugin store once Strapi has saved the user:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
