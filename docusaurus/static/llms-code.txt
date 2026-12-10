@@ -3929,6 +3929,30 @@ File path: N/A
 ```
 
 
+## discardDraft() for locale versions
+Description: If none of the requested locales has a published version, for example a single locale that was never published, discardDraft() throws a ValidationError and changes nothing.
+(Source: https://docs.strapi.io/cms/api/document-service/locale#discard-draft)
+
+Language: JavaScript
+File path: N/A
+
+```js
+// The 'en' locale was published, the 'fr' locale is draft-only
+const { entries } = await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: '*',
+});
+// entries only lists the rebuilt 'en' locale, the 'fr' draft is not rebuilt
+
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore in fr"
+// error.details.locales is ['fr']
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: 'fr',
+});
+```
+
+
 ## Discard draft for a locale version
 Description: id="discard-draft-locale" kind="js" path="strapi.documents().discardDraft()" title="Discard draft for a locale version" description="Pass a locale to discardDraft() to discard draft data for that specific locale version.">
 (Source: https://docs.strapi.io/cms/api/document-service/locale#discard-draft-for-a-locale-version)
@@ -9159,6 +9183,21 @@ const response = await fetch(
     },
   }
 );
+```
+
+Language: JSON
+File path: N/A
+
+```json
+{
+  "data": null,
+  "error": {
+    "status": 400,
+    "name": "ValidationError",
+    "message": "Cannot delete only the draft of a document.",
+    "details": {}
+  }
+}
 ```
 
 
@@ -18222,6 +18261,13 @@ File path: N/A
 ```bash
 
 strapi admin:create-user --firstname=Kai --lastname=Doe --email=chef@strapi.io --password=Gourmet1234
+```
+
+Language: Bash
+File path: N/A
+
+```bash
+printf '%s\n' "$ADMIN_PASSWORD" | strapi admin:create-user --firstname=Kai --email=chef@strapi.io --password-stdin
 ```
 
 
@@ -30407,6 +30453,21 @@ File path: N/A
 ```
 
 
+## Creating the first administrator
+Description: To create the first administrator in the same run, pass --admin-email and a password.
+(Source: https://docs.strapi.io/cms/installation/cli#creating-the-first-administrator)
+
+Language: Bash
+File path: N/A
+
+```bash
+npx create-strapi@latest my-project --non-interactive \
+  --admin-email=kai@example.com \
+  --admin-password='Gourmet1234' \
+  --admin-firstname=Kai
+```
+
+
 ## Running Strapi
 Description: Code example from "Running Strapi"
 (Source: https://docs.strapi.io/cms/installation/cli#running-strapi)
@@ -37917,6 +37978,266 @@ export default {
       })
     );
   },
+};
+```
+
+
+
+# Media Library extensions
+Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
+
+## Adding a column
+Description: The core headers, in order: name, createdAt, updatedAt, size, and actions.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#adding-a-column)
+
+Language: JavaScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.jsx
+
+```js
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ displayedHeaders }) => {
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => <TeamChip item={item} />,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.tsx
+
+```ts
+import type { unstable_InjectMediaLibraryColumnsArgs as InjectMediaLibraryColumnsArgs } from '@strapi/upload/strapi-admin';
+
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ displayedHeaders }: InjectMediaLibraryColumnsArgs) => {
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => <TeamChip item={item} />,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+
+## Adding a filter
+Description: The Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters hook receives { displayedFilters }, empty without a plugin, and returns it.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#adding-a-filter)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_InjectMediaLibraryFiltersArgs as InjectMediaLibraryFiltersArgs } from '@strapi/upload/strapi-admin';
+
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }: InjectMediaLibraryFiltersArgs) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+
+## Marking files and folders as read-only
+Description: To flag the items, add a middleware to these 5 routes from the plugin's server register, which runs before the upload routes are registered, as for a filter.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#marking-files-and-folders-as-read-only)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+module.exports = ({ strapi }) => {
+  const flag = (item) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const items = ctx.body.results ?? ctx.body.data ?? ctx.body;
+    [].concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+type MediaLibraryItem = {
+  readOnly?: boolean;
+  readOnlyReason?: string;
+  children?: unknown;
+};
+
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  const flag = (item: MediaLibraryItem) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems: Core.MiddlewareHandler = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const body = ctx.body as { results?: unknown; data?: unknown };
+    const items = (body.results ?? body.data ?? body) as MediaLibraryItem | MediaLibraryItem[];
+    ([] as MediaLibraryItem[]).concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes as Record<string, Core.Router>;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler as string))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
 };
 ```
 

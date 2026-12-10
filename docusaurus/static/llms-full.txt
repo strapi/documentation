@@ -5083,6 +5083,10 @@ It's not recommended to update repeatable components by reusing published compon
 
 Syntax: `delete(parameters: Params): Promise<{ documentId: ID, entries: Document[] }>`
 
+:::note Deleting only the draft
+`delete()` removes both the draft and published versions of the targeted locales. On a content-type with Draft & Publish enabled, passing `status: 'draft'` throws a `ValidationError` (`Cannot delete only the draft of a document.`) and deletes nothing. To remove only the published version, use [`unpublish()`](#unpublish). To reset the draft to the published version, use [`discardDraft()`](#discarddraft). On content-types without Draft & Publish, `status` is ignored.
+:::
+
 #### GET strapi.documents().delete() — delete()
 
 Delete a document or a specific locale version. If no locale parameter is passed, delete() only deletes the default locale version of a document. This deletes both the draft and published versions.
@@ -5186,6 +5190,10 @@ await strapi.documents('api::restaurant.restaurant').unpublish({
 ### `discardDraft()`
 
 Syntax: `discardDraft(parameters: Params): Promise<{ documentId: ID, entries: Document[] }>`
+
+:::note Documents without a published version
+`discardDraft()` rebuilds the draft from the published version. If none of the requested locales has a published version, it throws a `ValidationError` (`Cannot discard the draft: the document has no published version to restore`) and changes nothing. With several locales, for example `locale: '*'`, locales without a published version keep their draft, and `entries` only lists the rebuilt locales. A call that matches no version at all returns an empty `entries` array and does not throw. See the [locale docs](/cms/api/document-service/locale#discard-draft).
+:::
 
 #### GET strapi.documents().discardDraft() — discardDraft()
 
@@ -6078,7 +6086,7 @@ await strapi.documents('api::restaurant.restaurant').update({
 
 ## `delete()` locale versions {#delete}
 
-Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. This always deletes both the draft and published versions of the targeted locales: the `status` parameter does not limit the deletion.
+Use the `locale` parameter with the [`delete()` method](/cms/api/document-service#delete) of the Document Service API to delete only some locales. This always deletes both the draft and published versions of the targeted locales. The `status` parameter cannot limit the deletion to drafts: on a content-type with Draft & Publish enabled, `status: 'draft'` throws a `ValidationError` and deletes nothing.
 
 ### Delete a locale version
 
@@ -6251,7 +6259,27 @@ const document = await strapi.documents('api::article.article').unpublish({
 
 ## `discardDraft()` for locale versions {#discard-draft}
 
-To discard draft data only for some locales versions of a document with the [`discardDraft()` method](/cms/api/document-service#discarddraft) of the Document Service API, pass `locale` as a parameter:
+To discard draft data only for some locales versions of a document with the [`discardDraft()` method](/cms/api/document-service#discarddraft) of the Document Service API, pass `locale` as a parameter.
+
+A locale without a published version keeps its draft. With `locale: '*'` or a list of locales, only the locales that have a published version are rebuilt and listed in `entries`. The draft-only locales keep their localized content, but still receive the non-localized fields of the rebuilt draft, as after any update to one locale.
+
+If none of the requested locales has a published version, for example a single locale that was never published, `discardDraft()` throws a `ValidationError` and changes nothing. The error message ends with the requested locales that have a draft, which `details.locales` also lists:
+
+```js
+// The 'en' locale was published, the 'fr' locale is draft-only
+const { entries } = await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: '*',
+});
+// entries only lists the rebuilt 'en' locale, the 'fr' draft is not rebuilt
+
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore in fr"
+// error.details.locales is ['fr']
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: 'fr',
+});
+```
 
 ### Discard draft for a locale version
 
@@ -12054,6 +12082,19 @@ const response = await fetch(
 ```
 
 `DELETE` requests only send a `204` HTTP status code on success and do not return any data in the response body.
+On a content-type with Draft & Publish enabled, `DELETE` with `?status=draft` is rejected and nothing is deleted, because deleting removes both the draft and published versions.
+
+```json
+{
+  "data": null,
+  "error": {
+    "status": 400,
+    "name": "ValidationError",
+    "message": "Cannot delete only the draft of a document.",
+    "details": {}
+  }
+}
+```
 
 :::tip Performance best practices
 For production applications, be intentional about data fetching: use explicit population, limit population depth, and centralize population logic in route middlewares. See [Building High-Performance Strapi Applications](https://strapi.io/blog/building-high-performance-strapi-applications-common-pitfalls-and-best-practices) on the Strapi blog for a comprehensive guide.
@@ -23308,15 +23349,28 @@ Administrator's first name, last name, email, and password can be:
 strapi admin:create-user --firstname=Kai --lastname=Doe --email=chef@strapi.io --password=Gourmet1234
 ```
 
+To keep the password out of the process list, pass it on stdin with `--password-stdin`. The command reads all of stdin as the password, and removes one line break at the end:
+
+```bash
+printf '%s\n' "$ADMIN_PASSWORD" | strapi admin:create-user --firstname=Kai --email=chef@strapi.io --password-stdin
+```
+
 **Options**
 
-| Option          | Type   | Description                        | Required |
-| --------------- | ------ | ---------------------------------- | -------- |
-| -f, --firstname | string | The administrator's first name     | Yes      |
-| -l, --lastname  | string | The administrator's last name      | No       |
-| -e, --email     | string | The administrator's email          | Yes      |
-| -p, --password  | string | New password for the administrator | No       |
-| -h, --help      |        | display help for command           | No       |
+| Option           | Type    | Description                        | Required |
+| ---------------- | ------- | ---------------------------------- | -------- |
+| -f, --firstname  | string  | The administrator's first name     | Yes      |
+| -l, --lastname   | string  | The administrator's last name      | No       |
+| -e, --email      | string  | The administrator's email          | Yes      |
+| -p, --password   | string  | New password for the administrator | No       |
+| --password-stdin | boolean | Read the password from stdin. You cannot combine it with `--password`. | No       |
+| -h, --help       |         | display help for command           | No       |
+
+The password needs 8 characters or more, with a lowercase letter, an uppercase letter, and a number. It must not contain line breaks or other control characters.
+
+:::tip
+To create the first administrator when you create a project, use the [`--admin-email` option of the installation CLI](/cms/installation/cli#creating-the-first-administrator).
+:::
 
 ### `strapi admin:reset-user-password`
 
@@ -39049,6 +39103,10 @@ The Media Library is organized in the following areas:
 
 Each folder and asset in the list has a checkbox to select it (see [selecting items](#selecting-items)) and a  button (see [using the item actions menu](#item-actions)). The Media Library calls a folder or an asset an _item_, and several controls use that word.
 
+:::tip
+A plugin can lock some assets and folders: they show a lock icon, their checkbox is disabled, and hovering the lock shows why. See [Media Library extensions](/cms/plugins-development/media-library-extensions#marking-files-and-folders-as-read-only).
+:::
+
 <details>
 <summary>What changed from the previous Media Library:</summary>
 
@@ -42961,6 +43019,9 @@ The above installation guide only covers the basic installation option using the
 | `--non-interactive`                 | Skip all interactive prompts and use defaults (TypeScript, install dependencies, initialize git, SQLite database, no example data). The `<directory>` argument is required when using this flag. The CLI also switches to this mode on its own in some cases, see [Automatic non-interactive mode](#automatic-non-interactive-mode).            |
 | `--interactive`                     | Show the interactive prompts even in a CI environment or without a terminal. You cannot combine `--interactive` with `--non-interactive`.                                                                                                        |
 | `--agent <name>`                    | Name the coding agent that runs the command, for anonymous [usage information](/cms/usage-information). You can also set the `STRAPI_AGENT` environment variable instead. If both are set, `--agent` is used. |
+| `--admin-email <email>`             | Create the first administrator with this email. Requires `--admin-password` or the `STRAPI_INITIAL_ADMIN_PASSWORD` environment variable. See [Creating the first administrator](#creating-the-first-administrator). |
+| `--admin-password <password>`       | Password of the first administrator. Requires `--admin-email`. |
+| `--admin-firstname <first name>`    | First name of the first administrator. Requires `--admin-email`. Defaults to `Admin`. |
 | `--skip-db`                         | Skip all database-related prompts and create a project with the default (SQLite) database                                                                                                                                                       |
 | `--template <template-name-or-url>` | Create the application based on a given template.<br/>Additional options for templates are available, see the [templates documentation](/cms/templates) for details.                                                                            |
 | `--dbclient <dbclient>`             | Define the database client to use by replacing `<dbclient>` in the command by one of the these values:<ul><li>`sqlite` for a SQLite database (default)</li><li>`postgres` for a PostgreSQL database</li><li>`mysql` for a MySQL database</li></ul> |
@@ -42981,7 +43042,8 @@ The above installation guide only covers the basic installation option using the
   * `--ts` or `--js` with `--template`,
   * `--example` with `--template`,
   * more than one of `--use-npm`, `--use-pnpm`, and `--use-yarn`,
-  * `--quickstart` or `--non-interactive` without a `<directory>` argument.
+  * `--quickstart` or `--non-interactive` without a `<directory>` argument,
+  * `--admin-email` with `--no-install`, or `--admin-email` when you answer "no" to the install prompt.
 * The `--enable-ab-tests`, `--no-enable-ab-tests`, and `--skip-cloud` options are still accepted so that existing scripts keep working, but they have no effect. The CLI no longer asks you to log in to Strapi Cloud.
 * For additional information about database configuration, please refer to the [database configuration documentation](/cms/configurations/database).
 * Experimental Strapi versions are released every Tuesday through Saturday at midnight GMT. You can create a new Strapi application based on the latest experimental release using `npx create-strapi@experimental`. Please use these experimental builds at your own risk. It is not recommended to use them in production.
@@ -42997,6 +43059,39 @@ The CLI switches to non-interactive mode on its own, even without the `--non-int
 In both cases, the CLI logs the reason and uses your flags and the default values for the other options, the same as with `--non-interactive`. The `<directory>` argument is then required.
 
 Use `--interactive` to keep the prompts in a CI environment or without a terminal. You cannot combine `--interactive` with `--non-interactive`.
+
+### Creating the first administrator
+
+The CLI never asks for an administrator. By default, it creates the project without one, and prints the `strapi admin:create-user` command to create it. You can also create the first administrator in the browser, the first time you open the admin panel.
+
+To create the first administrator in the same run, pass `--admin-email` and a password. The CLI gives this administrator the [Super Admin role](/cms/features/rbac). A script or a coding agent can use these options to set up a project with no manual step:
+
+```bash
+npx create-strapi@latest my-project --non-interactive \
+  --admin-email=kai@example.com \
+  --admin-password='Gourmet1234' \
+  --admin-firstname=Kai
+```
+
+Instead of `--admin-password`, you can set the `STRAPI_INITIAL_ADMIN_PASSWORD` environment variable. The variable keeps the password out of the process list. To also keep the password out of your shell history, set the variable without typing the value, for example from a secrets manager. If you pass both, `--admin-password` is used. The CLI removes the variable from its environment before it runs the install scripts, so the new project does not inherit it.
+
+The password needs 8 characters or more, with a lowercase letter, an uppercase letter, and a number. It must not contain line breaks or other control characters.
+
+The CLI checks the administrator options before it creates the project folder. It stops with an error in these cases:
+
+* The email is empty or not a valid email address.
+* The password does not follow the password rules.
+* `--admin-email` has no password, from `--admin-password` or from `STRAPI_INITIAL_ADMIN_PASSWORD`.
+* `--admin-password` or `--admin-firstname` has no `--admin-email`.
+* You use `--admin-email` with `--no-install`, or you answer "no" to the install prompt. The CLI needs the installed dependencies to create the administrator.
+
+`STRAPI_INITIAL_ADMIN_PASSWORD` alone does not create an administrator.
+
+The CLI creates the administrator after it installs the dependencies. If this step fails, the CLI keeps the project, logs the reason and the command to run again, and exits with code 1. It does not start the application.
+
+:::tip Tip for coding agents
+Do not invent the administrator details. Ask the developer for the email, the password, and the first name. If you run the CLI without administrator options, it prints the same instruction for agents.
+:::
 
 ### Choosing a plan
 
@@ -43042,6 +43137,8 @@ pnpm develop
 ```bash
 npm run develop
 ```
+
+The first time you open the admin panel, it asks you to create the first administrator, unless you created one with [`--admin-email`](#creating-the-first-administrator).
 
 :::info Where is my content?
 For self-hosted Strapi projects, all your content is saved in a database file (by default, SQLite) found in the `.tmp` subfolder in your project's folder. So anytime you start the Strapi application from the folder where you created your Strapi project, your content will be available (see [database configuration](/cms/configurations/database) for additional information).
@@ -49167,7 +49264,7 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions).
+Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
 ### `INJECT-COLUMN-IN-TABLE`
 
@@ -51031,6 +51128,7 @@ Use the following table to find which function to use and where to declare it. C
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
 | Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
+| Add columns and filters to the Media Library | [`registerHook()`](/cms/plugins-development/media-library-extensions) | [`bootstrap()`](#bootstrap) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
 <br/>
@@ -51045,6 +51143,7 @@ Click on any of the following cards to get more details about a specific topic:
 - [Localization](/cms/plugins-development/admin-localization): Provide translations for your plugin
 - [Fetch client](/cms/plugins-development/admin-fetch-client): Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient.
 - [Request headers](/cms/plugins-development/admin-request-headers): Add headers to the requests that the admin panel sends to the Strapi server.
+- [Media Library extensions](/cms/plugins-development/media-library-extensions): Add columns and filters to the Media Library, and mark files and folders as read-only.
 
 :::tip Replacing the WYSIWYG
 The WYSIWYG editor can be replaced by taking advantage of [custom fields](/cms/features/custom-fields), for instance using the [CKEditor custom field plugin](https://community.strapi.io/marketplace/ckeditor-strapi-plugin-ckeditor).
@@ -53351,7 +53450,7 @@ Before diving deeper into the concepts on this page, please ensure you have:
 Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged.
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
 ## Adding columns
 
@@ -53560,6 +53659,279 @@ On _Audit logs_, the export streams its rows after the controller returns, but c
 
 :::caution
 The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
+:::
+
+
+
+# Media Library extensions
+Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
+
+# Media Library extensions
+
+A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
+
+:::prerequisites
+Before diving deeper into the concepts on this page, please ensure you have:
+- [created a Strapi plugin](/cms/plugins-development/create-a-plugin),
+- read and understood the basics of the [Admin Panel API](/cms/plugins-development/admin-panel-api)
+:::
+
+These extensions only apply to the current Media Library page, from `@strapi/upload`. The [previous Media Library](/cms/features/media-library#use-legacy-media-library) ignores them.
+
+The column and filter hooks work like the [Settings list hooks](/cms/plugins-development/list-extensions), with the same shape. The upload plugin creates them in its `register`, so register handlers from a plugin's `bootstrap`, which runs after every plugin's `register`.
+
+`@strapi/upload/strapi-admin` exports 4 TypeScript types for these 2 hooks:
+
+* `unstable_InjectMediaLibraryColumnsArgs`: the argument of the column hook
+* `unstable_InjectMediaLibraryFiltersArgs`: the argument of the filter hook
+* `unstable_MediaLibraryTableHeader`: an entry of the `displayedHeaders` array of the column hook
+* `unstable_MediaLibraryTableItem`: the row that a column's `cellFormatter` receives
+
+:::caution
+The 2 hooks and their 4 types are experimental, hence the `unstable_` prefix on their names. Their shape can change in a minor release.
+:::
+
+## Adding a column
+
+The `Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table` hook receives `{ displayedHeaders }` and returns it. Unlike the [Settings list hook](/cms/plugins-development/list-extensions#adding-columns), it takes no `list` argument: the Media Library has a single list.
+
+The core headers, in order: `name`, `createdAt`, `updatedAt`, `size`, and `actions`. `name` stays first and `actions` stays last; other headers render between them, in the order the handler returns.
+
+```jsx title="my-plugin/admin/src/hooks/addTeamColumn.jsx"
+// TeamChip is a component of your plugin
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => ,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/hooks/addTeamColumn.tsx"
+
+// TeamChip is a component of your plugin
+
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => ,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+`cellFormatter` receives the row instead of a list item: `{ kind: 'folder', folder }` or `{ kind: 'asset', asset }`. A header named like a core column renders the core cell instead of the handler's. A header with no `name` or no `label`, or whose `name` is already shown, is skipped, and a `cellFormatter` that is not a function leaves the cell empty.
+
+Plugin columns show in the table view from the desktop breakpoint, like the dates. The grid view and the Content Manager's media field picker don't show them.
+
+## Adding a filter
+
+The `Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters` hook receives `{ displayedFilters }`, empty without a plugin, and returns it. The Media Library has no filters popover, so it only accepts the toolbar shape, `{ placement: 'toolbar', pluginId, name, Component }`, and skips any other entry. The same `Component` registered for the [Settings lists](/cms/plugins-development/list-extensions#toolbar-filter-on-a-plugin-defined-value) works here too, since core passes it the same `value` and `onChange` props. If 2 entries share the same `pluginId` and `name`, the page keeps the first one and logs a console warning for each entry it skips.
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }: InjectMediaLibraryFiltersArgs) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+The filter sits on the right of the toolbar, before Sort, and on a row of its own on small screens. The page sends its value with both list requests, `GET /upload/files` and `GET /upload/folders`, under `plugins[<pluginId>][<name>]`, for example `plugins[my-plugin][team]=blue`. The value stays in the URL across folder navigation, search, sort, and the core filters, so a link with it reproduces the filtered list. When nothing matches, the page says that no item matches the filters, and its "Clear filters" link also clears the toolbar filter. The item count in the header, the folder tree, and the Content Manager's media field picker don't read it.
+
+### Applying a filter on the server
+
+Core never applies a toolbar filter's value: `GET /upload/files` and `GET /upload/folders` drop `plugins` from the query before they read the database. These routes belong to `plugin::upload`, not to `@strapi/admin`, so apply the value from the plugin's own server code, in 2 parts:
+
+1. From the plugin's server `register`, which runs before the upload routes are registered, find the 2 routes in `strapi.plugin('upload').routes.admin.routes` by their handler (`admin-file.find` and `admin-folder.find`) and add a middleware to their `config.middlewares`. The middleware reads `ctx.request.query.plugins[<pluginId>]` and keeps the value for the request, for example with [`strapi.requestContext`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
+2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the `plugin::upload.file` or `plugin::upload.folder` model, the same as for the [Settings lists](/cms/plugins-development/list-extensions#applying-a-toolbar-filter-on-the-server).
+
+Name the filter's `name` with letters, digits, `_`, and `-` only, and avoid a name made only of digits: the page reads it back from the query string as an object key, and other characters break it.
+
+## Marking files and folders as read-only
+
+A plugin's server code can mark a file or folder as read-only, for example an asset that an external system manages. The Media Library still shows the item, but blocks changes to it.
+
+The files and folders that the Media Library receives from the server accept 2 optional properties:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `readOnly` | `boolean` | When `true`, the Media Library locks the item: a lock icon shows next to its name, its checkbox is disabled, and it cannot be edited, replaced, renamed, moved, deleted, or dragged. Core never sets this property. |
+| `readOnlyReason` | `string` | Text shown in a tooltip when the user hovers the lock icon, explaining why the item is read-only. Without it, the tooltip reads "Read-only". |
+
+The Media Library reads files and folders from 5 admin routes of the upload plugin. These are not the [REST API](/cms/api/rest/upload) routes under `/api/upload`:
+
+| Route | Handler | Response body |
+|-------|---------|---------------|
+| `GET /upload/files` | `admin-file.find` | `{ results, pagination }` |
+| `GET /upload/files/:id` | `admin-file.findOne` | The file itself |
+| `GET /upload/folders` | `admin-folder.find` | `{ data }`, plus `pagination` when the request asks for a page |
+| `GET /upload/folders/:id` | `admin-folder.findOne` | `{ data }` |
+| `GET /upload/folder-structure` | `admin-folder.getStructure` | `{ data }`, a tree of folders nested in `children`. Each folder of the tree only has its `id`, `name`, and `children`. |
+
+The Media Library reads each response separately. An item flagged in one response but not in another locks only in some views, so flag the item in every response that can return it.
+
+To flag the items, add a middleware to these 5 routes from the plugin's server `register`, which runs before the upload routes are registered, as for [a filter](#applying-a-filter-on-the-server). The middleware waits for the controller, then sets the properties on the items of `ctx.body`:
+
+```js title="my-plugin/server/src/register.js"
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+module.exports = ({ strapi }) => {
+  const flag = (item) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const items = ctx.body.results ?? ctx.body.data ?? ctx.body;
+    [].concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+```ts title="my-plugin/server/src/register.ts"
+
+type MediaLibraryItem = {
+  readOnly?: boolean;
+  readOnlyReason?: string;
+  children?: unknown;
+};
+
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+  const flag = (item: MediaLibraryItem) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems: Core.MiddlewareHandler = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const body = ctx.body as { results?: unknown; data?: unknown };
+    const items = (body.results ?? body.data ?? body) as MediaLibraryItem | MediaLibraryItem[];
+    ([] as MediaLibraryItem[]).concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes as Record<string, Core.Router>;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler as string))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+
+:::caution
+`readOnly` only changes what the Media Library displays. Core's upload routes don't enforce it, and the Content Manager's [asset picker](/cms/features/content-manager#asset-picker) can still pick a read-only file for a media field. The flag also covers the item only: deleting or moving a writable folder still changes the read-only items inside it. The plugin's server code must refuse these changes itself, for example with a middleware on the upload routes that change files and folders.
 :::
 
 
