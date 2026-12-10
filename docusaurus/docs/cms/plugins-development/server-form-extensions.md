@@ -31,7 +31,7 @@ A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-e
 This API and its types are unstable: they can change in a minor release.
 :::
 
-## Adding input params
+## Adding input parameters
 
 A plugin declares its values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from its `register()` or `bootstrap()` function:
 
@@ -94,7 +94,7 @@ Adding the same plugin id to a form twice throws, and so does a form other than 
 
 ### `schema`
 
-`schema` is optional. `schema` is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns a Zod schema. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the plugin adds the param. Any other `schema` value, such as `null` or a factory that returns nothing, throws when the plugin adds the param.
+`schema` is optional. `schema` is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns a Zod schema. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the plugin adds the parameter. Any other `schema` value, such as `null` or a factory that returns nothing, throws when the plugin adds the parameter.
 
 The schema checks the plugin's values when the request body contains values for the plugin. The schema can be async, for example with an async `refine`. Without a schema, the plugin accepts no values: a request body with values for the plugin gets a 400 response. The steps below receive the values with the type that the schema returns, or `undefined` when the request body has no values for the plugin.
 

@@ -35,7 +35,7 @@ This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It
 
 ## Accept the value on the server
 
-The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` param on the `user` form. The schema accepts a `team` string. `afterSave` stores it in the plugin store once Strapi has saved the user:
+The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores it in the plugin store once Strapi has saved the user:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -314,7 +314,7 @@ export default {
 </TabItem>
 </Tabs>
 
-The `pluginId` must match the param name declared on the server: the admin sends the value as `plugins.my-plugin`, and the server only accepts the plugin ids added with `unstable_addInputParams()`.
+The `pluginId` must match the parameter name declared on the server: the admin sends the value as `plugins.my-plugin`, and the server only accepts the plugin ids added with `unstable_addInputParams()`.
 
 ## Validation
 
@@ -327,6 +327,6 @@ The `pluginId` must match the param name declared on the server: the admin sends
 
 The following issues are the most common ones when adding a form field:
 
-- **Every save fails with a 400 response at `plugins.my-plugin`.** The server has no param for this plugin id, or the param has no `schema`. Add the param with a schema, and check that the server `pluginId` matches the admin one.
+- **Every save fails with a 400 response at `plugins.my-plugin`.** The server has no parameter for this plugin id, or the parameter has no `schema`. Add the parameter with a schema, and check that the server `pluginId` matches the admin one.
 - **The field is empty after a reload.** Strapi never sends plugin values back. Load the saved value from a plugin route with `entityId`.
 - **The form shows unsaved changes as soon as it opens.** The component calls `onChange` to load the saved value. Keep the saved value in the component's state instead.
