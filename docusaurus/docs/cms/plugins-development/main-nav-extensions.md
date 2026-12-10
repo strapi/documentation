@@ -38,25 +38,26 @@ These APIs and the components of these APIs are unstable: the APIs and the compo
 Menus show in the order the plugins add the menus:
 
 - On desktop, plugin menus appear at the bottom of the main navigation, above the profile menu, and each plugin menu opens to the right of the navigation.
+
+  <ThemedImage
+    alt="Bottom of the main navigation on desktop: a plugin menu sits above the profile menu, and the open plugin menu lists 3 contexts to the right of the navigation"
+    sources={{
+      light: '/img/assets/plugins-development/main-nav-menu-open.png',
+      dark: '/img/assets/plugins-development/main-nav-menu-open_DARK.png',
+    }}
+    width="50%"
+  />
+
 - On mobile, plugin menus appear in the burger menu, above the profile menu, with the menu name.
 
-<ThemedImage
-  alt="Bottom of the main navigation on desktop: a plugin menu sits above the profile menu, and the open plugin menu lists 3 contexts to the right of the navigation"
-  sources={{
-    light: '/img/assets/plugins-development/main-nav-menu-open.png',
-    dark: '/img/assets/plugins-development/main-nav-menu-open_DARK.png',
-  }}
-  width="50%"
-/>
-
-<ThemedImage
-  alt="Mobile burger menu: the plugin menu shows the menu name and the current value, Context: Marketing, above the profile menu"
-  sources={{
-    light: '/img/assets/plugins-development/main-nav-menu-mobile.png',
-    dark: '/img/assets/plugins-development/main-nav-menu-mobile_DARK.png',
-  }}
-  width="60%"
-/>
+  <ThemedImage
+    alt="Mobile burger menu: the plugin menu shows the menu name and the current value, Context: Marketing, above the profile menu"
+    sources={{
+      light: '/img/assets/plugins-development/main-nav-menu-mobile.png',
+      dark: '/img/assets/plugins-development/main-nav-menu-mobile_DARK.png',
+    }}
+    width="60%"
+  />
 
 A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the other contexts. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts:
 
@@ -172,7 +173,7 @@ export default {
 | Parameter   | Type                                          | Description |
 | ----------- | --------------------------------------------- | ----------- |
 | `id`        | String                                        | Unique id for the menu. Registering the same id twice, or registering a menu after the admin panel has rendered, throws an error. |
-| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu. Receives `showLabel`, `true` in the mobile burger menu. Rendering `null` hides the menu, for example for users who should not see the menu. |
+| `Component` | `React.ComponentType<{ showLabel: boolean }>` | Renders the menu.<br/>Receives `showLabel`, `true` in the mobile burger menu.<br/>Rendering `null` hides the menu, for example for users who should not see the menu. |
 
 ### `unstable_MainNavMenu` props
 
