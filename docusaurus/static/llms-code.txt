@@ -34000,7 +34000,7 @@ export default {
 
 
 ## INJECT-COLUMN-IN-TABLE
-Description: The Admin/CM/pages/ListView/inject-column-in-table hook can add or mutate columns in the List View of the Content Manager:
+Description: The Admin/CM/pages/ListView/inject-column-in-table hook can add or mutate columns in the List view of the Content Manager:
 (Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#inject-column-in-table)
 
 Language: JavaScript
@@ -34119,6 +34119,187 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
   displayName?: string;
   icon?: never;
 }
+```
+
+
+## UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH
+Description: The Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish hook can add or mutate columns in the bulk publish modal.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-inject-column-in-bulk-publish)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_InjectBulkPublishColumnsArgs as InjectBulkPublishColumnsArgs,
+  unstable_InjectableBulkPublishHeader as InjectableBulkPublishHeader,
+} from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }: InjectBulkPublishColumnsArgs) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space: InjectableBulkPublishHeader = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+runHookWaterfall(INJECT_COLUMN_IN_BULK_PUBLISH_TABLE, {
+  displayedHeaders: InjectableBulkPublishHeader[],
+  model: UID.ContentType,
+});
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+interface InjectableBulkPublishHeader {
+  name: string;
+  label: string | MessageDescriptor;
+  cellFormatter?: (
+    row: Document,
+    header: InjectableBulkPublishHeader,
+    meta: ListCellMeta
+  ) => React.ReactNode;
+}
+
+interface InjectBulkPublishColumnsArgs {
+  displayedHeaders: InjectableBulkPublishHeader[];
+  model: UID.ContentType;
+}
+
+interface ListCellMeta {
+  collectionType: string;
+  model: string;
+}
+```
+
+
+## UNSTABLE_MUTATE-SELECTION-LABEL
+Description: The Admin/CM/pages/ListView/unstable_mutate-selection-label hook can change the label shown next to the bulk actions when entries are selected in the List view:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-mutate-selection-label)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_MutateSelectionLabelArgs as MutateSelectionLabelArgs } from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }: MutateSelectionLabelArgs) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+runHookWaterfall(MUTATE_SELECTION_LABEL, {
+  label: ReactNode,
+  documents: Document[],
+  model: UID.ContentType,
+});
 ```
 
 
