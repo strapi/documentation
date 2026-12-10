@@ -25,7 +25,7 @@ The present guide uses 2 unstable APIs.
 
 This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It uses 2 unstable APIs, described in their own reference pages:
 
-- [Admin Panel API: Form field extensions](/cms/plugins-development/admin-form-extensions) for the field,
+- [Admin Panel API: Form extensions](/cms/plugins-development/admin-form-extensions) for the field,
 - [Server API: Form extensions](/cms/plugins-development/server-form-extensions) for its value.
 
 :::prerequisites

@@ -55,7 +55,7 @@ Within the `register()` function, a plugin can:
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
 * add headers to the requests sent to the Strapi server (see [Request headers](/cms/plugins-development/admin-request-headers))
-* add fields to the role, user, and content API token forms (see [Form field extensions](/cms/plugins-development/admin-form-extensions))
+* add fields to the role, user, and content API token forms (see [Form extensions](/cms/plugins-development/admin-form-extensions))
 
 **Example:**
 
@@ -243,7 +243,7 @@ Click on any of the following cards to get more details about a specific topic:
 <CustomDocCard icon="database" title="Redux store & reducers" description="Add custom reducers, read state, dispatch actions, and subscribe to changes in the Redux store." link="/cms/plugins-development/admin-redux-store" />
 <CustomDocCard icon="git-branch" title="Hooks" description="Create and register hooks to let other plugins add personalized behavior." link="/cms/plugins-development/admin-hooks" />
 <CustomDocCard icon="funnel" title="Settings list columns and filters" description="Add columns and filters to the API tokens, roles, users, and audit logs lists in Settings." link="/cms/plugins-development/list-extensions" />
-<CustomDocCard icon="note-pencil" title="Form field extensions" description="Add fields to the role, user, and content API token forms, and replace the roles field on user forms." link="/cms/plugins-development/admin-form-extensions" />
+<CustomDocCard icon="note-pencil" title="Form extensions" description="Add fields to the role, user, and content API token forms, and replace the roles field on user forms." link="/cms/plugins-development/admin-form-extensions" />
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
 <CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />
