@@ -42,9 +42,6 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 - [Document main navigation extension APIs for plugins](https://github.com/strapi/documentation/pull/3765)
 - [Add admin and server references and a guide for form extensions](https://github.com/strapi/documentation/pull/3754)
 
-#### Repository
-- [Add Spaces beta documentation](https://github.com/strapi/documentation/pull/3773)
-
 ### <Icon name='pen-nib' /> Updated content
 
 <br />
