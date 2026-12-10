@@ -129,3 +129,7 @@ When performing a request to Strapi's admin routes, the Admin token should be ad
 :::caution
 Never expose Admin tokens in client-side code. Store them in a secrets manager or environment variable.
 :::
+
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), admin tokens are not bound to a space. A request made with an admin token always runs in the Control center, with the roles that the token owner holds there, and can reach the content of every space.

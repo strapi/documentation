@@ -994,3 +994,21 @@ Content-types that the Content-type Builder does not manage, such as the ones co
 To keep all the content-types, use **Delete folder** instead.
 :::
 
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a content-type has a **Content availability** setting:
+
+- **Central**: the entries are managed in the Control center and are read-only in every space. This is the default.
+- **Per space**: each space creates and owns its own entries. Choose the spaces that get the content-type: **All spaces**, which includes the spaces added later, or a list of spaces. A single type with this setting belongs to one space only.
+
+<ThemedImage
+  alt="Content availability setting of a content-type"
+  sources={{
+    light: '/img/assets/spaces/ctb-content-availability.png',
+    dark: '/img/assets/spaces/ctb-content-availability_DARK.png',
+  }}
+/>
+
+The setting is saved in the `pluginOptions.spaces` object of the content-type schema, and like any schema change it is only editable in development. In a space, the Content-type Builder is read-only.
+
+Removing a space from a per-space content-type deletes the entries of that space at the next start of every environment: the Content-type Builder asks you to confirm and shows how many entries are deleted. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) for what happens to existing entries.
