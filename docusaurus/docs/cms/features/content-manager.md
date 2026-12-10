@@ -660,3 +660,34 @@ You can delete content by deleting any entry of a collection type, or the defaul
 
 :::tip
 You can delete entries from the list view of a collection type, by clicking on <Icon name="dots-three-outline" />  on the right side of the entry's record in the table, then choosing the <Icon name="trash"/> **Delete document** button.<br/>If [Internationalization](/cms/features/internationalization) is enabled for the content-type, **Delete document** deletes all locales while **Delete locale** only deletes the currently listed locale.
+
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the Content Manager shows the content of the current place:
+
+- In a space, the lists show the entries of that space and the central entries. Per-space content-types that are not available in the space do not appear in the navigation.
+- In the Control center, the lists show the entries of every space and the central entries.
+
+When you create an entry of a per-space content-type from the Control center, choose its space in the **Belongs to** field of the *Space* panel before you save the entry. Relations and media can then only point to the entries and files of that space and to central content. In a space, new entries always belong to the current space, and the *Space* panel is not displayed.
+
+<ThemedImage
+  alt="Space panel in the edit view of an entry created from the Control center"
+  sources={{
+    light: '/img/assets/spaces/cm-entry-space-panel.png',
+    dark: '/img/assets/spaces/cm-entry-space-panel_DARK.png',
+  }}
+/>
+
+In the Control center, the bulk publish window shows the space of each selected entry.
+
+<ThemedImage
+  alt="Bulk publish window with the Space column"
+  sources={{
+    light: '/img/assets/spaces/cm-bulk-publish-space.png',
+    dark: '/img/assets/spaces/cm-bulk-publish-space_DARK.png',
+  }}
+/>
+
+A space can read central entries but cannot create, edit, publish, or delete them: the server refuses these actions, and central entries are managed from the Control center. <!-- TODO: check whether the edit view shows central entries as read-only in a space. -->
+
+In a per-space content-type, unique fields are unique within each space: 2 spaces can each hold an entry with the same unique value.

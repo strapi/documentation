@@ -400,3 +400,14 @@ Each log record includes the actor (user name, or `-` for scheduled triggers), t
 :::note
 Deleting an entry or a locale that happens to be in a pending release does not create a "Remove entry from release" log. Only explicit removal is recorded. The delete action on the entry or locale itself is logged separately.
 :::
+
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a space or is project-wide:
+
+- A release created in a space belongs to that space, and can only hold the entries of that space.
+- A project-wide release is created from the Control center and can hold the entries of every space and central entries. A space sees it, and can add or remove its own entries in it, but cannot change its settings, publish it, or delete it.
+
+The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
+
+When a release publishes entries, unique values are checked within the space of each entry. The limit of pending releases of your license counts the releases of every space.

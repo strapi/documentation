@@ -1385,3 +1385,15 @@ Because an API may need to serve static assets, every new Strapi project include
 :::caution
 The dotfiles are not exposed. It means that every file name that starts with `.`, such as `.htaccess` or `.gitignore`, are not served.
 :::
+
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a space or is central:
+
+- A file or folder belongs to the space of its top-level folder. Moving a folder moves everything it contains.
+- Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
+- A space can use central files in its entries, but cannot upload into a central folder, or move, replace, or delete central files and folders.
+
+Moving a file to another space is refused when an entry that uses the file cannot reach it from that space. The error names the file and the entry: remove the file from the entry first.
+
+The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->

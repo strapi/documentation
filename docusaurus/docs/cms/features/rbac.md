@@ -48,6 +48,7 @@ By default, 3 administrator roles are defined for any Strapi application:
 - Editor: to be able to create content, and manage and publish any content.
 - Super Admin: to be able to access all features and settings. This is the role attributed by default to the first administrator at the creation of the Strapi application.
 
+
 ### Creating a new role
 
 On the top right side of the *Administration panel > Roles* interface, an **Add new role** button is displayed. Click on that **Add new role** button to create a new role for administrators of your Strapi application.
@@ -325,3 +326,13 @@ It is possible to delete one or several administrator accounts at the same time.
   - Click on the drop-down list to choose a new role, and/or add it to the already attributed one.
   - Click on the delete button <Icon name="x" classes="ph-bold" /> to delete an already attributed role.
 4. Click on the **Save** button in the top right corner.
+
+### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the project and made available in one or more places: spaces, the Control center, or both. A user holds roles in places, for example *Editor* in one space and *Author* in another, and each request only uses the roles that the user holds in the current place.
+
+- From the Control center, you can make a role available in any place, and give a user roles in several places.
+- From a space, you can create roles available in that space only, and give users the roles available in the space. A role available in several places cannot be edited from a space.
+- Super Admin is available in every place.
+
+A user who no longer holds any role in any place is deleted. In a space, the permissions of the Settings tab that a space cannot use are refused, even for a Super Admin. <!-- TODO: add the UI labels and a screenshot of the role and user forms once they show places. -->
