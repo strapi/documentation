@@ -228,6 +228,7 @@ The reason function receives the id of the role as `entityId`, and the same `use
 
 - `unstable_addReadOnlyReasons()` only accepts `'role'` as the first argument. Any other value throws.
 - Each plugin registers at most one reason function. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- Each reason must be a function. Any other value throws, and Strapi registers none of the reasons passed in the same call.
 - The reason function can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other resolved value makes the request fail with a 500 response. An error thrown inside the reason function fails the request as an error thrown in any controller does.
 - When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
 
