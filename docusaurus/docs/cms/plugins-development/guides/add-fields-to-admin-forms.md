@@ -1,6 +1,6 @@
 ---
 title: How to add fields to admin forms from plugins
-description: Add a plugin field to the admin user form, then check, store, and load its value on the server.
+description: Add a plugin field to the admin user form, then check, store, and load the field value on the server.
 sidebar_label: Add fields to admin forms
 displayed_sidebar: cmsSidebar
 tags:
@@ -15,7 +15,7 @@ tags:
 
 <Tldr>
 
-A plugin field on the role, user, or content API token form needs 2 parts. The admin part renders the field with `app.formFields.unstable_register()`. The server part declares, checks, and stores its value with the `admin::form-extensions` service. Strapi never sends plugin values back, so the plugin also exposes a route to load them.
+A plugin field on the role, user, or content API token form needs 2 parts. The admin part renders the field with `app.formFields.unstable_register()`. The server part declares, checks, and stores the field value with the `admin::form-extensions` service. Strapi never sends plugin values back, so the plugin also exposes a route to load the saved values.
 
 </Tldr>
 
@@ -23,10 +23,10 @@ A plugin field on the role, user, or content API token form needs 2 parts. The a
 The present guide uses 2 unstable APIs.
 :::
 
-This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It uses 2 unstable APIs, described in their own reference pages:
+This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. The guide uses 2 unstable APIs, each described in a reference page:
 
 - [Admin Panel API: Form extensions](/cms/plugins-development/admin-form-extensions) for the field,
-- [Server API: Form extensions](/cms/plugins-development/server-form-extensions) for its value.
+- [Server API: Form extensions](/cms/plugins-development/server-form-extensions) for the field value.
 
 :::prerequisites
 - A Strapi plugin created with the [Plugin SDK](/cms/plugins-development/plugin-sdk), with an admin part and a server part.
@@ -35,7 +35,7 @@ This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. It
 
 ## Accept the value on the server
 
-The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores it in the plugin store once Strapi has saved the user:
+The server refuses values that no plugin declared, so start with the server part. In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores the team in the plugin store once Strapi has saved the user:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -95,7 +95,7 @@ A team longer than 50 characters now gets a 400 response, with the error at `plu
 
 ## Expose the saved value
 
-Strapi never sends plugin values back with the user, so the field loads its value from a plugin route. Add an admin route that reads the plugin store, protected by the same permission as Strapi's own user routes:
+Strapi never sends plugin values back with the user, so the field loads the saved value from a plugin route. Add an admin route that reads the plugin store, protected by the same permission as Strapi's own user routes:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -176,7 +176,7 @@ Export the `team` controller from `server/src/controllers/index`, as described i
 
 ## Render the field in the admin panel
 
-The field component receives the plugin's value as `value`, which stays `undefined` until the admin user changes it. On edit, it loads the saved team from the plugin route with `entityId`, and shows it until the user types. On invite, `entityId` is `undefined`, so there is nothing to load:
+The field component receives the plugin's value as `value`, which stays `undefined` until the admin user changes the field. On edit, the component loads the saved team from the plugin route with `entityId`, and shows the saved team until the user types. On invite, `entityId` is `undefined`, so there is nothing to load:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -269,7 +269,7 @@ export const TeamField = ({
 </TabItem>
 </Tabs>
 
-The component keeps the saved team in its own state and never calls `onChange` to load it, because `onChange` marks the form as changed.
+The component keeps the saved team in the component state and never calls `onChange` to load the saved team, because `onChange` marks the form as changed.
 
 Then register the component on the `user` form, in the plugin's admin `register()` function:
 
@@ -327,6 +327,6 @@ The `pluginId` must match the parameter name declared on the server: the admin s
 
 The following issues are the most common ones when adding a form field:
 
-- **Every save fails with a 400 response at `plugins.my-plugin`.** The server has no parameter for this plugin id, or the parameter has no `schema`. Add the parameter with a schema, and check that the server `pluginId` matches the admin one.
+- **Every save fails with a 400 response at `plugins.my-plugin`.** The server has no parameter for this plugin id, or the parameter has no `schema`. Add the parameter with a schema, and check that the server `pluginId` matches the admin `pluginId`.
 - **The field is empty after a reload.** Strapi never sends plugin values back. Load the saved value from a plugin route with `entityId`.
-- **The form shows unsaved changes as soon as it opens.** The component calls `onChange` to load the saved value. Keep the saved value in the component's state instead.
+- **The form shows unsaved changes as soon as the form opens.** The component calls `onChange` to load the saved value. Keep the saved value in the component's state instead.
