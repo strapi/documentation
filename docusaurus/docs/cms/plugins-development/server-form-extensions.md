@@ -222,7 +222,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 </TabItem>
 </Tabs>
 
-The reason function receives the role's `entityId`, and the `user` and `ability` of the current admin request, as the [steps of an input parameter](#step-arguments) do. The reason function returns the reason, a string written for the admin user, or `null` or `undefined` to leave the role editable. Strapi trims the reason, and an empty reason counts as no reason.
+The reason function receives the id of the role as `entityId`, and the same `user` and `ability` as the [input parameter steps](#step-arguments). The reason function returns the reason, a string written for the admin user, or `null` or `undefined` to leave the role editable. Strapi trims the reason, and an empty reason counts as no reason.
 
 ### Restrictions
 
