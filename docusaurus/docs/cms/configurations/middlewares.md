@@ -35,6 +35,8 @@ Strapi pre-populates the `./config/middlewares.js` file with built-in, internal 
 
 The `./config/middlewares.js` file exports an array, where order matters and controls the execution order of the middleware stack:
 
+Each entry can be a middleware name (e.g. `'strapi::cors'`), an object (`{ name, config }` or `{ resolve, config }`), or a middleware function. Strapi adds a function entry to the stack as is, without calling it as a factory.
+
 <Tabs groupId="js-ts">
 
 <TabItem value="javascript" label="JavaScript">
@@ -65,6 +67,11 @@ module.exports = [
     config: {
       foo: 'bar',
     },
+  },
+
+  // inline middleware function, added to the stack as is, not called as a factory
+  async (ctx, next) => {
+    await next();
   },
 
   // custom configuration for internal middleware
@@ -111,6 +118,10 @@ export default [
     config: {
       foo: 'bar',
     },
+  },
+  // inline middleware function, added to the stack as is, not called as a factory
+  async (ctx, next) => {
+    await next();
   },
 ];
 ```
