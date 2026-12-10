@@ -271,7 +271,7 @@ export const TeamField = ({
 
 The component keeps the saved team in the component state and never calls `onChange` to load the saved team, because `onChange` marks the form as changed.
 
-Then register the component on the `user` form, in the plugin's admin `register()` function:
+Then register the component on the `user` form, in the plugin's admin `register()` function (see [Form extensions (admin panel)](/cms/plugins-development/admin-form-extensions) for details:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
