@@ -674,6 +674,17 @@ const sidebars = {
       collapsible: false,
       items: ['cms/cli'],
     },
+    { // General guides and best practices
+      type: 'category',
+      label: 'Guides & best practices',
+      className: 'category-cms-guides',
+      collapsible: false,
+      collapsed: false,
+      items: [
+        'cms/guides-best-practices/production-best-practices',
+        'cms/guides-best-practices/security-best-practices',
+      ]
+    },
     { // Upgrades
       type: 'category',
       label: 'Upgrades',
