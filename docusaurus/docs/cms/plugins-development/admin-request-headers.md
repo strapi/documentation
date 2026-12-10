@@ -3,7 +3,7 @@ title: Admin request headers
 description: Add headers to the requests that the admin panel sends to the Strapi server, using the unstable_addRequestHeaders() API.
 sidebar_label: Request headers
 pagination_prev: cms/plugins-development/admin-fetch-client
-pagination_next: cms/plugins-development/server-api
+pagination_next: cms/plugins-development/media-library-extensions
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel
