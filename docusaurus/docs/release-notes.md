@@ -41,6 +41,8 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 #### CMS
 - [Document main navigation extension APIs for plugins](https://github.com/strapi/documentation/pull/3765)
 - [Add admin and server references and a guide for form extensions](https://github.com/strapi/documentation/pull/3754)
+- [Add a Media Library extensions page for plugins](https://github.com/strapi/documentation/pull/3753)
+
 
 ### <Icon name='pen-nib' /> Updated content
 
@@ -51,7 +53,6 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 - [Revert the admin password policy docs until strapi/strapi#27998 ships](https://github.com/strapi/documentation/pull/3762)
 - [Document the unstable_addReadOnlyReasons admin form extensions API](https://github.com/strapi/documentation/pull/3760)
 - [Document draft refusals in Document Service delete() and discardDraft()](https://github.com/strapi/documentation/pull/3755)
-- [Add a Media Library extensions page for plugins](https://github.com/strapi/documentation/pull/3753)
 - [Document discardDraft refusing draft-only documents and locales](https://github.com/strapi/documentation/pull/3752)
 - [Document bulk publish column and selection label hooks](https://github.com/strapi/documentation/pull/3750)
 - [Align the Upload plugin sizeLimit with maxFileSize in the proxy guides](https://github.com/strapi/documentation/pull/3745)
@@ -69,7 +70,7 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 - [Clarify REST pagination query string handling](https://github.com/strapi/documentation/pull/3741)
 - [Update Content History screenshots](https://github.com/strapi/documentation/pull/3740)
 - [Clarify role type and description constraints in the REST API docs](https://github.com/strapi/documentation/pull/3735)
-- [Document address object and recipient list support for send()](https://github.com/strapi/documentation/pull/3734)
+- [Document address object and recipient list support for `send()`](https://github.com/strapi/documentation/pull/3734)
 - [Document Content History recording Content API writes](https://github.com/strapi/documentation/pull/3725)
 - [Document the admin users count across instances](https://github.com/strapi/documentation/pull/3724)
 
