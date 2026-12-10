@@ -241,5 +241,8 @@ A plugin that needs database data for the check should query the database once p
 ### Effect on the roles API and admin panel
 
 - `GET /admin/roles` and `GET /admin/roles/:id` add `readOnly: true` and `readOnlyReason` to the roles that have a reason. Roles without a reason are returned unchanged.
-- Strapi refuses `PUT /admin/roles/:id`, `PUT /admin/roles/:id/permissions`, `DELETE /admin/roles/:id`, and `POST /admin/roles/batch-delete` for a read-only role, with a 400 response whose error message is the reason. This check runs after Strapi's own checks on the role, so editing the Super Admin role still answers with the Super Admin error. The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role. A batch delete that includes a read-only role deletes none of the roles in the batch.
+- Strapi refuses `PUT /admin/roles/:id`, `PUT /admin/roles/:id/permissions`, `DELETE /admin/roles/:id`, and `POST /admin/roles/batch-delete` for a read-only role, with a 400 response whose error message is the reason.
+- The read-only check runs after the checks that Strapi always runs on the role first: on update, that the role exists and is not the Super Admin role (see [Save order](#save-order)), and on delete, the usual delete checks, such as roles still assigned to users. Editing the Super Admin role still answers with the Super Admin error.
+- The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
+- A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view action instead of an edit action in the roles list, and has no delete action. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
