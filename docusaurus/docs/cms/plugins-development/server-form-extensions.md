@@ -1,6 +1,6 @@
 ---
 title: Server form extensions
-description: Check and save the values that plugin fields send with the role, user, and content API token forms, using the admin::form-extensions service.
+description: Check and save the values that plugin fields send with the role, user, and content API token forms, and make some roles read-only, using the admin::form-extensions service.
 sidebar_label: Form extensions (server)
 pagination_prev: cms/plugins-development/extend-mcp-server
 pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
@@ -19,13 +19,13 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity.
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together.
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
 
 :::caution
 The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
@@ -131,7 +131,7 @@ Each step receives an object with the following properties:
 | `values` | The plugin's values, as returned by `schema`.<br/>`undefined` when the request body has no values for the plugin. |
 | `data` | `beforeSave` only: the built-in values to check and save. |
 | `entityId` | <ul><li>On update, the id of the edited entity, in every step.</li><li>On create, `entityId` is missing in `validate` and `beforeSave`, and `afterSave` receives the id of the saved entity.</li></ul> |
-| `user` | The admin user who sends the form.<br/>With an admin token, the token's owner. |
+| `user` | The admin user who sends the request.<br/>With an admin token, the token's owner. |
 | `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than the permissions of the token's owner.<br/>Check permissions with `ability.can(action)`, not with `user.roles`. |
 
 ## Returning errors
@@ -147,7 +147,7 @@ The admin panel shows these errors on the plugin's field, as the `error` prop of
 
 Other Strapi errors answer as errors do in any controller, not under `plugins.<pluginId>`, so the admin panel does not show these errors on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
 
-## Save order
+## Handling a save
 
 On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
@@ -160,7 +160,7 @@ On the create and update routes of the 3 forms, Strapi handles a save as shown i
 
 The steps are the following:
 
-1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role.
+1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role or a [read-only role](#making-roles-read-only).
 2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
 3. For each plugin, in the order the plugins were added, runs `schema`, then `validate`.
 4. Runs every `beforeSave`.
@@ -169,9 +169,9 @@ The steps are the following:
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
-## Where form extensions run
+## Running input parameters on form saves only
 
-Form extensions are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the plugin steps. Everything else skips the plugin steps, for example:
+Input parameters are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
 - users created or changed elsewhere: the first admin registration, accepting an invite, forgot and reset password, the `admin:create-user` CLI command, and SSO auto-registration,
 - `PUT /admin/users/me`, which updates the user's own profile,
@@ -179,4 +179,70 @@ Form extensions are not an access-control hook: only the create and update route
 - API token regeneration, and admin tokens,
 - deletes of roles, users, and tokens.
 
-A plugin that needs values for every user must handle the users created elsewhere, for example with a default value. A plugin that must block a permission change has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
+A plugin that needs values for every user must handle the users created elsewhere, for example with a default value.
+
+To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
+
+## Making roles read-only
+
+A plugin can make some roles read-only, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service in the plugin's `register()` or `bootstrap()` function:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/server/src/bootstrap.js"
+// isSharedRole is a function of your plugin
+const { isSharedRole } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/bootstrap.ts"
+import type { Core } from '@strapi/strapi';
+
+// isSharedRole is a function of your plugin
+import { isSharedRole } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+The reason function receives the id of the role as `entityId`, and the same `user` and `ability` as the [input parameter steps](#step-arguments). The reason function returns the reason, a string written for the admin user, or `null` or `undefined` to leave the role editable. Strapi trims the reason, and an empty reason counts as no reason.
+
+### Restrictions
+
+- `unstable_addReadOnlyReasons()` only accepts `'role'` as the first argument. Any other value throws.
+- Each plugin registers at most one reason function. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- Each reason must be a function. Any other value throws, and Strapi registers none of the reasons passed in the same call.
+- The reason function can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other resolved value makes the request fail with a 500 response. An error thrown inside the reason function fails the request as an error thrown in any controller does.
+- When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
+
+:::tip
+Strapi calls each reason function once per role, until a plugin returns a reason. Strapi makes these calls on `GET /admin/roles`, `GET /admin/roles/:id`, and the routes that refuse changes to read-only roles. On `GET /admin/roles`, Strapi checks all the roles at the same time.
+
+A plugin that needs database data for the check should query the database once per request, not once per role. Store the pending promise of the query, not the query result, so that the checks running at the same time share a single query. For example, store the promise on the request context returned by [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
+:::
+
+### Effect on the roles API and admin panel
+
+- `GET /admin/roles` and `GET /admin/roles/:id` add `readOnly: true` and `readOnlyReason` to the roles that have a reason. Roles without a reason are returned unchanged.
+- Strapi refuses `PUT /admin/roles/:id`, `PUT /admin/roles/:id/permissions`, `DELETE /admin/roles/:id`, and `POST /admin/roles/batch-delete` for a read-only role, with a 400 response whose error message is the reason.
+- The read-only check runs after the checks that Strapi always runs on the role first: on update, that the role exists and is not the Super Admin role (see [Handling a save](#handling-a-save)), and on delete, the usual delete checks, such as roles still assigned to users. Editing the Super Admin role still answers with the Super Admin error.
+- The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
+- A batch delete that includes a read-only role deletes none of the roles in the batch.
+- In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
