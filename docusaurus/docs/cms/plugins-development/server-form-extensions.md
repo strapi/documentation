@@ -94,32 +94,32 @@ Adding the same plugin id to a form twice throws, and so does a form other than 
 
 ### `schema`
 
-`schema` is optional. It is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns one. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the param is added. Anything else, such as `null` or a factory that returns nothing, throws when the param is added.
+`schema` is optional. `schema` is a Zod schema, or a synchronous factory that receives Strapi's Zod and returns a Zod schema. Use `z` from `@strapi/utils`. Strapi calls the factory once, when the plugin adds the param. Any other `schema` value, such as `null` or a factory that returns nothing, throws when the plugin adds the param.
 
-The schema checks the values when the body has them, and can be async, for example with an async `refine`. Without a schema, the plugin takes no values: a body with values for it gets a 400 response. The steps below receive the values with the type the schema returns, or `undefined` when the body has none.
+The schema checks the plugin's values when the request body contains values for the plugin. The schema can be async, for example with an async `refine`. Without a schema, the plugin accepts no values: a request body with values for the plugin gets a 400 response. The steps below receive the values with the type that the schema returns, or `undefined` when the request body has no values for the plugin.
 
 ### `validate`
 
-`validate` is optional. It runs checks that need more than the shape of the values, such as a database lookup or a permission check. It runs before Strapi's own checks, also when the body has no values for the plugin, so a plugin can refuse a save it does not allow.
+`validate` is optional. `validate` runs checks that need more than the shape of the values, such as a database lookup or a permission check. `validate` runs before Strapi's own checks, even when the request body has no values for the plugin. This way, a plugin can refuse a save even when the admin user did not fill in the plugin's field.
 
-To refuse the save, throw a `ValidationError` (see [Returning errors](#returning-errors)). Returning a value, such as `false`, refuses nothing: Strapi treats it as a plugin bug and answers with a 500 response.
+To refuse the save, throw a `ValidationError` in `validate` (see [Returning errors](#returning-errors)). Returning a value from `validate`, such as `false`, refuses nothing: Strapi treats the returned value as a plugin bug and answers with a 500 response.
 
 ### `beforeSave`
 
-`beforeSave` is optional. It receives the values of the form's built-in fields, such as a user's email or roles, as `data`. It returns the built-in values that Strapi then checks and saves. Returning anything but an object answers with a 500 response. With several plugins, each one receives what the previous one returned.
+`beforeSave` is optional. `beforeSave` receives the values of the form's built-in fields, such as a user's email or roles, as `data`. `beforeSave` returns the built-in values that Strapi then checks and saves. If `beforeSave` returns anything but an object, Strapi answers with a 500 response. With several plugins, each `beforeSave` receives what the previous plugin's `beforeSave` returned.
 
 For example, a plugin that [replaces the roles field](/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field) of the user form returns the roles to save in `data.roles`. Strapi still requires at least one role in what `beforeSave` returns.
 
-On user update, `data` can hold the new password in plain text: never log or store it.
+On user update, `data` can hold the new password in plain text: never log or store the password.
 
 ### `afterSave`
 
-`afterSave` is optional. It runs once Strapi has saved the entity, and receives its id as `entityId`. It does not run when Strapi saved nothing. Store the plugin's values here.
+`afterSave` is optional. `afterSave` runs once Strapi has saved the entity, and receives the entity's id as `entityId`. `afterSave` does not run when Strapi saved nothing. Store the plugin's values in `afterSave`.
 
-Any error thrown in `afterSave` answers with a 500 response, a `ValidationError` included, because every check has already passed. On create, Strapi then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another one fails.
+Any error thrown in `afterSave` answers with a 500 response, even a `ValidationError`, because every check has already passed. On create, Strapi then deletes the new entity, so the client can send the request again. On update, the entity stays saved. Every plugin's `afterSave` runs, even when another plugin's `afterSave` fails.
 
 :::caution
-`validate` and `beforeSave` must not write anything. Strapi's own checks run after them and can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
+`validate` and `beforeSave` must not write anything. Strapi's own checks run after `validate` and `beforeSave` and can still refuse the request, for example unique names and emails, and the plugin is not told. Write in `afterSave` only.
 :::
 
 ### Step arguments
