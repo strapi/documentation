@@ -39905,6 +39905,44 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 ```
 
 
+## Making roles read-only
+Description: A plugin can make some roles read-only, with a reason the admin user sees.
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#making-roles-read-only)
+
+Language: JavaScript
+File path: my-plugin/server/src/bootstrap.js
+
+```js
+// isSharedRole is a function of your plugin
+const { isSharedRole } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/bootstrap.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+// isSharedRole is a function of your plugin
+import { isSharedRole } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+
 
 # Server getters & usage
 Source: https://docs.strapi.io/cms/plugins-development/server-getters-usage
