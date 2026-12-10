@@ -276,11 +276,11 @@ The query returns only the `url` of the `file` media field, for the `shared.medi
 ```js
 const documents = await strapi.documents("api::article.article").findMany({
   populate: {
-    blocks: {
-      on: {
+    blocks: { // the dynamic zone
+      on: { // one populate object per component type
         "shared.media": {
           populate: {
-            file: {
+            file: { // the media field of the component
               fields: ["url"],
             },
           },
