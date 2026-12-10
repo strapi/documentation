@@ -58,6 +58,7 @@ _Reminder: Version numbers on this page are for the Strapi Docs package. The lat
 - [Align the Upload plugin sizeLimit with maxFileSize in the proxy guides](https://github.com/strapi/documentation/pull/3745)
 - [Fix and complete the Media Library max file size section](https://github.com/strapi/documentation/pull/3744)
 - [Document the responseStatus route field for OpenAPI generation](https://github.com/strapi/documentation/pull/3736)
+- [Document creating the first admin with create-strapi-app flags](https://github.com/strapi/documentation/pull/3770)
 
 ### <Icon name='broom' /> Chore, fixes, typos, and other improvements
 
