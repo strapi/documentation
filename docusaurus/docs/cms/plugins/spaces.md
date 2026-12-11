@@ -29,7 +29,8 @@ Spaces is a virtual separation inside one project: every space uses the same dat
 </IdentityCard>
 
 :::prerequisites
-- A license for the CMS Enterprise plan that includes the Spaces add-on.
+- A license for the CMS Enterprise plan.
+- The [Spaces add-on](https://strapi.io/contact-sales).
 - Strapi 5.65.0 or later.
 - The [new Media Library](/cms/features/media-library). <!-- TODO: confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
 :::
