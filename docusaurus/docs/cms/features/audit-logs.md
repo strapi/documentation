@@ -115,7 +115,7 @@ The Audit Logs feature logs the following events:
 | Security settings <FeatureFlagBadge feature="unstableAdminMfa" noTooltip /> | `update` |
 | SSO settings <VersionBadge version="5.59.0+" noTooltip /> | `update` |
 | User <VersionBadge version="5.56.0+" noTooltip /> | `create`, `update`, `delete`, `password.update`, `password-reset.create`, `password-reset.confirm`, `invite.accept` |
-| Two-factor authentication <FeatureFlagBadge feature="unstableAdminMfa" noTooltip /> | `enabled`, `disabled`, `reset`, `authenticator.replaced`, `challenge.failed`, `locked`, `unlocked`, `device.trusted`, `device.trust.revoked`, `trusted.device.used`, `passkey.registered`, `passkey.removed`, `passkey.used`, `recovery.codes.regenerated` (see [two-factor authentication events](#two-factor-authentication-events)) |
+| Two-factor authentication <FeatureFlagBadge feature="unstableAdminMfa" noTooltip /> | `enabled`, `disabled`, `reset`, `authenticator.replaced`, `authenticator.removed`, `challenge.failed`, `locked`, `unlocked`, `device.trusted`, `device.trust.revoked`, `trusted.device.used`, `passkey.registered`, `passkey.removed`, `passkey.used`, `recovery.codes.regenerated`, `reauth` (see [two-factor authentication events](#two-factor-authentication-events)) |
 | Token <VersionBadge version="5.54.0+" noTooltip /> | `create`, `update`, `delete`, `regenerate` |
 | Webhook | `create`, `update`, `delete` |
 | Workflow <VersionBadge version="5.56.1+" noTooltip /> | `create`, `update`, `delete` |
@@ -186,7 +186,7 @@ Locked roles are compared as a set, so reordering them alone is not recorded as 
 #### Two-factor authentication events
 <FeatureFlagBadge feature="unstableAdminMfa" />
 
-Two-factor authentication events come from the [Two-factor authentication](/cms/features/two-factor-authentication) feature. They are recorded as `admin.mfa.<action>` events, plus `admin.auth.mfa_required` when a password login is asked for a code, and `admin.security-settings.update` when the security settings are saved. A security settings update records only the fields that changed.
+Two-factor authentication events come from the [Two-factor authentication](/cms/features/two-factor-authentication) feature. They are recorded as `admin.mfa.<action>` events, plus `admin.auth.mfa_required` when a password login is asked for a code, `admin.mfa.reauth` when an administrator [confirms it is them](/cms/features/two-factor-authentication#confirming-sensitive-actions) before a sensitive action, and `admin.security-settings.update` when the security settings are saved. A security settings update records only the fields that changed.
 
 The event concerns the account that was changed. The user who performed the action is the logged-in administrator when there is one, for instance an administrator resetting another user's two-factor authentication. Events recorded during a login, before the administrator is logged in, such as a failed code, have an unknown user.
 

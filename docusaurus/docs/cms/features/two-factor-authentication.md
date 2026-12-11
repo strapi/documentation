@@ -40,7 +40,7 @@ Two-factor authentication is in beta and is only available when the `unstableAdm
 Two-factor authentication applies to administrators who log in to the admin panel with an email and a password. It does not apply to:
 
 - logins through [Single Sign-On (SSO)](/cms/features/sso): the identity provider is in charge of the second factor,
-- requests authenticated with [API tokens](/cms/features/api-tokens), [Admin tokens](/cms/features/admin-tokens), or [Transfer tokens](/cms/features/data-management/transfer),
+- requests authenticated with [API tokens](/cms/features/api-tokens), [Admin tokens](/cms/features/admin-tokens), or [Transfer tokens](/cms/features/data-management/transfer). An Admin token cannot be used to manage two-factor authentication or the Security settings: these requests are refused,
 - requests to the Content API, including end users of the [Users & Permissions](/cms/features/users-permissions) feature.
 
 ## Configuration
@@ -57,6 +57,10 @@ Two-factor authentication is enabled with a future flag in the code of your Stra
 
 :::caution
 Changing the encryption key afterwards makes every authenticator app set up with the previous key unusable. Recovery codes do not depend on the encryption key and keep working: affected administrators can log in with a recovery code, then replace their authenticator app from their profile. An administrator can also [reset their two-factor authentication](#managing-the-two-factor-authentication-of-other-users).
+:::
+
+:::note
+[Sensitive actions](#confirming-sensitive-actions) send their confirmation in the `X-Strapi-Reauth` request header. If the admin panel is served from another domain than the server and the `headers` option of the [`strapi::cors` middleware](/cms/configurations/middlewares#cors) is customized, add `X-Strapi-Reauth` to the list, or these actions fail.
 :::
 
 ### Enabling the future flag
@@ -126,16 +130,14 @@ The Security settings define who must use two-factor authentication, whether dev
 Some changes ask for a confirmation before they are saved:
 
 - Requiring two-factor authentication for more administrators opens a confirmation window with the number of users who will be asked to set it up, and how many of them already use it.
-- Lowering the protection asks for your password, and for a code from your authenticator app or a recovery code if you use two-factor authentication. Lowering the protection means requiring two-factor authentication for fewer administrators, setting a longer grace period, allowing trusted devices or setting a longer trust period, or disabling passkeys.
+- Lowering the protection asks you to confirm it is you (see [Confirming sensitive actions](#confirming-sensitive-actions)). Lowering the protection means requiring two-factor authentication for fewer administrators, setting a longer grace period, allowing trusted devices or setting a longer trust period, or disabling passkeys.
 
-:::caution
-Disabling passkeys deletes every passkey registered by every administrator. This cannot be undone. The confirmation window displays the number of passkeys that will be deleted.
-:::
+Disabling passkeys does not delete them. Passkeys stop being accepted at login and are kept, and they work again if passkeys are allowed again. The confirmation window displays the number of passkeys that stop being accepted, and the number of administrators who have no authenticator app: until they set one up, they can only log in with a recovery code.
 
 :::note
 - You must set up two-factor authentication on your own account before you can require it for everyone, or for a role you have.
 - Two-factor authentication cannot be required while no encryption key is set (see [Prerequisites](#prerequisites)). Lowering the requirements still works.
-- An administrator without a password, who only logs in with SSO, cannot lower the requirements or allow longer trusted devices. They can disable passkeys.
+- An administrator without a password, who only logs in with SSO, can lower the protection if they logged in less than 5 minutes ago (see [Confirming sensitive actions](#confirming-sensitive-actions)).
 - Lowering the trust period shortens every existing trust immediately. Setting a longer trust period does not extend trusts granted before the change.
 :::
 
@@ -144,6 +146,8 @@ Disabling passkeys deletes every passkey registered by every administrator. This
 When two-factor authentication becomes required for an administrator who has not set it up, their grace period starts at their next login. During the grace period, a banner at the top of the admin panel shows the deadline and links to their profile.
 
 If the grace period ends before two-factor authentication is set up, the account is locked at the next login attempt: the administrator is logged out of every device, and their password no longer logs them in. The account stays locked until an administrator unlocks it, from the admin panel or with the `admin:unlock-user-mfa` command (see [Managing the two-factor authentication of other users](#managing-the-two-factor-authentication-of-other-users)). An unlocked administrator gets a new grace period from their next login.
+
+While an account is locked, its [Admin tokens](/cms/features/admin-tokens) stop working too. They work again once the account is unlocked.
 
 The following administrators are never required to set up two-factor authentication:
 
@@ -277,18 +281,44 @@ Every administrator who logs in with a password manages their own two-factor aut
 
 <!-- TODO: add screenshot of the Two-factor authentication section of the profile (light: /img/assets/two-factor-authentication/profile-section.png, dark: /img/assets/two-factor-authentication/profile-section_DARK.png) -->
 
+### Confirming sensitive actions
+
+Some actions ask you to confirm it is you before they are performed, even though you are already logged in. The confirmation is displayed in the window of the action, or in a _Confirm it is you_ window. The following actions ask for it:
+
+- setting up, replacing, or removing your authenticator app,
+- generating new recovery codes,
+- adding or removing a passkey,
+- disabling two-factor authentication,
+- changing your email or your password, when two-factor authentication is set up for your account,
+- lowering the protection in the Security settings (see [Admin panel configuration](#admin-panel-configuration)),
+- unlocking another administrator, resetting their two-factor authentication, or removing their passkeys, and changing their email or password (see [Managing the two-factor authentication of other users](#managing-the-two-factor-authentication-of-other-users)).
+
+How you confirm depends on your account:
+
+| Account | How to confirm |
+| --- | --- |
+| Two-factor authentication set up | Write a code from your authenticator app or an unused recovery code, or approve the request with a passkey on your device. Click on **Use a passkey instead** or **Use a code instead** to switch between the two. Your password is not accepted. |
+| No two-factor authentication, logs in with a password | Write your password. |
+| Logs in only through SSO | Nothing to write if you logged in less than 5 minutes ago. Otherwise, click on the **Sign in again** button, log in through your identity provider, and perform the action again. |
+
+A confirmation is valid for a single action, for 90 seconds. If it expires, or if the action fails, confirm again.
+
+:::note
+If none of your two-factor methods can be used, for instance because your only factor is a passkey, passkeys are disabled, and you have no recovery code left, ask an administrator to [reset your two-factor authentication](#managing-the-two-factor-authentication-of-other-users).
+:::
+
 ### Setting up two-factor authentication
 
 Setting up two-factor authentication requires an authenticator app on a phone or a computer, such as Google Authenticator, Microsoft Authenticator, 1Password, or Bitwarden.
 
 1. Click on the **Set up two-factor authentication** button.
-2. Write your current password in the textbox and click on the **Continue** button.
+2. Confirm it is you: write your current password in the textbox and click on the **Continue** button.
 3. Scan the QR code with your authenticator app. If you cannot scan it, copy the _Manual key_ and enter it in your authenticator app.
 4. Write the code displayed by your authenticator app in the _Authentication code_ textbox and click on the **Verify** button.
 5. Save the 10 recovery codes displayed in the _Save your recovery codes_ window: click on the **Copy** or **Download** button, and store them somewhere safe.
 6. Tick the **I have saved these codes somewhere safe** box and click on the **Done** button.
 
-The status of the section becomes _Enabled_, and the number of recovery codes left is displayed.
+The status of the section becomes _Enabled_, and the number of recovery codes left is displayed. Every other device logged in to your account is logged out. The device you used stays logged in.
 
 :::caution
 Recovery codes are only displayed once. Each code can be used once, instead of a code from your authenticator app, if you lose access to it. If you lose both your authenticator app and your recovery codes, an administrator must [reset your two-factor authentication](#managing-the-two-factor-authentication-of-other-users).
@@ -303,6 +333,8 @@ Once two-factor authentication is set up, the login takes 2 steps:
    - write the code from your authenticator app, or one of your recovery codes, in the _Authentication code_ textbox and click on the **Verify** button,
    - or click on the **Use a passkey** button and approve the login on your device. This button is only displayed if you have added a passkey.
 
+If your only factor is a passkey, the textbox accepts a recovery code.
+
 If trusted devices are allowed in the Security settings, you can tick the _Trust this device_ box before verifying. The device then skips the code at login until the trust expires. The password is still asked at every login.
 
 :::note
@@ -316,7 +348,7 @@ Each recovery code can be used once. A warning is displayed in the profile when 
 To replace all your recovery codes with new ones:
 
 1. Click on the **Generate new recovery codes** button.
-2. Write your password, and a code from your authenticator app or an unused recovery code, then confirm.
+2. Confirm it is you (see [Confirming sensitive actions](#confirming-sensitive-actions)).
 3. Save the new recovery codes, tick the **I have saved these codes somewhere safe** box, and click on the **Done** button.
 
 Your previous recovery codes stop working as soon as the new ones are generated.
@@ -325,16 +357,32 @@ Your previous recovery codes stop working as soon as the new ones are generated.
 
 A passkey lets you approve the second step of the login with your device, for instance with Touch ID, Windows Hello, a security key, or a phone, instead of typing a code. A passkey is not a replacement for your password, which is still asked at every login. It is also not a replacement for your authenticator app: you must set up an authenticator app before adding a passkey.
 
-The _Passkeys_ area of the profile is only displayed if passkeys are allowed in the Security settings and [configured](#passkeys-configuration) for your application. Passkeys also require the admin panel to be served over HTTPS, except on `localhost`.
+The _Passkeys_ area of the profile is only displayed if passkeys are allowed in the Security settings and [configured](#passkeys-configuration) for your application. Passkeys also require the admin panel to be served over HTTPS, except on `localhost`. If passkeys are disabled in the Security settings, the profile states that your passkeys are kept and work again once passkeys are allowed again.
 
 To add a passkey:
 
 1. In the _Passkeys_ area, click on the **Add a passkey** button.
-2. Write your password, and a code from your authenticator app or an unused recovery code.
+2. Confirm it is you with a code from your authenticator app, an unused recovery code, or a passkey you already added.
 3. Write a name for the passkey, for instance "MacBook Touch ID".
 4. Click on the **Add passkey** button, and approve the request on your device.
 
-You can add up to 10 passkeys. To remove a passkey, click on the <Icon name="trash" /> button of the passkey, write your password and a code, and confirm.
+You can add up to 10 passkeys. To remove a passkey, click on the <Icon name="trash" /> button of the passkey, confirm it is you, and confirm the removal. If you have no authenticator app and remove your last passkey, two-factor authentication is disabled for your account (see [Disabling two-factor authentication](#disabling-two-factor-authentication)).
+
+### Removing your authenticator app
+
+If you have added at least one passkey, you can stop using your authenticator app and log in with your passkeys only:
+
+1. Click on the **Remove authenticator app** button.
+2. Confirm it is you (see [Confirming sensitive actions](#confirming-sensitive-actions)).
+3. Click on the **Remove authenticator app** button of the window.
+
+Your passkeys and recovery codes are kept. At login, approve the login with a passkey, or write a recovery code. The button is not displayed while your passkeys cannot be used to log in, for instance when passkeys are disabled in the Security settings.
+
+To use an authenticator app again, click on the **Set up authenticator app** button and follow the same steps as for [setting up two-factor authentication](#setting-up-two-factor-authentication), except that you confirm it is you with a passkey or an unused recovery code instead of your password. Your passkeys keep working, and your recovery codes are replaced.
+
+:::caution
+If passkeys are disabled in the Security settings while your only factor is a passkey, you can only log in with a recovery code, and a warning is displayed in your profile. Set up an authenticator app to keep access to your account.
+:::
 
 ### Managing trusted devices
 
@@ -351,19 +399,19 @@ The _Recent security events_ area of the profile lists the latest events of your
 
 When events happen from another device, a _Security notice_ banner is also displayed at the top of the admin panel, with a link to your profile.
 
-If an email provider is configured (see [Email](/cms/features/email)), an email is sent to the administrator when two-factor authentication is enabled, disabled, or reset on their account, and when their authenticator app is replaced.
+If an email provider is configured (see [Email](/cms/features/email)), an email is sent to the administrator when two-factor authentication is enabled, disabled, or reset on their account, and when their authenticator app is replaced or removed.
 
 ### Replacing your authenticator app
 
-To move to a new authenticator app or a new phone, click on the **Replace authenticator** button, write your password and a code from your current authenticator app (or an unused recovery code), then follow the same steps as for [setting up two-factor authentication](#setting-up-two-factor-authentication).
+To move to a new authenticator app or a new phone, click on the **Replace authenticator** button, confirm it is you with a code from your current authenticator app, an unused recovery code, or a passkey, then follow the same steps as for [setting up two-factor authentication](#setting-up-two-factor-authentication).
 
-Your current authenticator app keeps working until the new one is verified. Your recovery codes are replaced, and your trusted devices are removed. Your passkeys are kept.
+Your current authenticator app keeps working until the new one is verified. Once it is verified, your recovery codes are replaced, your trusted devices are removed, and every other device logged in to your account is logged out. Your passkeys are kept.
 
 ### Disabling two-factor authentication
 
 1. Click on the **Disable two-factor authentication** button.
-2. Write your password, and a code from your authenticator app or an unused recovery code.
-3. Confirm.
+2. Confirm it is you (see [Confirming sensitive actions](#confirming-sensitive-actions)).
+3. Click on the **Disable two-factor authentication** button of the window.
 
 Disabling two-factor authentication removes your authenticator app, recovery codes, passkeys, and trusted devices, and logs out every other device logged in to your account.
 
@@ -373,7 +421,7 @@ Two-factor authentication cannot be disabled while the Security settings require
 
 ### Changing your email or password
 
-When two-factor authentication is set up, changing your email or your password from your profile asks for your current password and for a code from your authenticator app or an unused recovery code (see [Administration panel](/cms/features/admin-panel#modifying-profile-information-name-email-username)).
+When two-factor authentication is set up, changing your email or your password from your profile asks for your current password, and also asks you to confirm it is you with a code from your authenticator app, an unused recovery code, or a passkey (see [Administration panel](/cms/features/admin-panel#modifying-profile-information-name-email-username)).
 
 ### Managing the two-factor authentication of other users
 
@@ -394,7 +442,9 @@ From the edit page of an administrator, you can:
 | Remove passkeys | _Two-factor authentication_ area | Removes every passkey of the administrator. They keep their authenticator app and recovery codes. |
 | Remove trusted devices | _Two-factor authentication_ area | Every device the administrator trusted asks for a code at its next login. |
 
-These actions lower the protection of another account, so each one asks for your own password, and a code from your authenticator app or an unused recovery code if you use two-factor authentication. Only a Super Admin can perform these actions on another Super Admin.
+These actions lower the protection of another account, so each one asks you to confirm it is you (see [Confirming sensitive actions](#confirming-sensitive-actions)). Only a Super Admin can perform these actions on another Super Admin.
+
+Changing the email or the password of another administrator asks for your own password, if you have one (see [RBAC](/cms/features/rbac#editing-an-account)). When two-factor authentication is set up for your account, or when you only log in through SSO, it also asks you to confirm it is you.
 
 :::tip
 Unlocking and resetting are separate actions. A user who knows their password but lost their authenticator app and their recovery codes needs a **Reset**. A user whose grace period ended before they set up two-factor authentication needs an **Unlock**.
@@ -412,4 +462,4 @@ If no administrator can log in, for instance because every Super Admin is locked
 
 ### Auditing two-factor authentication events <EnterpriseBadge /> {#auditing-two-factor-authentication-events}
 
-With the [Audit Logs](/cms/features/audit-logs) feature, two-factor authentication events are recorded, such as two-factor authentication set up, disabled, or reset, an account locked or unlocked, a failed code, a device trusted, a passkey added, removed, or used, and updates to the security settings.
+With the [Audit Logs](/cms/features/audit-logs) feature, two-factor authentication events are recorded, such as two-factor authentication set up, disabled, or reset, an account locked or unlocked, a failed code, a device trusted, an authenticator app replaced or removed, a passkey added, removed, or used, and updates to the security settings.

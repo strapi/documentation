@@ -612,6 +612,8 @@ Resets the [two-factor authentication](/cms/features/two-factor-authentication) 
 
 Use this command when an administrator lost both their authenticator app and their recovery codes and nobody else can reset it from the admin panel. Resetting two-factor authentication does not unlock a locked account: use [`admin:unlock-user-mfa`](#strapi-adminunlock-user-mfa) for that.
 
+The command exits with an error when the `unstableAdminMfa` [future flag](/cms/configurations/features) is not enabled.
+
 The email can be passed as an option or provided interactively if you call the command without options. The confirmation prompt is only shown in interactive mode.
 
 **Example**
@@ -633,7 +635,7 @@ strapi admin:reset-user-mfa --email=chef@strapi.io
 
 Unlocks an administrator account that was locked because [two-factor authentication](/cms/features/two-factor-authentication) was not set up before the end of the grace period. The administrator can log in with their password again, and a new grace period starts at their next login.
 
-Unlocking an account does not change its two-factor authentication. The command exits with an error if the account is not locked.
+Unlocking an account does not change its two-factor authentication. The command exits with an error if the account is not locked, or when the `unstableAdminMfa` [future flag](/cms/configurations/features) is not enabled.
 
 The email can be passed as an option or provided interactively if you call the command without options. The confirmation prompt is only shown in interactive mode.
 

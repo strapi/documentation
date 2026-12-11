@@ -88,7 +88,7 @@ There are many more configuration and customization options available. See the f
 | Username             | (optional) Write a username in the textbox.       |
 
 3. Click on the **Save** button.
-4. If you changed your email, write your current password in the _Confirm your email change_ window, and click on the **Change email** button. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, also write a code from your authenticator app or an unused recovery code.
+4. If you changed your email, write your current password in the _Confirm your email change_ window, and click on the **Change email** button. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, also confirm it is you with a code from your authenticator app, an unused recovery code, or a passkey (see [Confirming sensitive actions](/cms/features/two-factor-authentication#confirming-sensitive-actions)).
 
 :::note
 - When your email changes, a message about the change is sent to your previous email address, if an email provider is configured (see [Email](/cms/features/email)).
@@ -108,7 +108,7 @@ There are many more configuration and customization options available. See the f
 | Password confirmation | Write the same new password in the textbox. |
 
 3. Click on the **Save** button.
-4. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, write a code from your authenticator app or an unused recovery code in the _Confirm your password change_ window, and click on the **Change password** button.
+4. If [two-factor authentication](/cms/features/two-factor-authentication) is set up for your account <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, confirm it is you in the _Confirm your password change_ window with a code from your authenticator app, an unused recovery code, or a passkey, and click on the **Change password** button.
 
 :::tip
 You can click on the <Icon name="eye" /> icon for the passwords to be shown.
