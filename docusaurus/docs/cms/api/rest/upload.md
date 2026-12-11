@@ -13,7 +13,7 @@ tags:
 
 <Tldr>
 
-The `/api/upload` REST API endpoints enable you to upload files to the Media Library, optionally into a specific folder, and to browse folders. You can also retrieve paginated file lists, update file metadata, and delete files from your Strapi application.
+The `/api/upload` REST API endpoints enable you to upload files to the Media Library, optionally into a specific folder, and to browse folders. You can also retrieve paginated file lists, update file metadata, replace files, and delete files from your Strapi application.
 
 </Tldr>
 
@@ -28,7 +28,7 @@ The [Media Library feature](/cms/features/media-library) is powered in the back-
 | GET    | `/api/upload/folders`      | Get a paginated list of folders |
 | GET    | `/api/upload/folders/:id`  | Get a specific folder        |
 | POST   | `/api/upload`           | Upload files        |
-| POST   | `/api/upload?id=x`      | Update fileInfo or replace a file |
+| POST   | `/api/upload?id=x`      | Update or replace a file |
 | DELETE | `/api/upload/files/:id` | Delete a file       |
 
 :::note Notes
@@ -550,15 +550,20 @@ The `id` query parameter accepts either the file's numeric `id` or its `document
 | `fileInfo` only | Updates the file's metadata (see [Update fileInfo](#update-fileinfo-only)). |
 | One file in `files`, with an optional `fileInfo` | Replaces the file's content (see [Replace a file](#replace-a-file)). |
 
-:::caution Upload permissions cover every existing file
-Uploading new files, updating `fileInfo`, and replacing files all require the same `upload` action of the *Upload* permissions, in a [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or a custom [API token](/cms/features/api-tokens#creating-a-new-api-token). Media Library files have no owner. A role or token with the `upload` action can update and replace any existing file, not only the files uploaded with this role or token. Only grant the `upload` action to roles and tokens trusted with the whole Media Library.
+:::caution Upload permissions cover every Media Library file
+Uploading new files, updating `fileInfo`, and replacing files all require the same `upload` action of the *Upload* permissions. The GraphQL `updateUploadFile` mutation requires this action too. The Content API does not check who uploaded a file. A [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or an [API token](/cms/features/api-tokens#creating-a-new-api-token) with the `upload` action can update and replace any existing file. This includes files uploaded with other roles or tokens. Full access API tokens have the `upload` action. Only grant the `upload` action to roles and tokens trusted with the whole Media Library.
 :::
 
-Changes made through the Content API do not update the `updatedBy` field of the file. `createdBy` and `updatedBy` are relations to admin users, so only uploads and changes made from the admin panel set these fields.
+Only uploads and changes made from the admin panel set the `createdBy` and `updatedBy` fields of a file, which are relations to admin users.
 
 ### Update fileInfo {#update-fileinfo-only}
 
-Send a `fileInfo` object without any file to update the metadata of the file: `name`, `alternativeText`, `caption`, and `focalPoint`.
+Send a `fileInfo` object without any file to update the metadata of the file. `fileInfo` accepts the following fields:
+
+- `name`
+- `alternativeText`
+- `caption`
+- `focalPoint`
 
 ```js
 import { FormData } from 'formdata-node';
@@ -582,7 +587,9 @@ const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
 
 ### Replace a file
 
-Send a file in `files` to replace the content of the existing file. The file keeps the same `id`, `documentId`, `hash`, extension, and URL, so every entry and application that uses the URL serves the new content. Add a `fileInfo` object to update the metadata of the file in the same request.
+Send a file in `files` to replace the content of the existing file. The file keeps the same `id`, `documentId`, `hash`, and extension. As long as the upload provider has not changed since the original upload, the URL stays the same too. Every entry and application that uses the URL then serves the new content.
+
+Add a `fileInfo` object to update the metadata of the file in the same request. Without a `name` in `fileInfo`, the file takes the name of the new file.
 
 ```js
 import { FormData } from 'formdata-node';
@@ -605,7 +612,10 @@ const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
 });
 ```
 
-A replacement accepts a single file: sending several files returns a `400` error (`Cannot replace a file with multiple ones`). The `ref`, `refId`, and `field` parameters of [entry file uploads](#upload-entry-files) are ignored, and the file stays linked to the same entries.
+A replacement accepts a single file: sending several files returns a `400` error (`Cannot replace a file with multiple ones`). The following parameters are ignored:
+
+- `ref`, `refId`, and `field` (see [entry file uploads](#upload-entry-files)): the file stays linked to the same entries.
+- `folder`: the file stays in its folder (see [upload files to a specific folder](#upload-files-to-a-specific-folder)).
 
 ## Models definition
 
