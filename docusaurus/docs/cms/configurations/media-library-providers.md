@@ -215,7 +215,7 @@ If you want to create your own provider without publishing it on npm you can fol
 ```
 
 5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
-5. Finally, run `yarn` or `npm install` to install your new custom provider.
+6. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
 
