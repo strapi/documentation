@@ -167,7 +167,7 @@ When performing a request to Strapi's REST API, the API token should be added to
 Read-only API tokens can only access the `find` and `findOne` actions. This includes the Media Library folder endpoints of the [REST API](/cms/api/rest/upload#browse-folders) and the folder queries of the [GraphQL API](/cms/api/graphql#upload-folders), which return the name and path of every folder.
 :::
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the **Spaces** section of the token form:
 

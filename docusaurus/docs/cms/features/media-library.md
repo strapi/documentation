@@ -1390,7 +1390,7 @@ Because an API may need to serve static assets, every new Strapi project include
 The dotfiles are not exposed. It means that every file name that starts with `.`, such as `.htaccess` or `.gitignore`, are not served.
 :::
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a space or is central:
 

@@ -329,7 +329,7 @@ It is possible to delete one or several administrator accounts at the same time.
   - Click on the delete button <Icon name="x" classes="ph-bold" /> to delete an already attributed role.
 4. Click on the **Save** button in the top right corner.
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the project and made available in one or more places: spaces, the Control center, or both. A user holds roles in places, for example *Editor* in one space and *Author* in another, and each request only uses the roles that the user holds in the current place.
 

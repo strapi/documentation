@@ -144,7 +144,7 @@ The `strapi transfer` command verifies asset integrity using SHA-256 checksums b
 <CustomDocCard icon="terminal" title="Transfer" description="Learn how to transfer data from a Strapi instance to another one." link="/cms/features/data-management/transfer"/>
 </CustomDocCardsWrapper>
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), an export, import, or transfer always covers the whole project. Each entry keeps the space it belongs to. An entry of a per-space content-type imported with no space has no space until the next start moves it to the space set by `moveEntriesTo` (see [Spaces configuration](/cms/plugins/spaces/configuration#from-central-to-per-space)).
 

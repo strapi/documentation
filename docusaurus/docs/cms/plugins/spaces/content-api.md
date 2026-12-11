@@ -12,7 +12,7 @@ tags:
 ---
 
 # Spaces and the Content API
-<EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <BetaBadge />
+<EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> <BetaBadge />
 
 <Tldr>
 With the Spaces plugin, each REST or GraphQL request runs in one space or in every space. A Space token always runs in its space. A Project-wide token, a public request, or a logged-in end user reads every space, or one space with the `space` parameter.

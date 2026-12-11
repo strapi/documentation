@@ -84,6 +84,6 @@ To access the admin panel using a specific provider instead of logging in with a
 2. Click on a chosen provider, which logo should be displayed at the bottom of the login form. If you cannot see your provider, click the <Icon name="dots-three-outline" /> button to access the full list of all available providers.
 3. You will be redirected to your provider's own login page where you will be able to authenticate.
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), SSO settings are project-wide and managed from the Control center. When a space is deleted, Strapi logs a warning if a role deleted with the space was the default role of SSO auto-registration.

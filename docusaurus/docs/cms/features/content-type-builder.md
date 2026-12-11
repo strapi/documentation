@@ -994,7 +994,7 @@ Content-types that the Content-type Builder does not manage, such as the ones co
 To keep all the content-types, use **Delete folder** instead.
 :::
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a content-type has a **Content availability** setting:
 

@@ -282,6 +282,6 @@ Every export is itself recorded as an `audit-log.export` event. This event is in
 
 By default, exports are limited to 1,000,000 rows. To change this limit, set the `auditLogs.exportMaxRows` parameter in the [admin panel configuration](/cms/configurations/admin-panel#audit-logs).
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), audit logs are read from the Control center only. Actions that Strapi applies at start, such as the deletion of a space or of the entries of a space, run outside any request and are not recorded in the audit logs.

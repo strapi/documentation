@@ -202,7 +202,7 @@ sources={{
   }}
 />
 
-### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), the admin panel works in one place at a time: a space, or the Control center that manages every space. The space switcher at the bottom of the main navigation shows the current place, and lets users who hold roles in several places move to another one.
 
