@@ -54,7 +54,7 @@ Providers configuration is defined in [the `/config/plugins` file](/cms/configur
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
+* `provider` to define the provider name (i.e., `aws-s3`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
 * `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property" text="upload/uploadStream"/> and <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property" text="delete"/>.
 
