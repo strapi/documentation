@@ -1011,4 +1011,6 @@ With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a con
 
 The setting is saved in the `pluginOptions.spaces` object of the content-type schema, and like any schema change it is only editable in development. In a space, the Content-type Builder is read-only.
 
+:::caution
 Removing a space from a per-space content-type deletes the entries of that space at the next start of every environment: the Content-type Builder asks you to confirm and shows how many entries are deleted. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) for what happens to existing entries.
+:::
