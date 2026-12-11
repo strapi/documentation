@@ -86,7 +86,7 @@ module.exports = [
   {
     name: 'strapi::cors',
     config: {
-      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'X-Strapi-Reauth', 'x-my-plugin-context'],
     },
   },
   // ...
@@ -102,7 +102,7 @@ export default [
   {
     name: 'strapi::cors',
     config: {
-      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'x-my-plugin-context'],
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'X-Strapi-Reauth', 'x-my-plugin-context'],
     },
   },
   // ...
@@ -112,7 +112,7 @@ export default [
 </TabItem>
 </Tabs>
 
-This option replaces the default list instead of adding to it. Keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`) in the list.
+This option replaces the default list instead of adding to it. Keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`, `X-Strapi-Reauth`) in the list.
 
 ## Affected requests
 

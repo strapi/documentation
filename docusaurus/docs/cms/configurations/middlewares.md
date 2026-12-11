@@ -299,7 +299,7 @@ This security middleware is about cross-origin resource sharing (CORS) and is ba
 | `maxAge`            | Configure the `Access-Control-Max-Age` header, in seconds | `String` or `Number` | `31536000`                                                 |
 | `credentials`       | Configure the `Access-Control-Allow-Credentials` header   | `Boolean`            | `true`                                                     |
 | `methods`           | Configure the `Access-Control-Allow-Methods` header       | `Array` or `String`  | `['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']` |
-| `headers`           | Configure the `Access-Control-Allow-Headers` header       | `Array` or `String`  | `['Content-Type', 'Authorization', 'Origin', 'Accept']`    |
+| `headers`           | Configure the `Access-Control-Allow-Headers` header. A custom list replaces the default one, so keep the default headers in it. `X-Strapi-Reauth` carries the confirmation of sensitive actions in the admin panel (see [Two-factor authentication](/cms/features/two-factor-authentication#confirming-sensitive-actions)). | `Array` or `String`  | `['Content-Type', 'Authorization', 'Origin', 'Accept', 'X-Strapi-Reauth']` |
 | `expose`            | Configure the `Access-Control-Expose-Headers` header      | `Array` or `String`  | -                                                          |
 | `keepHeadersOnError` | Add set headers to `err.header` if an error is thrown    | `Boolean`            | `false`                                                    |
 
@@ -319,7 +319,7 @@ module.exports = [
     config: {
       origin: ['https://example.com', 'https://subdomain.example.com', 'https://someotherwebsite.org'],
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
-      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept'],
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'X-Strapi-Reauth'],
       keepHeadersOnError: true,
     },
   },
@@ -340,7 +340,7 @@ export default [
     config: {
       origin: ['https://example.com', 'https://subdomain.example.com', 'https://someotherwebsite.org'],
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
-      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept'],
+      headers: ['Content-Type', 'Authorization', 'Origin', 'Accept', 'X-Strapi-Reauth'],
       keepHeadersOnError: true,
     },
   },
