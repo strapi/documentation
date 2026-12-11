@@ -291,7 +291,8 @@ Some actions ask you to confirm it is you before they are performed, even though
 - disabling two-factor authentication,
 - changing your email or your password, when two-factor authentication is set up for your account,
 - lowering the protection in the Security settings (see [Admin panel configuration](#admin-panel-configuration)),
-- unlocking another administrator, resetting their two-factor authentication, or removing their passkeys, and changing their email or password (see [Managing the two-factor authentication of other users](#managing-the-two-factor-authentication-of-other-users)).
+- unlocking another administrator, resetting their two-factor authentication, or removing their passkeys, and changing their email or password (see [Managing the two-factor authentication of other users](#managing-the-two-factor-authentication-of-other-users)),
+- generating a new invitation link for an administrator who has not registered yet (see [RBAC](/cms/features/rbac#regenerating-an-invitation-link)).
 
 How you confirm depends on your account:
 
