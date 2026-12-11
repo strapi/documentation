@@ -91,6 +91,10 @@ When ticking an action or permission box, related bound routes of the API are di
   }}
 />
 
+:::caution Upload permissions cover every Media Library file
+The `upload` action of the *Upload* permissions does not only allow uploading new files. Media Library files have no owner, so a role with this action can also update and replace any existing file, including files uploaded by other users or by administrators. Only grant the `upload` action to roles trusted with the whole Media Library (see [REST API: Upload files](/cms/api/rest/upload#update-fileinfo)).
+:::
+
 #### Deleting a role
 
 **Path:** <Icon name="gear-six" /> *Users & Permissions plugin > Roles*
