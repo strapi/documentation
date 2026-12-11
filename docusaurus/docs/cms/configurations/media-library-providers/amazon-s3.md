@@ -58,7 +58,7 @@ The provider configuration accepts the following entries:
 
 <Tabs groupId="js-ts">
 
-<TabItem value="javascript" label="JavaScript">
+<TabItem value="js" label="JavaScript">
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -97,7 +97,7 @@ module.exports = ({ env }) => ({
 
 </TabItem>
 
-<TabItem value="typescript" label="TypeScript">
+<TabItem value="ts" label="TypeScript">
 
 ```ts title="/config/plugins.ts"
 import type { Core } from '@strapi/strapi';

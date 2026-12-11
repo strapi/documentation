@@ -79,7 +79,7 @@ The interface that must be exported depends on the plugin you are developing the
 
 <Tabs groupId="js-ts">
 
-<TabItem value="javascript" label="JavaScript">
+<TabItem value="js" label="JavaScript">
 
 ```js
 module.exports = {
@@ -130,7 +130,7 @@ module.exports = {
 
 </TabItem>
 
-<TabItem value="typescript" label="TypeScript">
+<TabItem value="ts" label="TypeScript">
 
 ```ts
 export default {
