@@ -248,6 +248,8 @@ The following are the minimum amount of permissions needed for the AWS S3 provid
 ],
 ```
 
+For a complete policy scoped to one bucket, and for when `s3:PutObjectAcl` can be dropped, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy).
+
 ### Bucket CORS configuration
 
 Add a CORS rule to your bucket to use the Media Library features listed in this section.
