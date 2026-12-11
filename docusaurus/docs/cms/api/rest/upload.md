@@ -13,7 +13,7 @@ tags:
 
 <Tldr>
 
-The `/api/upload` REST API endpoints enable you to upload files to the Media Library, optionally into a specific folder, and to browse folders. You can also retrieve paginated file lists, update file metadata, and delete files from your Strapi application.
+The `/api/upload` REST API endpoints enable you to upload files to the Media Library, optionally into a specific folder, and to browse folders. You can also retrieve paginated file lists, update file metadata, replace files, and delete files from your Strapi application.
 
 </Tldr>
 
@@ -28,13 +28,13 @@ The [Media Library feature](/cms/features/media-library) is powered in the back-
 | GET    | `/api/upload/folders`      | Get a paginated list of folders |
 | GET    | `/api/upload/folders/:id`  | Get a specific folder        |
 | POST   | `/api/upload`           | Upload files        |
-| POST   | `/api/upload?id=x`      | Update fileInfo     |
+| POST   | `/api/upload?id=x`      | Update or replace a file |
 | DELETE | `/api/upload/files/:id` | Delete a file       |
 
 :::note Notes
 - Through the [Content API](/cms/api/content-api), you can [browse folders](#browse-folders) and [upload files to a specific folder](#upload-files-to-a-specific-folder). The Content API cannot create, rename, move, or delete [folders](/cms/features/media-library#organizing-assets-with-folders). Files uploaded without a `folder` parameter are placed in the automatically created "API Uploads" folder.
 - The GraphQL API does not support uploading media files. To upload files, use the REST API or directly add files from the [Media Library](/cms/features/media-library) in the admin panel. Some GraphQL mutations to update or delete uploaded media files are still possible (see [GraphQL API documentation](/cms/api/graphql#mutations-on-media-files) for details). Folders can be fetched with [read-only GraphQL queries](/cms/api/graphql#upload-folders).
-- `GET /api/upload/files/:id`, `DELETE /api/upload/files/:id`, and `POST /api/upload?id=x` (see [update `fileInfo`](#update-fileinfo)) accept either the file's numeric `id` or its `documentId`. Files have no draft and publish, so each file has exactly one `documentId`. An unknown `id` or `documentId` returns the same `404` error.
+- `GET /api/upload/files/:id`, `DELETE /api/upload/files/:id`, and `POST /api/upload?id=x` (see [update or replace a file](#update-fileinfo)) accept either the file's numeric `id` or its `documentId`. Files have no draft and publish, so each file has exactly one `documentId`. An unknown `id` or `documentId` returns the same `404` error.
 - `GET /api/upload/folders/:id` accepts either the folder's numeric `id` or its `documentId`. Folders have no draft and publish, so each folder has exactly one `documentId`. An unknown `id` or `documentId` returns a `404` error.
 :::
 
@@ -539,11 +539,31 @@ The following is an example of a corresponding front-end code:
 You have to send FormData in your request body.
 :::
 
-## Update fileInfo
+## Update or replace a file {#update-fileinfo}
 
-Update a file in your application.
+Update the metadata of a file, or replace a file, in your application.
 
-`fileInfo` is the only accepted parameter, and describes the fileInfo to update:
+The `id` query parameter accepts either the file's numeric `id` or its `documentId`. The result depends on the request body:
+
+| Request body | Result |
+| ------------ | ------ |
+| `fileInfo` only | Updates the file's metadata (see [Update fileInfo](#update-fileinfo-only)). |
+| One file in `files`, with an optional `fileInfo` | Replaces the file's content (see [Replace a file](#replace-a-file)). |
+
+:::caution Upload permissions cover every Media Library file
+Uploading new files, updating `fileInfo`, and replacing files all require the same `upload` action of the *Upload* permissions. The GraphQL `updateUploadFile` mutation requires this action too. The Content API does not check who uploaded a file. A [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or an [API token](/cms/features/api-tokens#creating-a-new-api-token) with the `upload` action can update and replace any existing file. This includes files uploaded with other roles or tokens. Full access API tokens have the `upload` action. Only grant the `upload` action to roles and tokens trusted with the whole Media Library.
+:::
+
+Only uploads and changes made from the admin panel set the `createdBy` and `updatedBy` fields of a file, which are relations to admin users.
+
+### Update fileInfo {#update-fileinfo-only}
+
+Send a `fileInfo` object without any file to update the metadata of the file. `fileInfo` accepts the following fields:
+
+- `name`
+- `alternativeText`
+- `caption`
+- `focalPoint`
 
 ```js
 import { FormData } from 'formdata-node';
@@ -564,6 +584,38 @@ const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
 });
 
 ```
+
+### Replace a file
+
+Send a file in `files` to replace the content of the existing file. The file keeps the same `id`, `documentId`, `hash`, and extension. As long as the upload provider has not changed since the original upload, the URL stays the same too. Every entry and application that uses the URL then serves the new content.
+
+Add a `fileInfo` object to update the metadata of the file in the same request. Without a `name` in `fileInfo`, the file takes the name of the new file.
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const fileId = 50;
+const file = await blobFrom('./new-photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'new-photo.jpg');
+// Optional: update the metadata at the same time
+form.append(
+  'fileInfo',
+  JSON.stringify({ alternativeText: 'Updated homepage hero' })
+);
+
+const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
+  method: 'post',
+  body: form,
+});
+```
+
+A replacement accepts a single file: sending several files returns a `400` error (`Cannot replace a file with multiple ones`). The following parameters are ignored:
+
+- `ref`, `refId`, and `field` (see [entry file uploads](#upload-entry-files)): the file stays linked to the same entries.
+- `folder`: the file stays in its folder (see [upload files to a specific folder](#upload-files-to-a-specific-folder)).
 
 ## Models definition
 
