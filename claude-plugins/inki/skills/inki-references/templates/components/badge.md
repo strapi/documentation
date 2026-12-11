@@ -4,7 +4,8 @@ Use a Badge to flag the availability or status of a feature next to a heading or
 
 ## When to use
 
-- Flagging the plan or pricing tier a feature requires: `<GrowthBadge />`, `<EnterpriseBadge />`, `<SsoBadge />` for self-hosted, and `<CloudStarterBadge />`, `<CloudProBadge />`, `<CloudBusinessBadge />` for Strapi Cloud.
+- Flagging the plan or pricing tier a feature requires: `<GrowthBadge />`, `<EnterpriseBadge />` for self-hosted, and `<CloudStarterBadge />`, `<CloudProBadge />`, `<CloudBusinessBadge />` for Strapi Cloud.
+- Flagging a paid add-on that a feature requires on top of a plan: `<AddonBadge name="sso" />`, `<AddonBadge name="ai" />`, or `<AddonBadge name="spaces" />`, placed next to the plan badge it extends (e.g. `<EnterpriseBadge /> <AddonBadge name="sso" />`). An unknown `name` fails the build.
 - Flagging the maturity of a feature: `<AlphaBadge />`, `<BetaBadge />`.
 - Flagging an experimental feature gated behind a future flag: `<FeatureFlagBadge feature="flagName" />`.
 - Flagging the minimum Strapi version a feature requires: `<VersionBadge version="5.42.0" />`.
@@ -22,7 +23,7 @@ Use a Badge to flag the availability or status of a feature next to a heading or
 ## No import
 
 - Do NOT add an import line for any badge. They are registered as global MDX components in `docusaurus/src/theme/MDXComponents.js` (alongside `<Tabs>`, `<Annotation>`, `<StepDetails>`), so they are available directly in any `.md`/`.mdx` page with no import.
-- The registered alias variants are: `AlphaBadge`, `BetaBadge`, `FeatureFlagBadge`, `EnterpriseBadge`, `GrowthBadge`, `SsoBadge`, `NewBadge`, `UpdatedBadge`, `CloudStarterBadge`, `CloudProBadge`, `CloudBusinessBadge`, and `VersionBadge`. Use these names; never write the raw `<Badge>` element.
+- The registered alias variants are: `AlphaBadge`, `BetaBadge`, `FeatureFlagBadge`, `EnterpriseBadge`, `GrowthBadge`, `AddonBadge`, `NewBadge`, `UpdatedBadge`, `CloudStarterBadge`, `CloudProBadge`, `CloudBusinessBadge`, and `VersionBadge`. Use these names; never write the raw `<Badge>` element. `SsoBadge` and `AiAddonBadge` still build for older pages, but new content uses `AddonBadge`.
 
 ## Props
 
@@ -35,11 +36,11 @@ These props belong to the underlying `<Badge>` component. The alias variants pre
 | `version` | `string` | (none) | When set, the badge gets the `badge--version` class (overriding the variant-based class). Used by `VersionBadge`: the version string becomes the variant and is interpolated into a "requires Strapi version X or later" tooltip. Write e.g. `<VersionBadge version="5.42.0" />`. |
 | `tooltip` | `string` | (none) | Tooltip text rendered in a `badge__tooltip` span, unless `noTooltip` is true. Aliases pre-fill plan- and feature-specific tooltips; you can override them (e.g. `<GrowthBadge tooltip="The CMS Growth plan includes ..." />`). |
 | `noTooltip` | `boolean` | `false` | Suppresses the tooltip span and adds the `badge--no-tooltip` class. Common in tables and headings, e.g. `<FeatureFlagBadge feature="FeatureFlagName" noTooltip />`. |
-| `link` | `string` | `''` | If set (and `noLink` is false), the badge renders as an `<a href={link}>` link. Aliases pre-fill this (e.g. `EnterpriseBadge`, `GrowthBadge`, and `SsoBadge` point to `https://strapi.io/pricing-self-hosted`; the Cloud aliases point to `https://strapi.io/pricing-cloud`; `FeatureFlagBadge` points to `/cms/configurations/features`). |
+| `link` | `string` | `''` | If set (and `noLink` is false), the badge renders as an `<a href={link}>` link. Aliases pre-fill this (e.g. `EnterpriseBadge` points to `https://strapi.io/contact-sales`, `GrowthBadge` to `https://strapi.io/pricing-self-hosted`, and `AddonBadge` to the pricing or sales page of its add-on; the Cloud aliases point to `https://strapi.io/pricing-cloud`; `FeatureFlagBadge` points to `/cms/configurations/features`). |
 | `noLink` | `boolean` | `false` | Forces the non-link (plain span) rendering even when a `link` prop is present. |
 | `inline` | `boolean` | `false` | Adds the `badge--inline` class for rendering in line with surrounding text. |
-| `icon` | `string` | (none) | Icon name passed to the `<Icon>` component. Pre-filled by aliases (e.g. `FeatureFlagBadge` uses `toggle-right`, `EnterpriseBadge` and `GrowthBadge` use `feather`, `SsoBadge` uses `plus`, the Cloud aliases use `cloud`, `NewBadge` uses `confetti`, `UpdatedBadge` uses `pencil-simple`). |
-| `iconClasses` | `string` | (none) | Passed to `<Icon>` as its `classes` prop when present (e.g. `SsoBadge` uses `ph ph-plus ph-bold`). |
+| `icon` | `string` | (none) | Icon name passed to the `<Icon>` component. Pre-filled by aliases (e.g. `FeatureFlagBadge` uses `toggle-right`, `EnterpriseBadge` and `GrowthBadge` use `feather`, `AddonBadge` uses `plus`, the Cloud aliases use `cloud`, `NewBadge` uses `confetti`, `UpdatedBadge` uses `pencil-simple`). |
+| `iconClasses` | `string` | (none) | Passed to `<Icon>` as its `classes` prop when present (e.g. `AddonBadge` uses `ph ph-plus ph-bold`). |
 | `className` | `string` | (none) | Extra CSS class merged onto the outer badge span via `clsx`. |
 | `children` | `node` | (none) | Rendered verbatim after the badge's variant text or link, inside the outer span. Rarely used by authors; the badge label comes from the `variant` prop, not from children. |
 
