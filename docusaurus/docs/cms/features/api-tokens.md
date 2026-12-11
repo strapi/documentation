@@ -53,6 +53,7 @@ sources={{
 
 Most configuration options for API tokens are available in the admin panel, and your Strapi project's code can be used to alter how API tokens are generated.
 
+
 ### Admin panel settings
 
 **Path to configure the feature:** <Icon name="gear-six" /> _Settings > Global settings > API Tokens_
@@ -165,3 +166,34 @@ When performing a request to Strapi's REST API, the API token should be added to
 :::note
 Read-only API tokens can only access the `find` and `findOne` actions. This includes the Media Library folder endpoints of the [REST API](/cms/api/rest/upload#browse-folders) and the folder queries of the [GraphQL API](/cms/api/graphql#upload-folders), which return the name and path of every folder.
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the **Spaces** section of the token form:
+
+- **Space token**: works in one space, chosen in the **Space** field, and reads central content.
+- **Project-wide token**: works in every space and in central content.
+
+<ThemedImage
+  alt="Spaces section of the API token form"
+  sources={{
+    light: '/img/assets/spaces/api-tokens-create-space.png',
+    dark: '/img/assets/spaces/api-tokens-create-space_DARK.png',
+  }}
+/>
+
+The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
+
+In the Control center, the list of API tokens shows the space of each token, and can be filtered by space.
+
+<ThemedImage
+  alt="API tokens list with the Space column"
+  sources={{
+    light: '/img/assets/spaces/api-tokens-space-column.png',
+    dark: '/img/assets/spaces/api-tokens-space-column_DARK.png',
+  }}
+/>
+
+The [Spaces and the Content API](/cms/plugins/spaces/content-api) page describes how each kind of token reads and writes content.
+
+<!-- TODO: check the final label of the Space column and filter before release. -->
