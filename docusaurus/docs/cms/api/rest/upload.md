@@ -554,7 +554,7 @@ The `id` query parameter accepts either the file's numeric `id` or its `document
 Uploading new files, updating `fileInfo`, and replacing files all require the same `upload` action of the *Upload* permissions, in a [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or a custom [API token](/cms/features/api-tokens#creating-a-new-api-token). Media Library files have no owner. A role or token with the `upload` action can update and replace any existing file, not only the files uploaded with this role or token. Only grant the `upload` action to roles and tokens trusted with the whole Media Library.
 :::
 
-Changes made through the Content API do not update the `updatedBy` field of the file. `createdBy` and `updatedBy` are relations to admin users, so only changes made from the admin panel update these fields.
+Changes made through the Content API do not update the `updatedBy` field of the file. `createdBy` and `updatedBy` are relations to admin users, so only uploads and changes made from the admin panel set these fields.
 
 ### Update fileInfo {#update-fileinfo-only}
 
