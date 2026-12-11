@@ -632,9 +632,9 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256`: S3-managed keys (SSE-S3), supported by most S3-compatible providers
+- `aws:kms`: AWS KMS-managed keys (SSE-KMS), AWS S3 only
+- `aws:kms:dsse`: Dual-layer SSE with KMS, AWS S3 only
 
 ### Object tagging
 
