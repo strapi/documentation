@@ -144,35 +144,53 @@ export function GrowthBadge(props) {
   );
 }
 
-export function SsoBadge(props) {
+/**
+ * The add-ons sold on top of a plan. Each key is a value of the `name` prop of
+ * AddonBadge. An add-on badge sits next to the plan badge it extends.
+ */
+const ADDONS = {
+  sso: {
+    label: 'SSO',
+    link: 'https://strapi.io/pricing-self-hosted',
+    tooltip: 'This feature is available with the SSO add-on.',
+  },
+  ai: {
+    label: 'AI add-on',
+    link: 'https://strapi.io/pricing-cms',
+    tooltip: 'Included in the Growth plan. On the Enterprise plan, requires Strapi AI Enterprise, a paid add-on.',
+  },
+  spaces: {
+    label: 'Spaces add-on',
+    link: 'https://strapi.io/contact-sales',
+    tooltip: 'This feature requires Spaces, a paid add-on on the Enterprise plan.',
+  },
+};
+
+export function AddonBadge({ name = '', className, ...props }) {
+  const addon = ADDONS[name.toLowerCase()];
+  if (!addon) {
+    throw new Error(`AddonBadge: unknown add-on "${name}". Use one of: ${Object.keys(ADDONS).join(', ')}.`);
+  }
   return (
     <Badge
-      variant="SSO"
-      link="https://strapi.io/pricing-self-hosted"
+      variant={addon.label}
+      link={addon.link}
       icon="plus"
       iconClasses="ph ph-plus ph-bold"
-      tooltip="This feature is available with the SSO add-on."
+      tooltip={addon.tooltip}
+      className={clsx('badge--addon', className)}
       {...props}
     />
   );
 }
 
-/**
- * Flags a feature that the Enterprise plan only includes through the paid
- * Strapi AI Enterprise add-on. Growth keeps every AI feature in the base
- * plan, so this badge sits next to the plan badges rather than replacing them.
- */
+// Kept so that pages written before AddonBadge still build.
+export function SsoBadge(props) {
+  return <AddonBadge name="sso" {...props} />;
+}
+
 export function AiAddonBadge(props) {
-  return (
-    <Badge
-      variant="AI add-on"
-      link="https://strapi.io/pricing-cms"
-      icon="plus"
-      iconClasses="ph ph-plus ph-bold"
-      tooltip="Included in the Growth plan. On the Enterprise plan, requires Strapi AI Enterprise, a paid add-on."
-      {...props}
-    />
-  );
+  return <AddonBadge name="ai" {...props} />;
 }
 
 export function CloudProBadge(props) {

@@ -2,7 +2,7 @@
 title: Settings list columns and filters
 description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages.
 pagination_prev: cms/plugins-development/admin-hooks
-pagination_next: cms/plugins-development/admin-localization
+pagination_next: cms/plugins-development/admin-form-extensions
 displayed_sidebar: cmsSidebar
 tags:
 - admin panel
@@ -14,7 +14,7 @@ tags:
 
 import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prerequisite-admin-panel.md'
 
-# Settings list columns and filters
+# Admin Panel API: Settings list columns and filters
 
 <Tldr>
 
@@ -28,7 +28,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged.
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
 ## Adding columns
 

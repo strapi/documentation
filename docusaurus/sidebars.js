@@ -33,6 +33,9 @@ const sidebars = {
           type: 'doc',
           id: 'cms/features/admin-panel',
           label: 'Admin panel',
+          customProps: {
+            updated: true
+          }
         },
         {
           type: 'doc',
@@ -255,21 +258,9 @@ const sidebars = {
             'cms/api/rest/status',
             'cms/api/rest/publication-filter',
             'cms/api/rest/populate-select',
-            {
-              type: 'doc',
-              id: 'cms/api/rest/relations',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/api/rest/relations',
             'cms/api/rest/sort-pagination',
-            {
-              type: 'doc',
-              id: 'cms/api/rest/upload',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/api/rest/upload',
             'cms/api/rest/interactive-query-builder',
             'cms/api/rest/guides/intro',
           ],
@@ -280,13 +271,7 @@ const sidebars = {
           id: 'cms/api/client',
         },
         'cms/api/openapi',
-        {
-          type: 'doc',
-          id: 'cms/api/graphql',
-          customProps: {
-            updated: true
-          }
-        },
+        'cms/api/graphql',
         {
           type: 'category',
           label: 'Document Service API',
@@ -301,7 +286,13 @@ const sidebars = {
             'cms/api/document-service/filters',
             'cms/api/document-service/locale',
             'cms/api/document-service/middlewares',
-            'cms/api/document-service/populate',
+            {
+              type: 'doc',
+              id: 'cms/api/document-service/populate',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/api/document-service/sort-pagination',
             'cms/api/document-service/status',
             'cms/api/document-service/publication-filter',
@@ -454,7 +445,13 @@ const sidebars = {
               label: 'Overview',
             },
             'cms/backend-customization/requests-responses',
-            'cms/backend-customization/routes',
+            {
+              type: 'doc',
+              id: 'cms/backend-customization/routes',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/backend-customization/policies',
             'cms/backend-customization/middlewares',
             'cms/backend-customization/controllers',
@@ -586,13 +583,27 @@ const sidebars = {
           items: [
             'cms/plugins-development/admin-panel-api',
             'cms/plugins-development/admin-navigation-settings',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/main-nav-extensions',
+              customProps: {
+                new: true
+              }
+            },
             'cms/plugins-development/content-manager-apis',
             'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
-            'cms/plugins-development/admin-hooks',
             {
               type: 'doc',
-              id: 'cms/plugins-development/list-extensions',
+              id: 'cms/plugins-development/admin-hooks',
+              customProps: {
+                updated: true
+              }
+            },
+            'cms/plugins-development/list-extensions',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/admin-form-extensions',
               customProps: {
                 new: true
               }
@@ -607,6 +618,10 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/admin-request-headers',
               label: 'Request headers',
+            },
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/media-library-extensions',
               customProps: {
                 new: true
               }
@@ -627,6 +642,13 @@ const sidebars = {
             'cms/plugins-development/server-policies-middlewares',
             'cms/plugins-development/server-getters-usage',
             'cms/plugins-development/extend-mcp-server',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/server-form-extensions',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         {
@@ -639,6 +661,13 @@ const sidebars = {
             'cms/plugins-development/guides/store-and-access-data',
             'cms/plugins-development/guides/create-components-for-plugins',
             'cms/plugins-development/guides/reuse-admin-panel-components',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/guides/add-fields-to-admin-forms',
+              customProps: {
+                new: true
+              }
+            },
           ],
         },
         'cms/plugins-development/plugins-extension',

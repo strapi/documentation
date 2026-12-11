@@ -3929,6 +3929,30 @@ File path: N/A
 ```
 
 
+## discardDraft() for locale versions
+Description: If none of the requested locales has a published version, for example a single locale that was never published, discardDraft() throws a ValidationError and changes nothing.
+(Source: https://docs.strapi.io/cms/api/document-service/locale#discard-draft)
+
+Language: JavaScript
+File path: N/A
+
+```js
+// The 'en' locale was published, the 'fr' locale is draft-only
+const { entries } = await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: '*',
+});
+// entries only lists the rebuilt 'en' locale, the 'fr' draft is not rebuilt
+
+// Throws a ValidationError: "Cannot discard the draft: the document has no published version to restore in fr"
+// error.details.locales is ['fr']
+await strapi.documents('api::restaurant.restaurant').discardDraft({
+  documentId: 'a1b2c3d4e5f6g7h8i9j0klm',
+  locale: 'fr',
+});
+```
+
+
 ## Discard draft for a locale version
 Description: id="discard-draft-locale" kind="js" path="strapi.documents().discardDraft()" title="Discard draft for a locale version" description="Pass a locale to discardDraft() to discard draft data for that specific locale version.">
 (Source: https://docs.strapi.io/cms/api/document-service/locale#discard-draft-for-a-locale-version)
@@ -4477,6 +4501,87 @@ File path: N/A
         // ...
       ]
     }
+  }
+  // ...
+]
+```
+
+
+## Select the attributes of a media field
+Description: In the following example, the Article content-type has a blocks dynamic zone that accepts several components, including shared.media:
+(Source: https://docs.strapi.io/cms/api/document-service/populate#select-the-attributes-of-a-media-field)
+
+Language: JavaScript
+File path: N/A
+
+```js
+const documents = await strapi.documents("api::article.article").findMany({
+  populate: {
+    blocks: { //  name of the dynamic zone
+      on: { // one populate object per component type
+        "shared.media": {
+          populate: {
+            file: { // the media field of the component
+              fields: ["url"],
+            },
+          },
+        },
+      },
+    },
+  },
+});
+```
+
+Language: JSON
+File path: src/api/article/content-types/article/schema.json
+
+```json
+{
+  "attributes": {
+    "blocks": {
+      "type": "dynamiczone",
+      "components": ["shared.media", "shared.quote", "shared.rich-text", "shared.slider"]
+    }
+  }
+}
+```
+
+Language: JSON
+File path: src/components/shared/media.json
+
+```json
+{
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files", "videos"]
+    }
+  }
+}
+```
+
+Language: JSON
+File path: N/A
+
+```json
+[
+  {
+    "id": 1,
+    "documentId": "udclte96wcbsrjomgu4yit8y",
+    "title": "The internet's Own boy",
+    // ...
+    "blocks": [
+      {
+        "id": 1,
+        "__component": "shared.media",
+        "file": {
+          "id": 4,
+          "documentId": "d65p70jezdkd7w2g5dep84qy",
+          "url": "/uploads/coffee_art_01da7394ff.jpeg"
+        }
+      }
+    ]
   }
   // ...
 ]
@@ -9159,6 +9264,21 @@ const response = await fetch(
     },
   }
 );
+```
+
+Language: JSON
+File path: N/A
+
+```json
+{
+  "data": null,
+  "error": {
+    "status": 400,
+    "name": "ValidationError",
+    "message": "Cannot delete only the draft of a document.",
+    "details": {}
+  }
+}
 ```
 
 
@@ -16423,9 +16543,46 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
 ```
 
 
-## Creating custom routers
-Description: In the following example, the custom routes file name is prefixed with 01- to make sure the route is reached before the core routes.
-(Source: https://docs.strapi.io/cms/backend-customization/routes#creating-custom-routers)
+## Documenting the response status for OpenAPI
+Description: The following example documents a custom route that creates a sub-resource and answers 201:
+(Source: https://docs.strapi.io/cms/backend-customization/routes#response-status)
+
+Language: JavaScript
+File path: ./src/api/restaurant/routes/custom-restaurant.js
+
+```js
+module.exports = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+```
+
+---
+Language: TypeScript
+File path: ./src/api/restaurant/routes/custom-restaurant.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+const config: Core.RouterConfig = {
+  routes: [
+    {
+      method: 'POST',
+      path: '/restaurants/:id/review',
+      handler: 'api::restaurant.restaurant.review',
+      responseStatus: 201,
+    },
+  ],
+};
+
+export default config;
+```
 
 Language: JavaScript
 File path: ./src/api/restaurant/routes/01-custom-restaurant.js
@@ -18185,6 +18342,13 @@ File path: N/A
 ```bash
 
 strapi admin:create-user --firstname=Kai --lastname=Doe --email=chef@strapi.io --password=Gourmet1234
+```
+
+Language: Bash
+File path: N/A
+
+```bash
+printf '%s\n' "$ADMIN_PASSWORD" | strapi admin:create-user --firstname=Kai --email=chef@strapi.io --password-stdin
 ```
 
 
@@ -25882,6 +26046,25 @@ The `PolicyError` class is a specific error designed to be used with [route poli
 | `details` | `object` | Object to define additional details | `{}` |
 ```
 
+---
+Language: JavaScript
+File path: N/A
+
+```
+
+</TabItem>
+
+</Tabs>
+
+:::tip
+For handling HTTP errors in the admin panel (e.g., in plugins making API requests), use the `isFetchError` utility and the `FetchError` class from Strapi's built-in fetch client. See [Admin Panel API: Fetch client > Error handling](/cms/plugins-development/admin-fetch-client#error-handling) for details.
+:::
+
+## Bootstrap validation errors
+
+Before building the database models, Strapi checks that every [dynamic zone](/cms/backend-customization/models#dynamic-zones) attribute lists only registered components. Boot stops if a dynamic zone references a component that is not registered, or if its `components` value is not an array:
+```
+
 
 
 # API Tokens
@@ -30351,6 +30534,21 @@ File path: N/A
 ```
 
 
+## Creating the first administrator
+Description: To create the first administrator in the same run, pass --admin-email and a password.
+(Source: https://docs.strapi.io/cms/installation/cli#creating-the-first-administrator)
+
+Language: Bash
+File path: N/A
+
+```bash
+npx create-strapi@latest my-project --non-interactive \
+  --admin-email=kai@example.com \
+  --admin-password='Gourmet1234' \
+  --admin-firstname=Kai
+```
+
+
 ## Running Strapi
 Description: Code example from "Running Strapi"
 (Source: https://docs.strapi.io/cms/installation/cli#running-strapi)
@@ -33835,6 +34033,104 @@ const MyComponent = () => {
 
 
 
+# Admin form extensions
+Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions
+
+## Adding fields
+Description: A plugin registers plugin fields with app.formFields.unstable_register(form, fields), like app.widgets.register().
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#adding-fields)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// TeamSelect is a component of your plugin
+import { TeamSelect } from './components/TeamSelect';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamSelect,
+      },
+    ]);
+  },
+};
+```
+
+
+## Replacing a built-in field
+Description: On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the replaces option.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// RolesPerTeam is a component of your plugin
+import { RolesPerTeam } from './components/RolesPerTeam';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: RolesPerTeam,
+        replaces: ['roles'],
+      },
+    ]);
+  },
+};
+```
+
+
+
 # Admin hooks
 Source: https://docs.strapi.io/cms/plugins-development/admin-hooks
 
@@ -33944,7 +34240,7 @@ export default {
 
 
 ## INJECT-COLUMN-IN-TABLE
-Description: The Admin/CM/pages/ListView/inject-column-in-table hook can add or mutate columns in the List View of the Content Manager:
+Description: The Admin/CM/pages/ListView/inject-column-in-table hook can add or mutate columns in the List view of the Content Manager:
 (Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#inject-column-in-table)
 
 Language: JavaScript
@@ -34063,6 +34359,187 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
   displayName?: string;
   icon?: never;
 }
+```
+
+
+## UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH
+Description: The Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish hook can add or mutate columns in the bulk publish modal.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-inject-column-in-bulk-publish)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_InjectBulkPublishColumnsArgs as InjectBulkPublishColumnsArgs,
+  unstable_InjectableBulkPublishHeader as InjectableBulkPublishHeader,
+} from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish',
+      ({ displayedHeaders, model }: InjectBulkPublishColumnsArgs) => {
+        const index = displayedHeaders.findIndex(({ name }) => name === 'status');
+        const space: InjectableBulkPublishHeader = {
+          name: 'my-plugin.space',
+          label: { id: 'my-plugin.space', defaultMessage: 'Space' },
+          // SpaceCell is a component of your plugin
+          cellFormatter: (row, _header, { model }) => (
+            <SpaceCell documentId={row.documentId} model={model} />
+          ),
+        };
+
+        return {
+          model,
+          displayedHeaders: [
+            ...displayedHeaders.slice(0, index + 1),
+            space,
+            ...displayedHeaders.slice(index + 1),
+          ],
+        };
+      }
+    );
+  },
+};
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+runHookWaterfall(INJECT_COLUMN_IN_BULK_PUBLISH_TABLE, {
+  displayedHeaders: InjectableBulkPublishHeader[],
+  model: UID.ContentType,
+});
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+interface InjectableBulkPublishHeader {
+  name: string;
+  label: string | MessageDescriptor;
+  cellFormatter?: (
+    row: Document,
+    header: InjectableBulkPublishHeader,
+    meta: ListCellMeta
+  ) => React.ReactNode;
+}
+
+interface InjectBulkPublishColumnsArgs {
+  displayedHeaders: InjectableBulkPublishHeader[];
+  model: UID.ContentType;
+}
+
+interface ListCellMeta {
+  collectionType: string;
+  model: string;
+}
+```
+
+
+## UNSTABLE_MUTATE-SELECTION-LABEL
+Description: The Admin/CM/pages/ListView/unstable_mutate-selection-label hook can change the label shown next to the bulk actions when entries are selected in the List view:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-mutate-selection-label)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_MutateSelectionLabelArgs as MutateSelectionLabelArgs } from '@strapi/content-manager/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/CM/pages/ListView/unstable_mutate-selection-label',
+      ({ label, documents, model }: MutateSelectionLabelArgs) => ({
+        documents,
+        model,
+        label: (
+          <>
+            {label}
+            {/* SelectionLabel is a component of your plugin */}
+            <SelectionLabel documents={documents} model={model} />
+          </>
+        ),
+      })
+    );
+  },
+};
+```
+
+Language: TSX
+File path: N/A
+
+```tsx
+runHookWaterfall(MUTATE_SELECTION_LABEL, {
+  label: ReactNode,
+  documents: Document[],
+  model: UID.ContentType,
+});
 ```
 
 
@@ -36887,6 +37364,286 @@ export const appContext = ai.mcp.definePrompt({
 
 
 
+# How to add fields to admin forms from plugins
+Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms
+
+## Accept the value on the server
+Description: The server refuses values that no plugin declared, so start with the server part (see Form extensions (server) for more details).
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#accept-the-value-on-the-server)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const { z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ team: z.string().max(50) }),
+      afterSave: async ({ values, entityId }) => {
+        // values is undefined when the field was not changed
+        if (!values) {
+          return;
+        }
+
+        await strapi
+          .store({ type: 'plugin', name: 'my-plugin' })
+          .set({ key: `team-${entityId}`, value: values.team });
+      },
+    },
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+import { z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ team: z.string().max(50) }),
+      afterSave: async ({ values, entityId }) => {
+        // values is undefined when the field was not changed
+        if (!values) {
+          return;
+        }
+
+        await strapi
+          .store({ type: 'plugin', name: 'my-plugin' })
+          .set({ key: `team-${entityId}`, value: values.team });
+      },
+    },
+  });
+};
+```
+
+
+## Expose the saved value
+Description: Strapi never sends plugin values back with the user, so the field loads the saved value from a plugin route.
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#expose-the-saved-value)
+
+Language: JavaScript
+File path: my-plugin/server/src/routes/index.js
+
+```js
+module.exports = {
+  admin: {
+    type: 'admin',
+    routes: [
+      {
+        method: 'GET',
+        path: '/users/:id/team',
+        handler: 'team.find',
+        config: {
+          policies: [
+            { name: 'admin::hasPermissions', config: { actions: ['admin::users.read'] } },
+          ],
+        },
+      },
+    ],
+  },
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/server/src/controllers/team.js
+
+```js
+module.exports = ({ strapi }) => ({
+  async find(ctx) {
+    const team = await strapi
+      .store({ type: 'plugin', name: 'my-plugin' })
+      .get({ key: `team-${ctx.params.id}` });
+
+    ctx.body = { team: team ?? '' };
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/routes/index.ts
+
+```ts
+export default {
+  admin: {
+    type: 'admin',
+    routes: [
+      {
+        method: 'GET',
+        path: '/users/:id/team',
+        handler: 'team.find',
+        config: {
+          policies: [
+            { name: 'admin::hasPermissions', config: { actions: ['admin::users.read'] } },
+          ],
+        },
+      },
+    ],
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/controllers/team.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => ({
+  async find(ctx) {
+    const team = await strapi
+      .store({ type: 'plugin', name: 'my-plugin' })
+      .get({ key: `team-${ctx.params.id}` });
+
+    ctx.body = { team: team ?? '' };
+  },
+});
+```
+
+
+## Render the field in the admin panel
+Description: The field component receives the plugin's value as value, which stays undefined until the admin user changes the field.
+(Source: https://docs.strapi.io/cms/plugins-development/guides/add-fields-to-admin-forms#render-the-field-in-the-admin-panel)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/TeamField.jsx
+
+```js
+import { useEffect, useState } from 'react';
+import { Field, TextInput } from '@strapi/design-system';
+import { useFetchClient } from '@strapi/strapi/admin';
+
+export const TeamField = ({ value, onChange, disabled, entityId, error }) => {
+  const { get } = useFetchClient();
+  const [savedTeam, setSavedTeam] = useState('');
+
+  useEffect(() => {
+    if (entityId === undefined) {
+      return;
+    }
+
+    get(`/my-plugin/users/${entityId}/team`).then(({ data }) => setSavedTeam(data.team));
+  }, [entityId, get]);
+
+  // The server error is a string, or an object of errors by path
+  const message = typeof error === 'string' ? error : error?.team;
+
+  return (
+    <Field.Root name="my-plugin-team" error={message}>
+      <Field.Label>Team</Field.Label>
+      <TextInput
+        value={value?.team ?? savedTeam}
+        onChange={(event) => onChange({ team: event.target.value })}
+        disabled={disabled}
+      />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/TeamField.tsx
+
+```ts
+import { useEffect, useState } from 'react';
+import { Field, TextInput } from '@strapi/design-system';
+import { useFetchClient } from '@strapi/strapi/admin';
+import type { unstable_FormFieldsProps } from '@strapi/admin/strapi-admin';
+
+type TeamValue = { team: string } | undefined;
+
+export const TeamField = ({
+  value,
+  onChange,
+  disabled,
+  entityId,
+  error,
+}: unstable_FormFieldsProps) => {
+  const { get } = useFetchClient();
+  const [savedTeam, setSavedTeam] = useState('');
+
+  useEffect(() => {
+    if (entityId === undefined) {
+      return;
+    }
+
+    get<{ team: string }>(`/my-plugin/users/${entityId}/team`).then(({ data }) =>
+      setSavedTeam(data.team)
+    );
+  }, [entityId, get]);
+
+  // The server error is a string, or an object of errors by path
+  const message =
+    typeof error === 'string' ? error : (error as Record<string, string> | undefined)?.team;
+
+  return (
+    <Field.Root name="my-plugin-team" error={message}>
+      <Field.Label>Team</Field.Label>
+      <TextInput
+        value={(value as TeamValue)?.team ?? savedTeam}
+        onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+          onChange({ team: event.target.value })
+        }
+        disabled={disabled}
+      />
+      <Field.Error />
+    </Field.Root>
+  );
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { TeamField } from './components/TeamField';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamField,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { TeamField } from './components/TeamField';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('user', [
+      {
+        pluginId: 'my-plugin',
+        Component: TeamField,
+      },
+    ]);
+  },
+};
+```
+
+
+
 # How to create admin permissions from plugins
 Source: https://docs.strapi.io/cms/plugins-development/guides/admin-permissions-for-plugins
 
@@ -37680,6 +38437,447 @@ export default {
       })
     );
   },
+};
+```
+
+
+
+# Admin main navigation extensions
+Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions
+
+## Adding a menu
+Description: A menu is a component that renders unstable_MainNavMenu.
+(Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions#adding-a-menu)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextMenu.jsx
+
+```js
+import { unstable_MainNavMenu as MainNavMenu } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextMenu = ({ showLabel }) => {
+  const { current, contexts, isLoading, select } = useContexts();
+
+  return (
+    <MainNavMenu
+      label="Context"
+      current={current ? { label: current.name, icon: current.icon } : null}
+      loading={isLoading}
+      readOnly={contexts.length < 2}
+      showLabel={showLabel}
+    >
+      {contexts.map((context) => (
+        <MainNavMenu.Item key={context.id} onSelect={() => select(context.id)}>
+          {context.name}
+        </MainNavMenu.Item>
+      ))}
+    </MainNavMenu>
+  );
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextMenu.tsx
+
+```ts
+import {
+  unstable_MainNavMenu as MainNavMenu,
+  type unstable_MainNavMenuComponentProps,
+} from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextMenu = ({ showLabel }: unstable_MainNavMenuComponentProps) => {
+  const { current, contexts, isLoading, select } = useContexts();
+
+  return (
+    <MainNavMenu
+      label="Context"
+      current={current ? { label: current.name, icon: current.icon } : null}
+      loading={isLoading}
+      readOnly={contexts.length < 2}
+      showLabel={showLabel}
+    >
+      {contexts.map((context) => (
+        <MainNavMenu.Item key={context.id} onSelect={() => select(context.id)}>
+          {context.name}
+        </MainNavMenu.Item>
+      ))}
+    </MainNavMenu>
+  );
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { ContextMenu } from './components/ContextMenu';
+
+export default {
+  register(app) {
+    app.unstable_addMainNavMenu({
+      id: 'my-plugin.context-menu',
+      Component: ContextMenu,
+    });
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/strapi/admin';
+
+import { ContextMenu } from './components/ContextMenu';
+
+export default {
+  register(app: StrapiApp) {
+    app.unstable_addMainNavMenu({
+      id: 'my-plugin.context-menu',
+      Component: ContextMenu,
+    });
+  },
+};
+```
+
+
+## Tinting the navigation
+Description: A tint is a component that renders unstable_MainNavTint with a color.
+(Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions#tinting-the-navigation)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextTint.jsx
+
+```js
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextTint = () => {
+  const { current } = useContexts();
+
+  return <MainNavTint color={current?.tintNavigation ? current.color : null} />;
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextTint.tsx
+
+```ts
+import { unstable_MainNavTint as MainNavTint } from '@strapi/strapi/admin';
+
+// useContexts is a hook of your plugin
+import { useContexts } from '../hooks/useContexts';
+
+export const ContextTint = () => {
+  const { current } = useContexts();
+
+  return <MainNavTint color={current?.tintNavigation ? current.color : null} />;
+};
+```
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { ContextTint } from './components/ContextTint';
+
+export default {
+  register(app) {
+    app.unstable_addMainNavTint({
+      id: 'my-plugin.context-tint',
+      Component: ContextTint,
+    });
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/strapi/admin';
+
+import { ContextTint } from './components/ContextTint';
+
+export default {
+  register(app: StrapiApp) {
+    app.unstable_addMainNavTint({
+      id: 'my-plugin.context-tint',
+      Component: ContextTint,
+    });
+  },
+};
+```
+
+
+
+# Media Library extensions
+Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
+
+## Adding a column
+Description: The core headers, in order: name, createdAt, updatedAt, size, and actions.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#adding-a-column)
+
+Language: JavaScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.jsx
+
+```js
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ displayedHeaders }) => {
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => <TeamChip item={item} />,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/hooks/addTeamColumn.tsx
+
+```ts
+import type { unstable_InjectMediaLibraryColumnsArgs as InjectMediaLibraryColumnsArgs } from '@strapi/upload/strapi-admin';
+
+// TeamChip is a component of your plugin
+import { TeamChip } from '../components/TeamChip';
+
+export const addTeamColumn = ({ displayedHeaders }: InjectMediaLibraryColumnsArgs) => {
+  const index = displayedHeaders.findIndex(({ name }) => name === 'createdAt');
+  const team: (typeof displayedHeaders)[number] = {
+    name: 'my-plugin.team',
+    label: { id: 'my-plugin.media.team', defaultMessage: 'Team' },
+    cellFormatter: (item) => <TeamChip item={item} />,
+  };
+
+  return {
+    displayedHeaders: [
+      ...displayedHeaders.slice(0, index + 1),
+      team,
+      ...displayedHeaders.slice(index + 1),
+    ],
+  };
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addTeamColumn } from './hooks/addTeamColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table',
+      addTeamColumn
+    );
+  },
+};
+```
+
+
+## Adding a filter
+Description: The Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters hook receives { displayedFilters }, empty without a plugin, and returns it.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#adding-a-filter)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_InjectMediaLibraryFiltersArgs as InjectMediaLibraryFiltersArgs } from '@strapi/upload/strapi-admin';
+
+import { TeamFilter } from './components/TeamFilter';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters',
+      ({ displayedFilters }: InjectMediaLibraryFiltersArgs) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'team', Component: TeamFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+
+## Marking files and folders as read-only
+Description: To flag the items, add a middleware to these 5 routes from the plugin's server register, which runs before the upload routes are registered, as for a filter.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#marking-files-and-folders-as-read-only)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+module.exports = ({ strapi }) => {
+  const flag = (item) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const items = ctx.body.results ?? ctx.body.data ?? ctx.body;
+    [].concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+type MediaLibraryItem = {
+  readOnly?: boolean;
+  readOnlyReason?: string;
+  children?: unknown;
+};
+
+const READ_HANDLERS = [
+  'admin-file.find',
+  'admin-file.findOne',
+  'admin-folder.find',
+  'admin-folder.findOne',
+  'admin-folder.getStructure',
+];
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  const flag = (item: MediaLibraryItem) => {
+    // isLocked is a rule of your plugin, for example the IDs that an external system manages
+    if (strapi.plugin('my-plugin').service('locks').isLocked(item)) {
+      item.readOnly = true;
+      item.readOnlyReason = 'Managed by the DAM sync';
+    }
+
+    // Folders of GET /upload/folder-structure nest their subfolders in children
+    if (Array.isArray(item.children)) {
+      item.children.forEach(flag);
+    }
+  };
+
+  const flagReadOnlyItems: Core.MiddlewareHandler = async (ctx, next) => {
+    await next();
+
+    if (ctx.status !== 200 || !ctx.body) {
+      return;
+    }
+
+    const body = ctx.body as { results?: unknown; data?: unknown };
+    const items = (body.results ?? body.data ?? body) as MediaLibraryItem | MediaLibraryItem[];
+    ([] as MediaLibraryItem[]).concat(items).forEach(flag);
+  };
+
+  const { admin } = strapi.plugin('upload').routes as Record<string, Core.Router>;
+
+  admin.routes
+    .filter((route) => READ_HANDLERS.includes(route.handler as string))
+    .forEach((route) => {
+      route.config = route.config ?? {};
+      route.config.middlewares = [...(route.config.middlewares ?? []), flagReadOnlyItems];
+    });
 };
 ```
 
@@ -38647,6 +39845,101 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
     return strapi.documents('plugin::my-plugin.article').create({ data });
   },
 });
+```
+
+
+
+# Server form extensions
+Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions
+
+## Adding input parameters
+Description: The method works like strapi.contentAPI.addInputParams() (see Routes).
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#adding-input-parameters)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('user', {
+    'my-plugin': {
+      schema: z.object({ teams: z.array(z.string()).min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.teams.assign')) {
+          throw new errors.ValidationError('You cannot assign teams');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the values in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+
+## Making roles read-only
+Description: A plugin can make some roles read-only, with a reason the admin user sees.
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#making-roles-read-only)
+
+Language: JavaScript
+File path: my-plugin/server/src/bootstrap.js
+
+```js
+// isSharedRole is a function of your plugin
+const { isSharedRole } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/bootstrap.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+// isSharedRole is a function of your plugin
+import { isSharedRole } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('role', {
+    'my-plugin': async ({ entityId }) =>
+      (await isSharedRole(entityId)) ? 'Shared roles are edited elsewhere.' : null,
+  });
+};
 ```
 
 

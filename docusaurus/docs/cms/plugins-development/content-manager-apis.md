@@ -1,7 +1,7 @@
 ---
 title: Content Manager APIs
 description: The Content Manager APIs reference lists the APIs available to plugins for adding actions and options to the Content Manager List view and Edit view.
-pagination_prev: cms/plugins-development/admin-navigation-settings
+pagination_prev: cms/plugins-development/main-nav-extensions
 pagination_next: cms/plugins-development/admin-injection-zones
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
@@ -27,7 +27,7 @@ Content Manager APIs are part of the [Admin Panel API](/cms/plugins-development/
 
 ## General information
 
-Strapi 5 provides 4 Content Manager APIs, all accessible through `app.getPlugin('content-manager').apis`. 
+Strapi 5 provides 5 Content Manager APIs, all accessible through `app.getPlugin('content-manager').apis`. 
 All the Content Manager APIs share the same API shape and must use components.
 
 ### Injection zones vs. Content Manager APIs
@@ -381,6 +381,8 @@ interface BulkActionDescription {
   variant?: ButtonProps['variant'];
 }
 ```
+
+To add a column to the bulk publish modal or change the label next to the bulk actions, use the experimental [List view hooks](/cms/plugins-development/admin-hooks#unstable_inject-column-in-bulk-publish).
 
 ### `addRichTextBlocks`
 

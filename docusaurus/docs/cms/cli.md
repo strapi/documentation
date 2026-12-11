@@ -492,15 +492,28 @@ Administrator's first name, last name, email, and password can be:
 strapi admin:create-user --firstname=Kai --lastname=Doe --email=chef@strapi.io --password=Gourmet1234
 ```
 
+To keep the password out of the process list, pass it on stdin with `--password-stdin`. The command reads all of stdin as the password, and removes one line break at the end:
+
+```bash
+printf '%s\n' "$ADMIN_PASSWORD" | strapi admin:create-user --firstname=Kai --email=chef@strapi.io --password-stdin
+```
+
 **Options**
 
-| Option          | Type   | Description                        | Required |
-| --------------- | ------ | ---------------------------------- | -------- |
-| -f, --firstname | string | The administrator's first name     | Yes      |
-| -l, --lastname  | string | The administrator's last name      | No       |
-| -e, --email     | string | The administrator's email          | Yes      |
-| -p, --password  | string | New password for the administrator | No       |
-| -h, --help      |        | display help for command           | No       |
+| Option           | Type    | Description                        | Required |
+| ---------------- | ------- | ---------------------------------- | -------- |
+| -f, --firstname  | string  | The administrator's first name     | Yes      |
+| -l, --lastname   | string  | The administrator's last name      | No       |
+| -e, --email      | string  | The administrator's email          | Yes      |
+| -p, --password   | string  | New password for the administrator | No       |
+| --password-stdin | boolean | Read the password from stdin. You cannot combine it with `--password`. | No       |
+| -h, --help       |         | display help for command           | No       |
+
+The password needs 8 characters or more, with a lowercase letter, an uppercase letter, and a number. It must not contain line breaks or other control characters.
+
+:::tip
+To create the first administrator when you create a project, use the [`--admin-email` option of the installation CLI](/cms/installation/cli#creating-the-first-administrator).
+:::
 
 ### `strapi admin:reset-user-password`
 

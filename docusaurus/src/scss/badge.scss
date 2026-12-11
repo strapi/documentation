@@ -168,8 +168,7 @@
 
   // The add-on badges share one look: a feature sold separately from the plan
   // badge sitting next to it.
-  &--sso,
-  &--aiaddon {
+  &--addon {
     --custom-badge-background-color: #33324D;
     --custom-badge-color: var(--strapi-neutral-0);
     --custom-badge-border-color: #33324D;
@@ -329,8 +328,7 @@ main .badge--business,
 main .badge--pro,
 main .badge--enterprise,
 main .badge--growth,
-main .badge--sso,
-main .badge--aiaddon,
+main .badge--addon,
 main .badge--aienhanced,
 main .badge--version {
   .badge__tooltip {
@@ -798,8 +796,7 @@ h6 + .badge:not(.badge--inline) ~ p {
       --custom-badge-color: white;
       --custom-badge-tooltip-background-color: var(--strapi-neutral-100);
     }
-    &--sso,
-    &--aiaddon {
+    &--addon {
       --custom-badge-color: #242432;
       --custom-badge-background-color: #DCDCE3;
       --custom-badge-border-color: #32324D;

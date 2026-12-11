@@ -242,7 +242,7 @@ jobs:
           DEL=$(echo "$META" | jq -r '.deletions // 0')
           PAGE=$(echo "$META" | jq -r '[.files[]?.path | select(test("llms.*\\.txt$") | not)] | .[0] // "?"')
           SOURCE=$(echo "$META" | jq -r '.body // ""' \
-            | grep -oE 'strapi/strapi/pull/[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
+            | grep -oE 'strapi/strapi(/pull/|#)[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
 
           {
             echo "## Auto-merge eligibility — [#$PR]($URL)"
@@ -455,7 +455,7 @@ jobs:
           DEL=$(echo "$META" | jq -r '.deletions')
           PAGE=$(echo "$META" | jq -r '[.files[].path | select(test("llms.*\\.txt$") | not)] | .[0] // "?"' \
             | sed 's|^docusaurus/docs/||')
-          SOURCE=$(echo "$META" | jq -r '.body' | grep -oE 'strapi/strapi/pull/[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
+          SOURCE=$(echo "$META" | jq -r '.body' | grep -oE 'strapi/strapi(/pull/|#)[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
 
           # Escaped for Slack, so the title renders as text.
           SHORT_TITLE=$(printf '%s' "$TITLE" | cut -c1-70 | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')

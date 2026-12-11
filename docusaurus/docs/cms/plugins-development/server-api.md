@@ -2,7 +2,7 @@
 title: Server API for plugins
 description: Overview of the Strapi Server API for plugins, with entry file, lifecycle hooks, routes, controllers, services, policies, middlewares, and configuration.
 sidebar_label: Server API overview
-pagination_prev: cms/plugins-development/admin-request-headers
+pagination_prev: cms/plugins-development/media-library-extensions
 pagination_next: cms/plugins-development/server-lifecycle
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
@@ -138,6 +138,8 @@ Use the following table to find which capability matches your goal:
 | Enforce access rules on routes | [`policies`](/cms/plugins-development/server-policies-middlewares#policies) | Evaluated per request, before controller |
 | Intercept and modify request/response flow | [`middlewares`](/cms/plugins-development/server-policies-middlewares#middlewares) | Attached in `register()` or referenced in route config |
 | Access plugin features at runtime | [Getters](/cms/plugins-development/server-getters-usage) | Any lifecycle or request handler |
+| Check and save plugin values sent with the role, user, and content API token forms | [`unstable_addInputParams()`](/cms/plugins-development/server-form-extensions) | On each create or update of these forms |
+| Make some roles read-only in the admin panel | [`unstable_addReadOnlyReasons()`](/cms/plugins-development/server-form-extensions#making-roles-read-only) | On each request that lists, loads, updates, or deletes roles |
 
 <br/>
 
@@ -152,6 +154,7 @@ The following cards link directly to each dedicated page:
 <CustomDocCard icon="shield" title="Policies & middlewares" description="Enforce access rules with policies and intercept request flow with middlewares." link="/cms/plugins-development/server-policies-middlewares" />
 <CustomDocCard icon="database" title="Getters & usage" description="Access plugin controllers, services, content-types, and config through top-level and global getters." link="/cms/plugins-development/server-getters-usage" />
 <CustomDocCard icon="puzzle-piece" title="Extending the MCP server" description="Register custom MCP tools through the strapi.ai.mcp service so AI clients can trigger plugin-specific actions." link="/cms/plugins-development/extend-mcp-server" />
+<CustomDocCard icon="note-pencil" title="Form extensions" description="Check and save the values that plugin fields send with the role, user, and content API token forms, and make some roles read-only." link="/cms/plugins-development/server-form-extensions" />
 </CustomDocCardsWrapper>
 
 :::strapi Backend customization

@@ -115,6 +115,9 @@ The above installation guide only covers the basic installation option using the
 | `--non-interactive`                 | Skip all interactive prompts and use defaults (TypeScript, install dependencies, initialize git, SQLite database, no example data). The `<directory>` argument is required when using this flag. The CLI also switches to this mode on its own in some cases, see [Automatic non-interactive mode](#automatic-non-interactive-mode).            |
 | `--interactive`                     | Show the interactive prompts even in a CI environment or without a terminal. You cannot combine `--interactive` with `--non-interactive`.                                                                                                        |
 | `--agent <name>`                    | Name the coding agent that runs the command, for anonymous [usage information](/cms/usage-information). You can also set the `STRAPI_AGENT` environment variable instead. If both are set, `--agent` is used. |
+| `--admin-email <email>`             | Create the first administrator with this email. Requires `--admin-password` or the `STRAPI_INITIAL_ADMIN_PASSWORD` environment variable. See [Creating the first administrator](#creating-the-first-administrator). |
+| `--admin-password <password>`       | Password of the first administrator. Requires `--admin-email`. |
+| `--admin-firstname <first name>`    | First name of the first administrator. Requires `--admin-email`. Defaults to `Admin`. |
 | `--skip-db`                         | Skip all database-related prompts and create a project with the default (SQLite) database                                                                                                                                                       |
 | `--template <template-name-or-url>` | Create the application based on a given template.<br/>Additional options for templates are available, see the [templates documentation](/cms/templates) for details.                                                                            |
 | `--dbclient <dbclient>`             | Define the database client to use by replacing `<dbclient>` in the command by one of the these values:<ul><li>`sqlite` for a SQLite database (default)</li><li>`postgres` for a PostgreSQL database</li><li>`mysql` for a MySQL database</li></ul> |
@@ -135,7 +138,8 @@ The above installation guide only covers the basic installation option using the
   * `--ts` or `--js` with `--template`,
   * `--example` with `--template`,
   * more than one of `--use-npm`, `--use-pnpm`, and `--use-yarn`,
-  * `--quickstart` or `--non-interactive` without a `<directory>` argument.
+  * `--quickstart` or `--non-interactive` without a `<directory>` argument,
+  * `--admin-email` with `--no-install`, or `--admin-email` when you answer "no" to the install prompt.
 * The `--enable-ab-tests`, `--no-enable-ab-tests`, and `--skip-cloud` options are still accepted so that existing scripts keep working, but they have no effect. The CLI no longer asks you to log in to Strapi Cloud.
 * For additional information about database configuration, please refer to the [database configuration documentation](/cms/configurations/database).
 * Experimental Strapi versions are released every Tuesday through Saturday at midnight GMT. You can create a new Strapi application based on the latest experimental release using `npx create-strapi@experimental`. Please use these experimental builds at your own risk. It is not recommended to use them in production.
@@ -151,6 +155,39 @@ The CLI switches to non-interactive mode on its own, even without the `--non-int
 In both cases, the CLI logs the reason and uses your flags and the default values for the other options, the same as with `--non-interactive`. The `<directory>` argument is then required.
 
 Use `--interactive` to keep the prompts in a CI environment or without a terminal. You cannot combine `--interactive` with `--non-interactive`.
+
+### Creating the first administrator
+
+The CLI never asks for an administrator. By default, it creates the project without one, and prints the `strapi admin:create-user` command to create it. You can also create the first administrator in the browser, the first time you open the admin panel.
+
+To create the first administrator in the same run, pass `--admin-email` and a password. The CLI gives this administrator the [Super Admin role](/cms/features/rbac). A script or a coding agent can use these options to set up a project with no manual step:
+
+```bash
+npx create-strapi@latest my-project --non-interactive \
+  --admin-email=kai@example.com \
+  --admin-password='Gourmet1234' \
+  --admin-firstname=Kai
+```
+
+Instead of `--admin-password`, you can set the `STRAPI_INITIAL_ADMIN_PASSWORD` environment variable. The variable keeps the password out of the process list. To also keep the password out of your shell history, set the variable without typing the value, for example from a secrets manager. If you pass both, `--admin-password` is used. The CLI removes the variable from its environment before it runs the install scripts, so the new project does not inherit it.
+
+The password needs 8 characters or more, with a lowercase letter, an uppercase letter, and a number. It must not contain line breaks or other control characters.
+
+The CLI checks the administrator options before it creates the project folder. It stops with an error in these cases:
+
+* The email is empty or not a valid email address.
+* The password does not follow the password rules.
+* `--admin-email` has no password, from `--admin-password` or from `STRAPI_INITIAL_ADMIN_PASSWORD`.
+* `--admin-password` or `--admin-firstname` has no `--admin-email`.
+* You use `--admin-email` with `--no-install`, or you answer "no" to the install prompt. The CLI needs the installed dependencies to create the administrator.
+
+`STRAPI_INITIAL_ADMIN_PASSWORD` alone does not create an administrator.
+
+The CLI creates the administrator after it installs the dependencies. If this step fails, the CLI keeps the project, logs the reason and the command to run again, and exits with code 1. It does not start the application.
+
+:::tip Tip for coding agents
+Do not invent the administrator details. Ask the developer for the email, the password, and the first name. If you run the CLI without administrator options, it prints the same instruction for agents.
+:::
 
 ### Choosing a plan
 
@@ -190,6 +227,8 @@ npm run develop
 </TabItem>
 
 </Tabs>
+
+The first time you open the admin panel, it asks you to create the first administrator, unless you created one with [`--admin-email`](#creating-the-first-administrator).
 
 :::info Where is my content?
 For self-hosted Strapi projects, all your content is saved in a database file (by default, SQLite) found in the `.tmp` subfolder in your project's folder. So anytime you start the Strapi application from the folder where you created your Strapi project, your content will be available (see [database configuration](/cms/configurations/database) for additional information).

@@ -2999,6 +2999,131 @@
       "number": 28791,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3765",
       "added": "2026-12-08"
+    },
+    {
+      "number": 29064,
+      "reason": "Triage: bug fix restoring intended UI behavior",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28643,
+      "reason": "Triage: bug fix restoring complete entry loading",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 29066,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/cli/create-strapi-app/index.md). These are internal docs for Strapi maintainers about CLI tooling behavior, not user-facing documentation published at docs.strapi.io.",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28998,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/core/content-manager/03-RBAC.md). The fix adds a permissions check to an internal Content Manager API route and documents it in internal contributor docs, not user-facing documentation.",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 28838,
+      "reason": "Router: Changes to contributor documentation (docs/docs/packages/plugins/i18n/index.md). This is a Document Service API fix for handling self-relations in components. The documentation changes are to internal i18n plugin contributor docs, not user-facing docs at docs.strapi.io.",
+      "added": "2026-12-09"
+    },
+    {
+      "number": 29086,
+      "reason": "Triage: release merge-back, no user-facing changes",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29060,
+      "reason": "Triage: security fix without user-facing API changes",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29014,
+      "reason": "Triage: internal error logging fix",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28825,
+      "reason": "Triage: development-time warning only",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28399,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29047,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/database), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28988,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/strapi), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28689,
+      "reason": "Router: Minor CLI UX improvement (spinner instead of audit output). No public API change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28616,
+      "reason": "Router: Documentation updates are in the source repo (packages/core/upload), not the documentation repo",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28509,
+      "reason": "Router: Internal API fix for folder path handling. No public API change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28504,
+      "reason": "Router: Internal admin UI fix for upload behavior. No public API or configuration change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 27712,
+      "reason": "Router: Internal validation fix for nested component unique fields. No public API change",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28966,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3771",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 28611,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3772",
+      "added": "2026-12-10"
+    },
+    {
+      "number": 29104,
+      "reason": "Triage: Type fix restoring intended behavior",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 29078,
+      "reason": "Triage: Already a documentation change",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 28846,
+      "reason": "Triage: UI text formatting fix",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 27889,
+      "reason": "Triage: OpenAPI spec fix without runtime behavior change",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 29053,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3780",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 28105,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3781",
+      "added": "2026-12-11"
     }
   ]
 }

@@ -49,7 +49,7 @@ In the admin panel, some Media Library settings are available via the Global Set
 
     | Setting name   | Instructions   | Default value |
     | -------------------------- | ----------------------- |---------------|
-    | Generate AI captions and alt texts automatically on upload! | Enabling this option will turn on [AI&#8209;powered metadata generation](#ai-powered-metadata-generation) <GrowthBadge /> <AiAddonBadge /> | Enabled |
+    | Generate AI captions and alt texts automatically on upload! | Enabling this option will turn on [AI&#8209;powered metadata generation](#ai-powered-metadata-generation) <GrowthBadge /> <AddonBadge name="ai" /> | Enabled |
     Responsive friendly upload | Enabling this option will generate multiple formats (small, medium and large) of the uploaded asset.<br/>Default sizes for each format can be [configured through the code](#responsive-images). | True          |
     | Size optimization          | Enabling this option will reduce the image size and slightly reduce its quality.                     | True          |
     | Auto orientation           | Enabling this option will automatically rotate the image according to EXIF orientation tag.          | False         |
@@ -843,6 +843,10 @@ The Media Library is organized in the following areas:
 
 Each folder and asset in the list has a checkbox to select it (see [selecting items](#selecting-items)) and a <Icon name="dots-three" classes="ph-bold" /> button (see [using the item actions menu](#item-actions)). The Media Library calls a folder or an asset an _item_, and several controls use that word.
 
+:::tip
+A plugin can lock some assets and folders: they show a lock icon, their checkbox is disabled, and hovering the lock shows why. See [Media Library extensions](/cms/plugins-development/media-library-extensions#marking-files-and-folders-as-read-only).
+:::
+
 <details>
 <summary>What changed from the previous Media Library:</summary>
 
@@ -1040,7 +1044,7 @@ The dialog can be minimized to a summary line and maximized again. It offers a *
 By default, files are uploaded one at a time. Increase [`concurrentUploadRequests`](#concurrent-file-uploads) to upload several files in parallel.
 
 #### Automatically generating metadata with Strapi AI {#ai-powered-metadata-generation}
-<GrowthBadge /> <AiAddonBadge />
+<GrowthBadge /> <AddonBadge name="ai" />
 
 [When enabled](/cms/configurations/admin-panel#strapi-ai), [Strapi AI](/cms/ai/for-content-managers#strapi-ai) automatically generates an alternative text and a caption for images uploaded to the Media Library, helping you improve content accessibility and SEO. On the <EnterpriseBadge /> plan, this feature requires [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), a paid add-on, and uses your own AI provider. The upload dialog reports the outcome for each file, such as _Uploaded • Metadata generated_ or _Upload complete • Metadata generation skipped_.
 
@@ -1286,7 +1290,7 @@ Deleting a folder also deletes everything it contains, including its subfolders 
 :::
 
 #### Generating metadata in bulk {#bulk-metadata}
-<GrowthBadge /> <AiAddonBadge />
+<GrowthBadge /> <AddonBadge name="ai" />
 
 When [Strapi AI](/cms/configurations/admin-panel#strapi-ai) is enabled, with Strapi AI Growth or [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise), a <Icon name="sparkle" /> **Create metadata** button in the bulk actions bar generates a caption and an alternative text for the selected images.
 

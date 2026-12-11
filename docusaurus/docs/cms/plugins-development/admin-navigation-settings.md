@@ -2,7 +2,7 @@
 title: Admin navigation & settings
 description: Add menu links, create settings sections, and configure settings links for your Strapi plugin in the admin panel.
 pagination_prev: cms/plugins-development/admin-panel-api
-pagination_next: cms/plugins-development/content-manager-apis
+pagination_next: cms/plugins-development/main-nav-extensions
 displayed_sidebar: cmsSidebar
 toc_max_heading_level: 4
 tags:
@@ -30,7 +30,7 @@ Plugins can customize the admin panel's navigation sidebar and settings pages to
 
 ## Navigation sidebar (menu links)
 
-The navigation sidebar is the main menu on the left side of the admin panel. Plugins can add links to this sidebar using the `addMenuLink()` method in the `register` lifecycle function.
+The navigation sidebar is the main menu on the left side of the admin panel. Plugins can add links to this sidebar using the `addMenuLink()` method in the `register` lifecycle function. To add a menu at the bottom of the navigation sidebar, or to tint the sidebar with a color, see [Main navigation extensions](/cms/plugins-development/main-nav-extensions).
 
 ### Adding a menu link
 

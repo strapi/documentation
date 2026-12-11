@@ -21,7 +21,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 # Admin Panel API for plugins: An overview
 
 <Tldr>
-The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends.
+The Admin Panel API exposes `register`, `bootstrap`, and `registerTrads` hooks to inject React components and translations into Strapi's UI. Menu, settings, injection zone, reducer, and hook APIs let plugins add navigation, configuration panels, or custom actions. A request headers API lets plugins add headers to the requests the admin panel sends, and a form fields API lets them add fields to the role, user, and content API token forms.
 </Tldr>
 
 A Strapi plugin can interact with both the back end and the front end of a Strapi application. The Admin Panel API covers the front-end part: it allows a plugin to customize Strapi's [admin panel](/cms/intro). The admin panel is a <ExternalLink to="https://reactjs.org/" text="React"/> application, and each plugin contributes its own React application to it. Customization consists of editing an [entry file](#entry-file) to export the required interface and choosing which [actions](#available-actions) to perform.
@@ -51,10 +51,12 @@ Within the `register()` function, a plugin can:
 
 * register itself using [`registerPlugin()`](#registerplugin) to make it available in the admin panel
 * add a new link to the main navigation (see [Admin navigation & settings](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links))
+* add a menu or a color tint to the main navigation (see [Main navigation extensions](/cms/plugins-development/main-nav-extensions))
 * [create a new settings section](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section)
 * define [injection zones](/cms/plugins-development/admin-injection-zones)
 * [add reducers](/cms/plugins-development/admin-redux-store#adding-custom-reducers)
 * add headers to the requests sent to the Strapi server (see [Request headers](/cms/plugins-development/admin-request-headers))
+* add fields to the role, user, and content API token forms (see [Form extensions](/cms/plugins-development/admin-form-extensions))
 
 **Example:**
 
@@ -217,6 +219,8 @@ Use the following table to find which function to use and where to declare it. C
 | Action                                   | Function to use                                   | Related lifecycle function  |
 | ---------------------------------------- | ------------------------------------------------- | --------------------------- |
 | Add a new link to the main navigation    | [`addMenuLink()`](/cms/plugins-development/admin-navigation-settings#navigation-sidebar-menu-links)                      | [`register()`](#register)   |
+| Add a menu to the bottom of the main navigation | [`unstable_addMainNavMenu()`](/cms/plugins-development/main-nav-extensions#adding-a-menu) | [`register()`](#register) |
+| Tint the main navigation with a color | [`unstable_addMainNavTint()`](/cms/plugins-development/main-nav-extensions#tinting-the-navigation) | [`register()`](#register) |
 | Create a new settings section            | [`addSettingsLink()`](/cms/plugins-development/admin-navigation-settings#creating-a-new-settings-section) (with a section object) | [`register()`](#register)   |
 | Add one or several links to a settings section | [`addSettingsLink()`](/cms/plugins-development/admin-navigation-settings#adding-links-to-existing-settings-sections) (with a section id) | [`bootstrap()`](#bootstrap) |
 | Add panels, options, and actions to the Content Manager's Edit view and List view | <ul><li>[`addEditViewSidePanel()`](/cms/plugins-development/content-manager-apis#addeditviewsidepanel)</li><li>[`addDocumentAction()`](/cms/plugins-development/content-manager-apis#adddocumentaction)</li><li>[`addDocumentHeaderAction()`](/cms/plugins-development/content-manager-apis#adddocumentheaderaction)</li><li>[`addBulkAction()`](/cms/plugins-development/content-manager-apis#addbulkaction)</li></ul> | [`bootstrap()`](#bootstrap) |
@@ -226,9 +230,11 @@ Use the following table to find which function to use and where to declare it. C
 | Create a hook                          | [`createHook()`](/cms/plugins-development/admin-hooks)                    | [`register()`](#register)   |
 | Register a hook                          | [`registerHook()`](/cms/plugins-development/admin-hooks)                    | [`bootstrap()`](#bootstrap)   |
 | Add columns and filters to Settings lists | [`registerHook()`](/cms/plugins-development/list-extensions) | [`bootstrap()`](#bootstrap) |
+| Add fields to the role, user, and content API token forms | [`formFields.unstable_register()`](/cms/plugins-development/admin-form-extensions) | [`register()`](#register) |
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
 | Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
+| Add columns and filters to the Media Library | [`registerHook()`](/cms/plugins-development/media-library-extensions) | [`bootstrap()`](#bootstrap) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
 <br/>
@@ -236,14 +242,17 @@ Click on any of the following cards to get more details about a specific topic:
 
 <CustomDocCardsWrapper>
 <CustomDocCard icon="wrench" title="Navigation & settings" description="Add menu links and configure settings sections for your plugin." link="/cms/plugins-development/admin-navigation-settings" />
+<CustomDocCard icon="compass" title="Main navigation extensions" description="Add a menu and a color tint to the admin panel's main navigation." link="/cms/plugins-development/main-nav-extensions" />
 <CustomDocCard icon="layout" title="Content Manager APIs" description="Add panels, actions, and options to the Content Manager List and Edit views." link="/cms/plugins-development/content-manager-apis" />
 <CustomDocCard icon="syringe" title="Injection zones" description="Inject React components into predefined or custom areas of the admin panel." link="/cms/plugins-development/admin-injection-zones" />
 <CustomDocCard icon="database" title="Redux store & reducers" description="Add custom reducers, read state, dispatch actions, and subscribe to changes in the Redux store." link="/cms/plugins-development/admin-redux-store" />
 <CustomDocCard icon="git-branch" title="Hooks" description="Create and register hooks to let other plugins add personalized behavior." link="/cms/plugins-development/admin-hooks" />
 <CustomDocCard icon="funnel" title="Settings list columns and filters" description="Add columns and filters to the API tokens, roles, users, and audit logs lists in Settings." link="/cms/plugins-development/list-extensions" />
+<CustomDocCard icon="note-pencil" title="Form extensions" description="Add fields to the role, user, and content API token forms, and replace the roles field on user forms." link="/cms/plugins-development/admin-form-extensions" />
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
 <CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />
+<CustomDocCard icon="images" title="Media Library extensions" description="Add columns and filters to the Media Library, and mark files and folders as read-only." link="/cms/plugins-development/media-library-extensions" />
 </CustomDocCardsWrapper>
 
 :::tip Replacing the WYSIWYG

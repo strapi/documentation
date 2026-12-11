@@ -29,7 +29,79 @@ New versions (minor or patch) are generally released weekly, on Wednesdays.
 
 
 
-_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.65.0](https://github.com/strapi/strapi/releases/tag/v5.65.0)._
+_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.66.0](https://github.com/strapi/strapi/releases/tag/v5.66.0)._
+
+## 7.10.0
+
+<br />
+### <Icon name='sparkle' /> New content
+
+<br />
+
+#### CMS
+- [Document main navigation extension APIs for plugins](https://github.com/strapi/documentation/pull/3765)
+- [Add admin and server references and a guide for form extensions](https://github.com/strapi/documentation/pull/3754)
+- [Add a Media Library extensions page for plugins](https://github.com/strapi/documentation/pull/3753)
+
+
+### <Icon name='pen-nib' /> Updated content
+
+<br />
+
+#### CMS
+- [Document selecting the attributes of populated media fields in the Document Service](https://github.com/strapi/documentation/pull/3767)
+- [Revert the admin password policy docs until strapi/strapi#27998 ships](https://github.com/strapi/documentation/pull/3762)
+- [Document the unstable_addReadOnlyReasons admin form extensions API](https://github.com/strapi/documentation/pull/3760)
+- [Document draft refusals in Document Service delete() and discardDraft()](https://github.com/strapi/documentation/pull/3755)
+- [Document discardDraft refusing draft-only documents and locales](https://github.com/strapi/documentation/pull/3752)
+- [Document bulk publish column and selection label hooks](https://github.com/strapi/documentation/pull/3750)
+- [Align the Upload plugin sizeLimit with maxFileSize in the proxy guides](https://github.com/strapi/documentation/pull/3745)
+- [Fix and complete the Media Library max file size section](https://github.com/strapi/documentation/pull/3744)
+- [Document the responseStatus route field for OpenAPI generation](https://github.com/strapi/documentation/pull/3736)
+- [Document creating the first admin with create-strapi-app flags](https://github.com/strapi/documentation/pull/3770)
+
+### <Icon name='broom' /> Chore, fixes, typos, and other improvements
+
+<br />
+
+#### CMS
+- [Prefix the Settings list and Media Library extensions titles with Admin Panel API](https://github.com/strapi/documentation/pull/3776)
+- [Link the Enterprise support plans page from the Community and support page](https://github.com/strapi/documentation/pull/3764)
+- [Document the dynamic zone unknown component boot error](https://github.com/strapi/documentation/pull/3743)
+- [Clarify REST pagination query string handling](https://github.com/strapi/documentation/pull/3741)
+- [Update Content History screenshots](https://github.com/strapi/documentation/pull/3740)
+- [Clarify role type and description constraints in the REST API docs](https://github.com/strapi/documentation/pull/3735)
+- [Document address object and recipient list support for `send()`](https://github.com/strapi/documentation/pull/3734)
+- [Document Content History recording Content API writes](https://github.com/strapi/documentation/pull/3725)
+- [Document the admin users count across instances](https://github.com/strapi/documentation/pull/3724)
+
+#### Repository
+- [List only the screenshots of changed sections in the self-healing comment](https://github.com/strapi/documentation/pull/3769)
+- [Add an Inki skill to update the screenshots of a docs PR](https://github.com/strapi/documentation/pull/3758)
+- [Let Inki detect existing docs PRs before documenting a strapi/strapi PR](https://github.com/strapi/documentation/pull/3757)
+- [Route up to 10 PRs per self-healing run](https://github.com/strapi/documentation/pull/3742)
+
+***
+This release was made possible thanks to the following contributors. Thank you! 🫶
+<div>
+<a href="https://github.com/Adzouz" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/3693028?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="Adzouz"/>
+</a>
+<a href="https://github.com/mariekirsch" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/63100752?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="mariekirsch"/>
+</a>
+<a href="https://github.com/nclsndr" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/5462986?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="nclsndr"/>
+</a>
+<a href="https://github.com/pwizla" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/4233866?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="pwizla"/>
+</a>
+</div>
+<br/>
+<br/>
+
+
+
 
 ## 7.9.0
 
