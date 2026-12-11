@@ -133,7 +133,7 @@ module.exports = {
 <TabItem value="ts" label="TypeScript">
 
 ```ts
-export default {
+export = {
   init(providerOptions) {
     // init your provider if necessary
 
