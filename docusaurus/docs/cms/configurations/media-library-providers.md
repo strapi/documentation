@@ -59,6 +59,8 @@ Newly installed providers are enabled and configured in [the `/config/plugins` f
 
 Each provider will have different configuration settings available. Please review the respective entry for that provider on dedicated pages below for the Strapi-maintained providers, or on the provider's <ExternalLink text="Marketplace" to="https://community.strapi.io/marketplace"/> page.
 
+The provider configuration can also include an `actionOptions` object. Strapi passes each entry of `actionOptions` (`upload`, `uploadStream`, `delete`, `replace`, `replaceStream`) to the provider method of the same name.
+
 <MediaLibProvidersList />
 <MediaLibProvidersNotes />
 
@@ -73,7 +75,7 @@ You can set a specific configuration in the `/config/env/{env}/plugins.js|ts` co
 
 To implement your own custom provider you must <ExternalLink to="https://docs.npmjs.com/creating-node-js-modules" text="create a Node.js module"/>.
 
-The interface that must be exported depends on the plugin you are developing the provider for. The following are templates for the Upload (Media Library) and Email features:
+The interface that must be exported depends on the plugin you are developing the provider for. The following is the template for an Upload (Media Library) provider:
 
 <Tabs groupId="js-ts">
 
@@ -181,14 +183,13 @@ export default {
 
 </Tabs>
 
-`options` is the method's entry in the [`actionOptions` configuration](#configuring-providers) (`actionOptions.upload` for `upload`, and so on). For `replace` and `replaceStream`, it is the third argument, after the old file; a missing entry, or one set to `null`, is passed as `undefined`. Without `replace` or `replaceStream`, Strapi deletes the old file and uploads the new one instead. Omit the methods you do not implement rather than setting them to `undefined`.
+When writing the provider methods, keep the following in mind:
 
-In the send function you will have access to:
-
-* `providerOptions` that contains configurations written in `plugins.js|ts`
-* `settings` that contains configurations written in `plugins.js|ts`
-* `options` that contains options you send when you call the send function from the email plugin service
-
+- `options` is the method's entry in the [`actionOptions` configuration](#configuring-providers), for example `actionOptions.upload` for `upload`.
+- For `replace` and `replaceStream`, `options` is the third argument, after the old file. A missing or `null` entry is passed as `undefined`.
+- To replace a file, Strapi calls `replaceStream` when the provider implements `replaceStream`, and `replace` otherwise. A provider that implements both methods never receives `actionOptions.replace` from the Media Library.
+- Without `replace` or `replaceStream`, Strapi deletes the old file, then uploads the new file with `upload` or `uploadStream` and the matching `actionOptions` entry.
+- Omit the methods you do not implement rather than setting them to `undefined`.
 You can review the <ExternalLink to="https://github.com/strapi/strapi/tree/main/packages/providers" text="Strapi-maintained providers"/> for example implementations.
 
 After creating your new provider you can <ExternalLink to="https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages" text="publish it to npm"/> to share with the community or [use it locally](#local-providers) for your project only.
