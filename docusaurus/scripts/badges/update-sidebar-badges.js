@@ -39,7 +39,7 @@ const UPDATED_LINE_THRESHOLD = 30;
 
 /**
  * A pull request touching more than this many documentation pages is a sweep,
- * and a sweep badges nothing.
+ * and a sweep marks no page as updated. The pages it adds are still new.
  *
  * Measured on #3546, "Type env parameter in TypeScript configuration
  * examples": 22 pages, a mechanical change on each, and one page that happened
@@ -48,7 +48,7 @@ const UPDATED_LINE_THRESHOLD = 30;
  */
 const SWEEP_PAGE_LIMIT = 5;
 
-/** Pull requests carrying this label never produce a badge. */
+/** Pull requests carrying this label mark no page as updated; the pages they add are still new. */
 const CHORE_LABEL = 'pr: chore';
 
 function gh(args) {
@@ -103,36 +103,40 @@ function pullRequestPages(repo, number) {
 }
 
 /**
- * Decide the badge each page earns across the whole milestone.
+ * Decide the badge each page earns across the whole milestone, from pull
+ * requests that already carry their `pages`.
+ *
+ * A page a pull request adds is always new, whatever the pull request is: a
+ * chore or a sweep can still ship a page that did not exist before, and a
+ * release must never leave such a page unbadged. Chores and sweeps only lose
+ * their updated badges.
  *
  * A page added by one pull request and edited by another is new, not updated:
  * for a reader arriving at the release, the page did not exist before.
  */
-function badgesForMilestone(repo, milestone) {
+function classifyPages(prs) {
   const badges = new Map();
   const skipped = [];
-  const prs = milestonePullRequests(repo, milestone);
 
   for (const pr of prs) {
-    if (pr.labels.includes(CHORE_LABEL)) {
-      skipped.push({ ...pr, reason: CHORE_LABEL });
-      continue;
-    }
+    const { pages, ...info } = pr;
+    let skipUpdated = null;
+    if (pr.labels.includes(CHORE_LABEL)) skipUpdated = CHORE_LABEL;
+    else if (pages.length === 0) skipUpdated = 'no documentation page';
+    else if (pages.length > SWEEP_PAGE_LIMIT) skipUpdated = `sweep: ${pages.length} pages`;
 
-    const pages = pullRequestPages(repo, pr.number);
-    if (pages.length === 0) {
-      skipped.push({ ...pr, reason: 'no documentation page' });
-      continue;
-    }
-    if (pages.length > SWEEP_PAGE_LIMIT) {
-      skipped.push({ ...pr, reason: `sweep: ${pages.length} pages` });
-      continue;
+    const added = pages.filter((page) => page.status === 'added');
+    if (skipUpdated) {
+      const reason = added.length > 0
+        ? `${skipUpdated}, new pages kept: ${added.map((p) => p.docId).join(', ')}`
+        : skipUpdated;
+      skipped.push({ ...info, reason });
     }
 
     for (const page of pages) {
       if (page.status === 'removed') continue;
       const type = page.status === 'added' ? 'new' : 'updated';
-      if (type === 'updated' && page.changed <= UPDATED_LINE_THRESHOLD) continue;
+      if (type === 'updated' && (skipUpdated || page.changed <= UPDATED_LINE_THRESHOLD)) continue;
 
       const current = badges.get(page.docId);
       if (!current || (current.type === 'updated' && type === 'new')) {
@@ -141,7 +145,13 @@ function badgesForMilestone(repo, milestone) {
     }
   }
 
-  return { badges, skipped, pullRequests: prs };
+  return { badges, skipped };
+}
+
+function badgesForMilestone(repo, milestone) {
+  const prs = milestonePullRequests(repo, milestone)
+    .map((pr) => ({ ...pr, pages: pullRequestPages(repo, pr.number) }));
+  return { ...classifyPages(prs), pullRequests: prs };
 }
 
 function main() {
@@ -209,4 +219,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { badgesForMilestone, UPDATED_LINE_THRESHOLD, SWEEP_PAGE_LIMIT };
+module.exports = { badgesForMilestone, classifyPages, UPDATED_LINE_THRESHOLD, SWEEP_PAGE_LIMIT };
