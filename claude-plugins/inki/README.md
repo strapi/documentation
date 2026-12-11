@@ -5,6 +5,9 @@ The name combines _ink_ ✍️ with _Strapi_, and also is an acronym for **In**-
 
 It turns the way we author Strapi documentation into a toolkit any AI agent picks up as soon as it opens this repository. It bundles the skills, prompts, templates, workflows, and editorial rules used to write and maintain the Strapi docs. By capturing not only our writing process but also our conventions, terminology, and documentation patterns, Inki helps keep new content aligned with both the product and the documentation ecosystem it belongs to. It lives in this repository (`claude-plugins/inki/`), works with any agent that reads `SKILL.md` files (Claude Code, Codex, Cursor…), and can also be installed as a Claude Code plugin through the repo's self-hosted marketplace.
 
+<p align="center">
+  <img src="inki-logo.png" alt="Inki logo" width="320">
+</p>
 
 ## The problem it solves
 
