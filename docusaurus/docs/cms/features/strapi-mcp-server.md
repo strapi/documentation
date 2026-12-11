@@ -489,6 +489,6 @@ Strapi plugins can register additional MCP tools through the `strapi.ai.mcp` ser
 <CustomDocCard icon="puzzle-piece" title="Extending the MCP server" description="Register custom MCP tools from a Strapi plugin through the strapi.ai.mcp service." link="/cms/plugins-development/extend-mcp-server" />
 </CustomDocCardsWrapper>
 
-### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), the MCP server works with admin tokens, so its requests always run in the Control center and can reach the content of every space.

@@ -11,7 +11,7 @@ tags:
 ---
 
 # Spaces configuration
-<EnterpriseBadge tooltip="This plugin is available with an Enterprise plan."/> <BetaBadge />
+<EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <BetaBadge />
 
 <Tldr>
 Spaces are declared in code: one JSON file per space in `/src/spaces`, and a `pluginOptions.spaces` object in the schema of each content type. Strapi checks both at each start and applies the changes to the existing data before it serves requests.

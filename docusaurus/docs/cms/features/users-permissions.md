@@ -657,7 +657,7 @@ create: async ctx => {
 };
 ```
 
-### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), end users, the Public role, and the Authenticated role belong to the whole project. A public request or a request from a logged-in end user reads every space, or one space with the `space` parameter (see [Spaces and the Content API](/cms/plugins/spaces/content-api#public-and-authenticated-requests)).
 

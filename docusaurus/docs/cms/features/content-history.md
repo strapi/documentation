@@ -167,6 +167,6 @@ You can choose to restore a previous version of a document. When restoring a ver
 If the [Internationalization (i18n)](/cms/features/internationalization) feature is enabled for the content-type, restoring a version with a unique field (i.e. a field whose content is the same for all locales) will restore the content of this field for all locales.
 :::
 
-### Working with Spaces <EnterpriseBadge /> {#working-with-spaces}
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> {#working-with-spaces}
 
 With the [Spaces plugin](/cms/plugins/spaces), the versions of an entry belong to the space of the entry. When Strapi gives an entry another space at start, for example after a change of the mode of its content-type, its versions take the new space. Each place only shows the history of the entries it can read.

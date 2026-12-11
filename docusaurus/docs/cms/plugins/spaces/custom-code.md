@@ -12,7 +12,7 @@ tags:
 ---
 
 # Spaces and custom code
-<EnterpriseBadge tooltip="This plugin is available with an Enterprise plan."/> <BetaBadge />
+<EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <BetaBadge />
 
 <Tldr>
 The Spaces plugin filters the database queries of Strapi by space, so the Document Service, the Query Engine, and the plugins that use them follow the space of the current request. Code that runs outside a request reads every space, unless you run it in one space with `runInSpace()`.

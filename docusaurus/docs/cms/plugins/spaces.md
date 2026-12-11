@@ -11,7 +11,7 @@ tags:
 ---
 
 # Spaces plugin
-<EnterpriseBadge tooltip="This plugin is available with an Enterprise plan."/> <BetaBadge />
+<EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <BetaBadge />
 
 <Tldr>
 The Spaces plugin splits one Strapi project into spaces, such as one space per brand, market, or website. Each space has its own content, members, media, and API tokens, while the content model, the users, and the shared content stay in one project, managed from the Control center.
