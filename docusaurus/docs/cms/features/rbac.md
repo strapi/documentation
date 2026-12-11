@@ -290,8 +290,21 @@ On a Growth or Enterprise license, a banner appears above the administrator acco
 6. Click on the **Finish** button in the bottom right corner to finish the new administrator account creation. The new administrator should now be listed in the table.
 
 :::note
-The administrator invitation URL is accessible from the administrator's account until it has been activated.
+- The invitation URL is only displayed once, when the account is created. It expires after 7 days by default (see the `auth.registrationToken.expiresIn` parameter of the [admin panel configuration](/cms/configurations/admin-panel#basic-authentication)), and stops working once the new administrator has registered.
+- To share the invitation again, or to replace an expired one, generate a new invitation URL from the edit page of the account (see [Regenerating an invitation link](#regenerating-an-invitation-link)).
+- Invitation URLs created before upgrading to a version where they expire stay valid for 7 days after the upgrade.
 :::
+
+### Regenerating an invitation link
+
+As long as a new administrator has not registered, the edit page of their account displays an invitation area instead of the invitation URL. Administrators with the "Update" permission on users can generate a new invitation URL from it:
+
+1. Click on the name of the administrator who has not registered yet.
+2. Click on the **Regenerate invitation link** button.
+3. If [two-factor authentication](/cms/features/two-factor-authentication) is enabled <FeatureFlagBadge feature="unstableAdminMfa" noTooltip /> and set up for your account, or if you only log in through SSO, confirm it is you (see [Confirming sensitive actions](/cms/features/two-factor-authentication#confirming-sensitive-actions)).
+4. Click the copy button <Icon name="copy" /> to copy the new URL, and send it to the new administrator.
+
+The previous invitation URL stops working as soon as the new one is generated. Only a Super Admin can generate an invitation URL for another Super Admin.
 
 ### Deleting an account
 
@@ -327,6 +340,11 @@ It is possible to delete one or several administrator accounts at the same time.
   - Click on the drop-down list to choose a new role, and/or add it to the already attributed one.
   - Click on the delete button <Icon name="x" classes="ph-bold" /> to delete an already attributed role.
 4. Click on the **Save** button in the top right corner.
+5. If you changed the email or the password and you log in with a password, write your own password in the _Confirm this change_ window and click on the **Confirm** button. If [two-factor authentication](/cms/features/two-factor-authentication) is enabled <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, the window may also ask you to confirm it is you (see [Confirming sensitive actions](/cms/features/two-factor-authentication#confirming-sensitive-actions)).
+
+:::note
+Only a Super Admin can change the email or the password of another Super Admin. An [Admin token](/cms/features/admin-tokens) cannot be used to change the email or the password of an administrator.
+:::
 
 :::note
 When [two-factor authentication](/cms/features/two-factor-authentication) is enabled <FeatureFlagBadge feature="unstableAdminMfa" noTooltip />, the list of users displays a _Two-factor_ column, and the edit page of an administrator displays a _Two-factor authentication_ area. Administrators with the "Update" permission on users can reset the two-factor authentication of the administrator and remove their passkeys and trusted devices from this area, and unlock a locked account from the _Details_ area (see [Managing the two-factor authentication of other users](/cms/features/two-factor-authentication#managing-the-two-factor-authentication-of-other-users)).

@@ -296,6 +296,8 @@ To configure basic authentication, use the following parameters:
 | `auth.events`                     | Record of all the events subscribers registered for the authentication                                                                                                                             | object        | `{}`                                                                                                                                |
 | `auth.events.onConnectionSuccess` | Function called when an admin user log in successfully to the administration panel                                                                                                                 | function      | `undefined`                                                                                                                         |
 | `auth.events.onConnectionError`   | Function called when an admin user fails to log in to the administration panel                                                                                                                     | function      | `undefined`                                                                                                                         |
+| `auth.registrationToken`          | Settings of the invitation links of new administrators (see [RBAC](/cms/features/rbac#creating-a-new-account)) | object | `{}` |
+| `auth.registrationToken.expiresIn` | Time-to-live of an invitation link. Accepts a duration in seconds or a shorthand string (e.g., `'48h'`, `'7d'`). An invalid value falls back to the default. | number \| string | `'7d'` |
 
 Additional configuration parameters are available for [session management](#session-management).
 
@@ -315,6 +317,8 @@ Strapi's session management system supports both admin panel authentication and 
 - Refresh tokens for obtaining new access tokens
 - Device-specific sessions for targeted logout
 - Configurable token lifespans for different security requirements
+
+Logging out of the admin panel always logs the browser out. If the server cannot end the session, for instance because of a database error, the admin panel also displays a warning: the session stays valid on the server until it expires or is revoked.
 
 An expired access token does not end the admin session. With Strapi <VersionBadge version="5.54.0+" noTooltip /> a tab left idle past `accessTokenLifespan` stays open, keeps any unsaved work, and the next request renews the token without the user noticing. What ends a session is the refresh window: `idleSessionLifespan` and `maxSessionLifespan` below, or a session revoked from the Sessions page. The admin panel warns about unsaved changes only in those cases, and when the user logs out.
 
