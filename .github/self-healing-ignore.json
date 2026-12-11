@@ -3094,6 +3094,26 @@
       "number": 28611,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3772",
       "added": "2026-12-10"
+    },
+    {
+      "number": 29104,
+      "reason": "Triage: Type fix restoring intended behavior",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 29078,
+      "reason": "Triage: Already a documentation change",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 28846,
+      "reason": "Triage: UI text formatting fix",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 27889,
+      "reason": "Triage: OpenAPI spec fix without runtime behavior change",
+      "added": "2026-12-11"
     }
   ]
 }
