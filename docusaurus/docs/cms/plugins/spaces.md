@@ -269,6 +269,30 @@ To delete a space, a developer removes its file from `/src/spaces`, or deletes t
 A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
 :::
 
+### Using Spaces with other features
+
+The Spaces plugin changes how many features of the admin panel work. The following table sums up these changes. Click a feature name to read the details on its page:
+
+| Impacted feature | Description |
+|---|---|
+| [Admin panel](/cms/features/admin-panel#working-with-spaces) | A space switcher in the main navigation shows the current place. Each browser tab keeps its own space, and `?space=<slug>` opens a tab in a space. |
+| [Admin tokens](/cms/features/admin-tokens#working-with-spaces) | Requests made with an admin token always run in the Control center and reach every space. |
+| [API tokens](/cms/features/api-tokens#working-with-spaces) | Each token is a Space token, bound to one space, or a Project-wide token. Existing tokens become Project-wide tokens. |
+| [Audit Logs](/cms/features/audit-logs#working-with-spaces) | Audit logs are read from the Control center only. |
+| [Content History](/cms/features/content-history#working-with-spaces) | Versions belong to the space of their entry, and each place only shows the history of the entries it can read. |
+| [Content Manager](/cms/features/content-manager#working-with-spaces) | A space lists its own entries and the central entries, read-only. The Control center lists every entry, and creates per-space entries on behalf of a space. |
+| [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) | A **Content availability** setting makes a content-type central or per-space. The Content-type Builder is read-only in a space. |
+| [Data Management](/cms/features/data-management#working-with-spaces) | Exports, imports, and transfers cover the whole project, and each entry keeps its space. |
+| [Draft & Publish](/cms/features/draft-and-publish#working-with-spaces) | An entry has one publication status for every space, and unique values are checked within the space of the entry. |
+| [Internationalization](/cms/features/internationalization#working-with-spaces) | Locales are project-wide: every space has every locale, and all the locales of an entry belong to the same space. |
+| [MCP server](/cms/features/strapi-mcp-server#working-with-spaces) | The MCP server uses admin tokens, so its requests run in the Control center and reach every space. |
+| [Media Library](/cms/features/media-library#working-with-spaces) | Each file and folder belongs to the space of its top-level folder, or is central. Public file URLs are not isolated. |
+| [Releases](/cms/features/releases#working-with-spaces) | A release belongs to one space, or is project-wide and holds the entries of every space. |
+| [Review Workflows](/cms/features/review-workflows#working-with-spaces) | Workflows apply to every space, and stage changes use the roles that the user holds in the space of the entry. |
+| [Role-Based Access Control (RBAC)](/cms/features/rbac#working-with-spaces) | A role is made available in one or more places, and a user holds roles in each place. |
+| [Single Sign-On (SSO)](/cms/features/sso#working-with-spaces) | SSO settings are project-wide and managed from the Control center. |
+| [Users & Permissions](/cms/features/users-permissions#working-with-spaces) | End users and their roles belong to the whole project: public and authenticated requests read every space by default. |
+
 ## Uninstallation
 
 Uninstalling the plugin, or turning it off, merges every space back into one project:
