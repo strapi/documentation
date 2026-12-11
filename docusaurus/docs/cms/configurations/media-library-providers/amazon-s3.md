@@ -149,6 +149,8 @@ The provider uses AWS SDK V3, which defaults to <ExternalLink to="https://docs.a
 baseUrl: `https://s3.${process.env.AWS_REGION}.amazonaws.com/${process.env.AWS_BUCKET}`,
 ```
 
+Setting `baseUrl` turns off URL signing, so do not use this option with a [private bucket](#private-bucket-and-signed-urls).
+
 :::
 
 :::note Migrating S3 credentials from older Strapi versions
@@ -189,14 +191,14 @@ To ensure the provider works correctly, you also need to configure IAM permissio
 
 ### Private bucket and signed URLs
 
-If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed.
+If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to _Bucket owner preferred_ or _Object writer_). New S3 buckets have ACLs disabled by default.
 
 You can define the expiration time of the signed URL by setting the `signedUrlExpires` option in the `params` object. The default value is 15 minutes.
 
 A private bucket also requires a [bucket CORS rule](#bucket-cors-configuration) that allows the admin panel URL. Without it, the Media Library displays no image thumbnails or image previews.
 
 :::note
-If you are using a CDN, the URLs will not be signed.
+If `baseUrl` is set, for instance to use a CDN, Strapi does not sign URLs, even with `ACL: 'private'`.
 :::
 
 ```js title="/config/plugins.js" {13-17}
@@ -387,7 +389,7 @@ The following table shows compatibility settings for each provider:
 | Scaleway            | Not needed       | Supported         | Returns correct virtual-hosted URLs |
 | Vultr               | Not needed       | Supported         | -                                 |
 | Backblaze B2        | Not needed       | Supported         | Returns correct virtual-hosted URLs |
-| Cloudflare R2       | Not needed       | Not supported     | Omit `ACL` from parameters        |
+| Cloudflare R2       | Not needed       | Not supported     | Set `ACL` to `undefined`          |
 | Tigris              | Not needed       | Supported         | Single global endpoint; use `region: 'auto'` |
 | Neon                | `true`           | `private` only    | Set `ACL` explicitly; the default `public-read` returns `501 Not Implemented` |
 
@@ -452,7 +454,7 @@ module.exports = ({ env }) => ({
 
 ### Cloudflare R2
 
-Cloudflare R2 does not support ACLs.
+Cloudflare R2 does not support ACLs. Set `ACL` to `undefined`: removing the `ACL` key is not enough, because the provider then falls back to `public-read`.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -470,7 +472,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -670,8 +672,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),
