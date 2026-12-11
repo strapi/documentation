@@ -20,6 +20,10 @@ The [Media Library](/cms/features/media-library) feature is powered by a back-en
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
+:::tip
+For a description of what Strapi does with the bucket, the permissions the provider needs, and the recommended IAM role setup, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security).
+:::
+
 ## Installation
 
 To install the official Strapi-maintained AWS S3 provider, run the following command in a terminal:
