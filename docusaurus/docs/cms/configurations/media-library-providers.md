@@ -19,7 +19,7 @@ Media Library providers extend Strapi's upload capabilities to store files in ex
 </Tldr>
 
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 By default Strapi provides a provider that uploads files to a local `public/uploads/` directory in your Strapi project. Additional providers are available and add an extension to the core capabilities of the plugin. Use them to upload your files to another location, such as AWS S3 or Cloudinary.
 
@@ -59,6 +59,8 @@ Newly installed providers are enabled and configured in [the `/config/plugins` f
 
 Each provider will have different configuration settings available. Please review the respective entry for that provider on dedicated pages below for the Strapi-maintained providers, or on the provider's <ExternalLink text="Marketplace" to="https://community.strapi.io/marketplace"/> page.
 
+The provider configuration can also include an `actionOptions` object. Strapi passes each entry of `actionOptions` (`upload`, `uploadStream`, `delete`, `replace`, `replaceStream`) to the provider method of the same name.
+
 <MediaLibProvidersList />
 <MediaLibProvidersNotes />
 
@@ -73,11 +75,11 @@ You can set a specific configuration in the `/config/env/{env}/plugins.js|ts` co
 
 To implement your own custom provider you must <ExternalLink to="https://docs.npmjs.com/creating-node-js-modules" text="create a Node.js module"/>.
 
-The interface that must be exported depends on the plugin you are developing the provider for. The following are templates for the Upload (Media Library) and Email features:
+The interface that must be exported depends on the plugin you are developing the provider for. The following is the template for an Upload (Media Library) provider:
 
 <Tabs groupId="js-ts">
 
-<TabItem value="javascript" label="JavaScript">
+<TabItem value="js" label="JavaScript">
 
 ```js
 module.exports = {
@@ -85,16 +87,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -119,24 +130,33 @@ module.exports = {
 
 </TabItem>
 
-<TabItem value="typescript" label="TypeScript">
+<TabItem value="ts" label="TypeScript">
 
 ```ts
-export default {
+export = {
   init(providerOptions) {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -163,12 +183,13 @@ export default {
 
 </Tabs>
 
-In the send function you will have access to:
+When writing the provider methods, keep the following in mind:
 
-* `providerOptions` that contains configurations written in `plugins.js|ts`
-* `settings` that contains configurations written in `plugins.js|ts`
-* `options` that contains options you send when you call the send function from the email plugin service
-
+- `options` is the method's entry in the [`actionOptions` configuration](#configuring-providers), for example `actionOptions.upload` for `upload`.
+- For `replace` and `replaceStream`, `options` is the third argument, after the old file. A missing or `null` entry is passed as `undefined`.
+- To replace a file, Strapi calls `replaceStream` when the provider implements `replaceStream`, and `replace` otherwise. A provider that implements both methods never receives `actionOptions.replace` from the Media Library.
+- Without `replace` or `replaceStream`, Strapi deletes the old file, then uploads the new file with `upload` or `uploadStream` and the matching `actionOptions` entry.
+- Omit the methods you do not implement rather than setting them to `undefined`.
 You can review the <ExternalLink to="https://github.com/strapi/strapi/tree/main/packages/providers" text="Strapi-maintained providers"/> for example implementations.
 
 After creating your new provider you can <ExternalLink to="https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages" text="publish it to npm"/> to share with the community or [use it locally](#local-providers) for your project only.
@@ -179,7 +200,8 @@ If you want to create your own provider without publishing it on npm you can fol
 
 1. Create a `providers` folder in your application.
 2. Create your provider (e.g. `/providers/strapi-provider-<plugin>-<provider>`)
-3. Then update your `package.json` to link your `strapi-provider-<plugin>-<provider>` dependency to the <ExternalLink to="https://docs.npmjs.com/files/package.json#local-paths" text="local path"/> of your new provider.
+3. Update your `package.json` to add a dependency on `strapi-provider-<plugin>-<provider>`.
+4. Link that dependency to the <ExternalLink to="https://docs.npmjs.com/files/package.json#local-paths" text="local path"/> of your new provider.
 
 ```json
 {
@@ -192,8 +214,8 @@ If you want to create your own provider without publishing it on npm you can fol
 }
 ```
 
-4. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
-5. Finally, run `yarn` or `npm install` to install your new custom provider.
+5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
+6. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
 
@@ -203,7 +225,7 @@ To enable private providers, you must implement the `isPrivate()` method and ret
 
 In the backend, Strapi generates a signed URL for each asset using the `getSignedUrl(file)` method implemented in the provider. The signed URL includes an encrypted signature that allows the user to access the asset (but normally only for a limited time and with specific restrictions, depending on the provider).
 
-Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the urls themselves.
+Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the URLs themselves.
 
 :::tip Private AWS S3 provider
 You can find a short guide on how to create a private Amazon AWS S3 provider in the [dedicated documentation](/cms/configurations/media-library-providers/amazon-s3#private-aws-s3-provider).
