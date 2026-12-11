@@ -28,13 +28,13 @@ The [Media Library feature](/cms/features/media-library) is powered in the back-
 | GET    | `/api/upload/folders`      | Get a paginated list of folders |
 | GET    | `/api/upload/folders/:id`  | Get a specific folder        |
 | POST   | `/api/upload`           | Upload files        |
-| POST   | `/api/upload?id=x`      | Update fileInfo     |
+| POST   | `/api/upload?id=x`      | Update fileInfo or replace a file |
 | DELETE | `/api/upload/files/:id` | Delete a file       |
 
 :::note Notes
 - Through the [Content API](/cms/api/content-api), you can [browse folders](#browse-folders) and [upload files to a specific folder](#upload-files-to-a-specific-folder). The Content API cannot create, rename, move, or delete [folders](/cms/features/media-library#organizing-assets-with-folders). Files uploaded without a `folder` parameter are placed in the automatically created "API Uploads" folder.
 - The GraphQL API does not support uploading media files. To upload files, use the REST API or directly add files from the [Media Library](/cms/features/media-library) in the admin panel. Some GraphQL mutations to update or delete uploaded media files are still possible (see [GraphQL API documentation](/cms/api/graphql#mutations-on-media-files) for details). Folders can be fetched with [read-only GraphQL queries](/cms/api/graphql#upload-folders).
-- `GET /api/upload/files/:id`, `DELETE /api/upload/files/:id`, and `POST /api/upload?id=x` (see [update `fileInfo`](#update-fileinfo)) accept either the file's numeric `id` or its `documentId`. Files have no draft and publish, so each file has exactly one `documentId`. An unknown `id` or `documentId` returns the same `404` error.
+- `GET /api/upload/files/:id`, `DELETE /api/upload/files/:id`, and `POST /api/upload?id=x` (see [update or replace a file](#update-fileinfo)) accept either the file's numeric `id` or its `documentId`. Files have no draft and publish, so each file has exactly one `documentId`. An unknown `id` or `documentId` returns the same `404` error.
 - `GET /api/upload/folders/:id` accepts either the folder's numeric `id` or its `documentId`. Folders have no draft and publish, so each folder has exactly one `documentId`. An unknown `id` or `documentId` returns a `404` error.
 :::
 
@@ -539,11 +539,26 @@ The following is an example of a corresponding front-end code:
 You have to send FormData in your request body.
 :::
 
-## Update fileInfo
+## Update or replace a file {#update-fileinfo}
 
-Update a file in your application.
+Update the metadata of a file, or replace a file, in your application.
 
-`fileInfo` is the only accepted parameter, and describes the fileInfo to update:
+The `id` query parameter accepts either the file's numeric `id` or its `documentId`. The result depends on the request body:
+
+| Request body | Result |
+| ------------ | ------ |
+| `fileInfo` only | Updates the file's metadata (see [Update fileInfo](#update-fileinfo-only)). |
+| One file in `files`, with an optional `fileInfo` | Replaces the file's content (see [Replace a file](#replace-a-file)). |
+
+:::caution Upload permissions cover every existing file
+Uploading new files, updating `fileInfo`, and replacing files all require the same `upload` action of the *Upload* permissions, in a [Users & Permissions role](/cms/features/users-permissions#editing-a-role) or a custom [API token](/cms/features/api-tokens#creating-a-new-api-token). Media Library files have no owner. A role or token with the `upload` action can update and replace any existing file, not only the files uploaded with this role or token. Only grant the `upload` action to roles and tokens trusted with the whole Media Library.
+:::
+
+Changes made through the Content API do not update the `updatedBy` field of the file. `createdBy` and `updatedBy` are relations to admin users, so only changes made from the admin panel update these fields.
+
+### Update fileInfo {#update-fileinfo-only}
+
+Send a `fileInfo` object without any file to update the metadata of the file: `name`, `alternativeText`, `caption`, and `focalPoint`.
 
 ```js
 import { FormData } from 'formdata-node';
@@ -564,6 +579,33 @@ const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
 });
 
 ```
+
+### Replace a file
+
+Send a file in `files` to replace the content of the existing file. The file keeps the same `id`, `documentId`, `hash`, extension, and URL, so every entry and application that uses the URL serves the new content. Add a `fileInfo` object to update the metadata of the file in the same request.
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const fileId = 50;
+const file = await blobFrom('./new-photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'new-photo.jpg');
+// Optional: update the metadata at the same time
+form.append(
+  'fileInfo',
+  JSON.stringify({ alternativeText: 'Updated homepage hero' })
+);
+
+const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
+  method: 'post',
+  body: form,
+});
+```
+
+A replacement accepts a single file: sending several files returns a `400` error (`Cannot replace a file with multiple ones`). The `ref`, `refId`, and `field` parameters of [entry file uploads](#upload-entry-files) are ignored, and the file stays linked to the same entries.
 
 ## Models definition
 
