@@ -213,6 +213,8 @@ A page with its own queries still shows its own loading state and remounts, so t
 
 ### Limits
 
+The `unstable_useClearAdminCache()` currently comes with the following limits:
+
 * The user stays the same. Until the new permissions come back, the admin panel checks the previous ones, but the server still checks every request independently. When the user changes, for example after a logout, the admin panel resets all cached data itself and shows its loading screen.
 * If a kept query fails to refetch, for example with a 403 response in the new context, the query keeps its previous value and returns the error. The plugin must handle that error.
 * The reset also drops the state of mutations in progress, so a save button can become active again before its request ends. Call the function only when no save is pending.
