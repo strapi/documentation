@@ -50,9 +50,12 @@ Providers configuration is defined in [the `/config/plugins` file](/cms/configur
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property" text="upload/uploadStream"/> and <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property" text="delete"/>. `replace` and `replaceStream` get their own `actionOptions.replace` and `actionOptions.replaceStream` entries, applied to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old one. A `null` entry is treated as no options.
+* `provider` to define the provider name (i.e., `aws-s3`)
+* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that Strapi passes to each provider method:
+  * `upload` and `uploadStream`: options for uploading a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/" text="PutObjectCommand AWS documentation"/>).
+  * `delete`: options for deleting a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/" text="DeleteObjectCommand AWS documentation"/>).
+  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
 
 ### Basic example
 
