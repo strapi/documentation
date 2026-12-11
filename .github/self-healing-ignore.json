@@ -3114,6 +3114,16 @@
       "number": 27889,
       "reason": "Triage: OpenAPI spec fix without runtime behavior change",
       "added": "2026-12-11"
+    },
+    {
+      "number": 29053,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3780",
+      "added": "2026-12-11"
+    },
+    {
+      "number": 28105,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3781",
+      "added": "2026-12-11"
     }
   ]
 }
