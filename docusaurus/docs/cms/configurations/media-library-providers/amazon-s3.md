@@ -1,6 +1,6 @@
 ---
 title: Amazon S3 provider
-description: Learn how to configure the Amazon S3 provider for the Media Library 
+description: Learn how to configure the Amazon S3 provider for the Media Library.
 displayed_sidebar: cmsSidebar
 tags:
 - media library
@@ -16,7 +16,7 @@ The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets
 
 </Tldr>
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -46,7 +46,7 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
@@ -620,7 +620,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {

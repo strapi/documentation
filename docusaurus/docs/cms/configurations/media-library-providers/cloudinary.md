@@ -1,6 +1,6 @@
 ---
 title: Cloudinary provider
-description: Learn how to configure the Cloudinary provider for the Media Library 
+description: Learn how to configure the Cloudinary provider for the Media Library.
 displayed_sidebar: cmsSidebar
 tags:
 - media library
@@ -8,7 +8,7 @@ tags:
 - providers
 ---
 
-import MediaLibProviderNotes from '/docs/snippets/media-library-providers-notes.md' 
+import MediaLibProviderNotes from '/docs/snippets/media-library-providers-notes.md'
 
 # Cloudinary provider
 
@@ -18,7 +18,7 @@ The `@strapi/provider-upload-cloudinary` package lets you store Media Library as
 
 </Tldr>
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the <ExternalLink to="https://cloudinary.com/" text="Cloudinary" /> provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -48,7 +48,7 @@ npm install @strapi/provider-upload-cloudinary --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `cloudinary`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://cloudinary.com/documentation/cloudinary_sdks#configuration_parameters" text="Cloudinary documentation"/> for the full list of options)
