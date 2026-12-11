@@ -11,7 +11,7 @@ tags:
 ---
 
 # Single Sign-On (SSO)
-<EnterpriseBadge /> <SsoBadge />
+<EnterpriseBadge /> <AddonBadge name="sso" />
 
 <Tldr>
 Single Sign-On (SSO) lets administrators authenticate via identity providers such as Azure AD instead of local passwords. Configuration steps in this documentation cover enabling SSO and mapping roles.
