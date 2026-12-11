@@ -24,6 +24,13 @@ Enterprise plugins are not published on the public npm registry. They are instal
 - npm, pnpm, or Yarn (1 or 2 and later).
 :::
 
+The following Enterprise plugins are currently available:
+
+| Plugin name | Description |
+|---|---|
+| [Spaces](/cms/plugins/spaces) | Splits one Strapi project into spaces, one per brand, market, or website, with separate content, members, media, and API tokens for each space. |
+| [Strapi AI Enterprise](/cms/plugins/strapi-ai-enterprise) | Runs Strapi AI on the AI provider, API key, and models of your choice. |
+
 ## Installing a plugin
 
 To install Enterprise plugins, run the `strapi enterprise install` command from the root folder of your Strapi application:
