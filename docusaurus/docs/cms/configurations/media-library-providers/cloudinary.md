@@ -52,7 +52,7 @@ Providers configuration is defined in [the `/config/plugins` file](/cms/configur
 
 * `provider` to define the provider name (i.e., `cloudinary`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://cloudinary.com/documentation/cloudinary_sdks#configuration_parameters" text="Cloudinary documentation"/> for the full list of options)
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for <ExternalLink to="https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters" text="upload/uploadStream"/> and <ExternalLink to="https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters" text="delete"/>.
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for <ExternalLink to="https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters" text="upload/uploadStream"/> and <ExternalLink to="https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters" text="delete"/>. `replace` and `replaceStream` get their own `actionOptions.replace` and `actionOptions.replaceStream` entries (see [Replacing an asset](#replacing-an-asset)).
 
 <Tabs groupId="js-ts">
 
@@ -72,6 +72,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -100,6 +102,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -111,5 +115,18 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
 </TabItem>
 
 </Tabs>
+
+## Replacing an asset {#replacing-an-asset}
+
+When an asset's stored `public_id` is its hash, at the root or in a folder, replacing it (for example from the Media Library, or with `actionOptions.replace`/`actionOptions.replaceStream`) overwrites the asset in place instead of deleting it and uploading a new one:
+
+* The asset keeps its `public_id` and folder, so a folder asset stays in its folder.
+* The stored delivery `type` is kept. An asset stored before Strapi recorded the delivery `type` uses the `type` from the replace options, or `upload` otherwise.
+* The stored `resource_type` is kept when the new file is of the same kind (an image replacing an image, a video or audio file replacing a video). Replacing a file with one of a different kind, such as a video replacing an image, creates a separate asset under the same `public_id`, and the old asset is destroyed.
+* `overwrite: true` and `invalidate: true` are set after the replace options, so the CDN cache is always invalidated.
+
+The provider applies the replace options passed in `actionOptions.replace` or `actionOptions.replaceStream` before these in-place settings. If the options set `public_id`, `folder`, `type`, `overwrite: false`, or `invalidate: false` to a conflicting value, the provider ignores that option and logs a warning once per key.
+
+When the asset cannot be overwritten in place, Cloudinary uploads the new file with the replace options, then destroys the old asset.
 
 <MediaLibProviderNotes />

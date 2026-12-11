@@ -85,16 +85,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -127,16 +136,25 @@ export default {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -163,6 +181,8 @@ export default {
 
 </Tabs>
 
+`options` is the method's entry in the [`actionOptions` configuration](#configuring-providers) (`actionOptions.upload` for `upload`, and so on). For `replace` and `replaceStream`, it is the third argument, after the old file; a missing entry, or one set to `null`, is passed as `undefined`. Without `replace` or `replaceStream`, Strapi deletes the old file and uploads the new one instead. Omit the methods you do not implement rather than setting them to `undefined`.
+
 In the send function you will have access to:
 
 * `providerOptions` that contains configurations written in `plugins.js|ts`
@@ -179,7 +199,8 @@ If you want to create your own provider without publishing it on npm you can fol
 
 1. Create a `providers` folder in your application.
 2. Create your provider (e.g. `/providers/strapi-provider-<plugin>-<provider>`)
-3. Then update your `package.json` to link your `strapi-provider-<plugin>-<provider>` dependency to the <ExternalLink to="https://docs.npmjs.com/files/package.json#local-paths" text="local path"/> of your new provider.
+3. Update your `package.json` to add a dependency on `strapi-provider-<plugin>-<provider>`.
+4. Link that dependency to the <ExternalLink to="https://docs.npmjs.com/files/package.json#local-paths" text="local path"/> of your new provider.
 
 ```json
 {
@@ -192,7 +213,7 @@ If you want to create your own provider without publishing it on npm you can fol
 }
 ```
 
-4. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
+5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
 5. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
