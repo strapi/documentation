@@ -854,7 +854,7 @@ Strapi v5.54.0 introduces a revamped Media Library. The following table highligh
 
 | In the previous UI | In the new Media Library <VersionBadge version="5.54.0+"/> |
 | --- | --- |
-| **Add new assets** and **Add new folder** buttons | A single **New** button that does both (see [adding assets](#adding-assets)) |
+| Add new assets and Add new folder buttons | A single New button that does both (see [adding assets](#adding-assets)) |
 | Breadcrumbs above the list | A folder tree on the left (see [navigating folders](#navigating-folders)) |
 | Folder cards displaying how many items they hold | Folder names only. To know how many assets a folder holds directly, open it and read the page title |
 | Pagination, with an _Entries per page_ setting | No pagination: more assets load as you scroll |
@@ -1191,6 +1191,7 @@ With the [Amazon S3 provider](/cms/configurations/media-library-providers/amazon
 :::info
 * The focus area is stored on the asset and returned by the API as a `focalPoint` value, so your front end can use it when it crops or resizes the image.
 * The numeric fields are hidden on small screens. Set the crop and focus areas by dragging the rectangle and the circle directly on the image instead.
+* Clicking **Save as copy** sends the id of the original asset to the server, so an installed plugin can give the copy settings from the original, such as a storage location.
 :::
 
 #### Replacing an asset file
