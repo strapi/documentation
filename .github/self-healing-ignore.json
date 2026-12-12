@@ -3139,6 +3139,16 @@
       "number": 28759,
       "reason": "Triage: bug fix restoring correct preview behavior",
       "added": "2026-12-12"
+    },
+    {
+      "number": 29109,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3788",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 27596,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3789",
+      "added": "2026-12-12"
     }
   ]
 }
