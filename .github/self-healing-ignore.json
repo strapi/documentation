@@ -3124,6 +3124,21 @@
       "number": 28105,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3781",
       "added": "2026-12-11"
+    },
+    {
+      "number": 29134,
+      "reason": "Triage: dependency security update",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 29125,
+      "reason": "Triage: admin UI polish with no behavior change",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 28759,
+      "reason": "Triage: bug fix restoring correct preview behavior",
+      "added": "2026-12-12"
     }
   ]
 }
