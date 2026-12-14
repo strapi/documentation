@@ -195,7 +195,7 @@ If you want to create your own provider without publishing it on npm you can fol
 
 ### Private providers
 
-You can set up a private provider, meaning that every asset URL Strapi returns, in the admin panel and through the REST, GraphQL, and Document Service APIs, is signed for secure access.
+You can set up a private provider, so that Strapi signs every asset URL for secure access. Strapi signs the URLs it returns in the admin panel and through the REST, GraphQL, and Document Service APIs.
 
 To enable private providers, you must implement the `isPrivate()` method and return `true`.
 
