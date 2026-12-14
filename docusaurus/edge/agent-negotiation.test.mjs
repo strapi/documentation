@@ -104,20 +104,16 @@ test('missing path with Accept: text/markdown returns a Markdown 404', async () 
   ]);
 });
 
-test('HEAD with Accept: text/markdown gets the Markdown headers without a body', async () => {
+test('HEAD with Accept: text/markdown gets the same response as GET', async () => {
   const head = (path) => new Request(`${ORIGIN}${path}`, { method: 'HEAD', headers: { accept: 'text/markdown' } });
 
-  const fetchImpl = fakeFetch({ '/cms/intro.md': 200 });
-  const res = await negotiateMarkdown(head('/cms/intro'), fetchImpl);
+  const res = await negotiateMarkdown(head('/cms/intro'), fakeFetch({ '/cms/intro.md': 200 }));
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
-  assert.equal(res.body, null);
-  assert.deepEqual(fetchImpl.calls.map((c) => `${c.method} ${c.pathname}`), ['HEAD /cms/intro.md']);
 
   const missing = await negotiateMarkdown(head('/does-not-exist'), fakeFetch({}));
   assert.equal(missing.status, 404);
   assert.equal(missing.headers.get('content-type'), 'text/markdown; charset=utf-8');
-  assert.equal(missing.body, null);
 });
 
 test('HTML-only page without a twin falls through to HTML', async () => {

@@ -106,10 +106,10 @@ const MARKDOWN_HEADERS = {
  */
 export async function negotiateMarkdown(request, fetchImpl = fetch) {
   try {
-    // HEAD gets the same status and headers as GET, so `curl -I` and link
-    // checkers see what an agent would receive.
-    const isHead = request.method === 'HEAD';
-    if (request.method !== 'GET' && !isHead) return undefined;
+    // HEAD gets the same response as GET, so `curl -I` and link checkers see
+    // what an agent would receive. The platform drops the body of a HEAD
+    // response; a response built without one loses its Content-Type on Vercel.
+    if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
     if (!prefersMarkdown(request.headers.get('accept'))) return undefined;
 
     const url = new URL(request.url);
@@ -125,20 +125,19 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
         headers: { accept: 'text/html' },
       });
       if (file.status !== 404) return undefined;
-      return new Response(isHead ? null : notFoundMarkdown(url.pathname, url.origin), {
+      return new Response(notFoundMarkdown(url.pathname, url.origin), {
         status: 404,
         headers: MARKDOWN_HEADERS,
       });
     }
 
     const twin = await fetchImpl(new URL(markdownPath, url.origin), {
-      method: request.method,
       headers: { accept: 'text/markdown' },
     });
     if (twin.ok) {
       const headers = new Headers(MARKDOWN_HEADERS);
       headers.set('link', `<${url.origin}${url.pathname}>; rel="alternate"; type="text/html"`);
-      return new Response(isHead ? null : twin.body, { status: 200, headers });
+      return new Response(twin.body, { status: 200, headers });
     }
     if (twin.status !== 404) return undefined;
 
@@ -150,7 +149,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
     });
     if (page.status !== 404) return undefined;
 
-    return new Response(isHead ? null : notFoundMarkdown(url.pathname, url.origin), {
+    return new Response(notFoundMarkdown(url.pathname, url.origin), {
       status: 404,
       headers: MARKDOWN_HEADERS,
     });
