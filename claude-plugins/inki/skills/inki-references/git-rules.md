@@ -3,6 +3,7 @@
 Scope
 - Applies to everyone contributing to this repository (humans and agents).
 - Complements AGENTS.md; this file is the detailed, canonical guide for Git usage.
+- Agents MUST apply these rules through the Inki skills (`inki-branch`, `inki-commit`, `inki-push`, `inki-pr`, `inki-submit`, `inki-pr-fix`), never through raw `git commit`, `git push`, or `gh pr create` commands.
 
 Commit Messages
 - Start with an action verb in imperative mood (Add, Update, Fix, Document, Improve, Remove, Refactor, Rename).

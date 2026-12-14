@@ -25,6 +25,8 @@ Before answering:
 5. Cite the exact docs URL(s) used.
 6. Do not answer from memory for version-specific behavior, configuration, APIs, or release notes.
 
+To contribute to this repository with an AI agent, read [`AGENTS.md`](AGENTS.md) first: agents must write, review, and submit documentation with the [Inki](claude-plugins/inki/README.md) skills, including every branch, commit, push, and pull request.
+
 ---
 
 Strapi is a free and open-source headless CMS that delivers your content anywhere you need.
