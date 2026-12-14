@@ -106,7 +106,10 @@ const MARKDOWN_HEADERS = {
  */
 export async function negotiateMarkdown(request, fetchImpl = fetch) {
   try {
-    if (request.method !== 'GET') return undefined;
+    // HEAD gets the same response as GET, so `curl -I` and link checkers see
+    // what an agent would receive. The platform drops the body of a HEAD
+    // response; a response built without one loses its Content-Type on Vercel.
+    if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
     if (!prefersMarkdown(request.headers.get('accept'))) return undefined;
 
     const url = new URL(request.url);
