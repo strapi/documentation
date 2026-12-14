@@ -1,12 +1,6 @@
 # Inki Changelog
 
 
-## 2026-12-14
-
-### Changed
-
-- The skills are also linked into `.github/skills/`, the project skills folder that the default GitHub Copilot agent in VS Code reads.
-
 ## 2026-11-13
 
 ### Changed
