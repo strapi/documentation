@@ -14,6 +14,7 @@ Full agent guidance, conventions, and project rules are in [`AGENTS.md`](../AGEN
 - **Allowed file types in docs/**: `.md`, `.mdx` only
 - **Code examples**: Must be validated against [strapi/strapi](https://github.com/strapi/strapi)
 - **Commit style**: Imperative mood, capitalized verb, 80 chars max, no `feat:`/`chore:` prefix
+- **Inki is mandatory**: write, review, and submit documentation with the Inki skills (`claude-plugins/inki/`, linked into `.agents/skills/` and `.claude/skills/`). Branch, commit, push, and open PRs only through `inki-branch`, `inki-commit`, `inki-push`, and `inki-pr` (or `inki-submit`), never with raw `git commit`, `git push`, or `gh pr create`. When Copilot opens the PR itself, apply the commit message, PR title, and PR description rules of `inki-commit` and `inki-pr`. See the Inki section of [`AGENTS.md`](../AGENTS.md).
 
 ## Answering questions about Strapi
 
