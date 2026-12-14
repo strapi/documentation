@@ -31,7 +31,7 @@ The documentation covers two products with different audiences:
 
 Agents MUST use Inki to write, review, and submit documentation in this repository, instead of improvising their own process. Inki encodes the templates, authoring guides, style rules, review rubrics, and git conventions of the Strapi docs. Overview: `claude-plugins/inki/README.md`.
 
-Inki skills are named `inki-<skill>` and are linked into `.claude/skills/`, `.agents/skills/`, and `.cursor/skills/`, so agents that read these folders discover them on their own. If your tool does not read any of them, the sources are in `claude-plugins/inki/skills/<skill>/SKILL.md`: pick one from the `description` in its frontmatter, treat `$ARGUMENTS` as the arguments the user gave, and resolve relative paths from the directory of the `SKILL.md` file. When a skill dispatches an `inki-<name>` agent your tool does not provide, follow `claude-plugins/inki/agents/inki-<name>.md` instead.
+Inki skills are named `inki-<skill>` and are linked into `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, and `.github/skills/`, so agents that read these folders discover them on their own. If your tool does not read any of them, the sources are in `claude-plugins/inki/skills/<skill>/SKILL.md`: pick one from the `description` in its frontmatter, treat `$ARGUMENTS` as the arguments the user gave, and resolve relative paths from the directory of the `SKILL.md` file. When a skill dispatches an `inki-<name>` agent your tool does not provide, follow `claude-plugins/inki/agents/inki-<name>.md` instead.
 
 After adding, renaming, or removing a skill or an agent, run `claude-plugins/inki/skills/inki-scripts/link-skills.sh` and commit the links.
 
@@ -93,7 +93,7 @@ Path‑based policy (applies to folders and all subfolders):
 │   │   ├── inki-references/  # Shared references: prompts/, templates/, authoring/, shared/
 │   │   └── inki-scripts/     # Shared scripts: style-lint.sh, link-skills.sh…
 │   └── agents/               # Read-only reviewers dispatched by inki-review
-├── .claude/skills/, .agents/skills/, .cursor/skills/  # Committed links to the Inki skills
+├── .claude/skills/, .agents/skills/, .cursor/skills/, .github/skills/  # Committed links to the Inki skills
 └── .claude/agents/           # Committed links to the Inki agents
 ```
 

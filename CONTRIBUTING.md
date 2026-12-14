@@ -126,7 +126,7 @@ For the full skill catalog, install instructions, and editing rules, see [`claud
 
 ### Using Inki
 
-There is nothing to install. The Inki skills are linked into `.claude/skills/`, `.agents/skills/`, and `.cursor/skills/`, so Claude Code, Codex, Cursor, and other agents that read these folders find them as soon as you open the repository. To use Inki outside this repository, Claude Code users can still install it as a plugin (see the [Inki README](claude-plugins/inki/README.md#install)).
+There is nothing to install. The Inki skills are linked into `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, and `.github/skills/`, so Claude Code, Codex, Cursor, GitHub Copilot, and other agents that read these folders find them as soon as you open the repository. To use Inki outside this repository, Claude Code users can still install it as a plugin (see the [Inki README](claude-plugins/inki/README.md#install)).
 
 ### Editing canonical rules
 

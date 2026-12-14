@@ -13,7 +13,7 @@ if [ -z "$REPO_ROOT" ] || [ ! -d "$REPO_ROOT/docusaurus/docs" ]; then
   echo "error: run this script from inside a strapi/documentation clone" >&2
   exit 1
 fi
-SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills)
+SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills)
 AGENT_DIRS=(.claude/agents)
 
 CHECK=false

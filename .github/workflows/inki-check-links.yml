@@ -9,6 +9,7 @@ on:
       - '.claude/agents/**'
       - '.agents/skills/**'
       - '.cursor/skills/**'
+      - '.github/skills/**'
 
 permissions:
   contents: read

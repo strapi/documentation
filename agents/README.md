@@ -8,7 +8,7 @@ You can find them under `../claude-plugins/inki/skills/inki-references/`:
 - Templates → `../claude-plugins/inki/skills/inki-references/templates/`
 - Authoring guides → `../claude-plugins/inki/skills/inki-references/authoring/`
 
-There is nothing to install: agents that read `.claude/skills/`, `.agents/skills/`, or `.cursor/skills/` find the Inki skills when you open this repository.
+There is nothing to install: agents that read `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, or `.github/skills/` find the Inki skills when you open this repository.
 
 See `../claude-plugins/inki/README.md` for the full overview.
 

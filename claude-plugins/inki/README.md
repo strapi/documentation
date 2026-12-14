@@ -24,6 +24,7 @@ Nothing to install. Inki ships with this repository: every clone and every workt
 | Claude Code | `.claude/skills/` (and the review agents in `.claude/agents/`) |
 | Codex, and other agents that read `.agents/skills/` | `.agents/skills/` |
 | Cursor | `.cursor/skills/` |
+| GitHub Copilot | `.github/skills/` |
 
 Open the repository in your agent and call a skill by name, for example `/inki-review <path>`, or describe the task and let the agent pick the skill from its description.
 
