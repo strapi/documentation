@@ -33,6 +33,13 @@ test('prefersMarkdown: explicit text/markdown wins', () => {
   assert.equal(prefersMarkdown('text/markdown;q=0.9, */*;q=0.1'), true);
 });
 
+test('prefersMarkdown: equal quality goes to the type listed first', () => {
+  assert.equal(prefersMarkdown('text/markdown, text/html, */*'), true);
+  assert.equal(prefersMarkdown('text/markdown, */*'), true);
+  assert.equal(prefersMarkdown('text/markdown, text/plain, text/*'), true);
+  assert.equal(prefersMarkdown('text/html, text/markdown, */*'), false);
+});
+
 test('prefersMarkdown: browsers and wildcards keep HTML', () => {
   assert.equal(prefersMarkdown(null), false);
   assert.equal(prefersMarkdown('*/*'), false);
