@@ -250,7 +250,9 @@ With the default configuration, the AWS S3 provider needs the following permissi
 ],
 ```
 
+:::tip
 For a complete policy scoped to one bucket, and for when `s3:PutObjectAcl` can be dropped, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy).
+:::
 
 ### Bucket CORS configuration
 
