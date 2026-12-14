@@ -43,13 +43,20 @@ function qualityOf(accept, type) {
 
 /**
  * Whether the client asks for `text/markdown` explicitly and ranks it above
- * `text/html`. Wildcards alone never select Markdown, so browsers and
+ * `text/html`. On equal quality, Markdown wins unless `text/html` is listed
+ * before it, so `text/markdown, text/html, *\/*` (sent by coding agents) gets
+ * Markdown. Wildcards alone never select Markdown, so browsers and
  * `Accept: *\/*` clients keep getting HTML.
  */
 export function prefersMarkdown(accept) {
   if (!accept || !/text\/markdown/i.test(accept)) return false;
   const markdown = qualityOf(accept, 'text/markdown');
-  return markdown > 0 && markdown > qualityOf(accept, 'text/html');
+  const html = qualityOf(accept, 'text/html');
+  if (markdown <= 0 || markdown < html) return false;
+  if (markdown > html) return true;
+  const lower = accept.toLowerCase();
+  const htmlIndex = lower.indexOf('text/html');
+  return htmlIndex === -1 || lower.indexOf('text/markdown') < htmlIndex;
 }
 
 /**
