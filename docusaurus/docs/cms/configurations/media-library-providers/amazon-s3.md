@@ -149,7 +149,7 @@ The provider uses AWS SDK V3, which defaults to <ExternalLink to="https://docs.a
 baseUrl: `https://s3.${process.env.AWS_REGION}.amazonaws.com/${process.env.AWS_BUCKET}`,
 ```
 
-Setting `baseUrl` turns off URL signing, so do not use this option with a [private bucket](#private-bucket-and-signed-urls).
+Setting `baseUrl` turns off URL signing, so do not use this option with `ACL: 'private'` (see [Private bucket and signed URLs](#private-bucket-and-signed-urls)).
 
 :::
 
@@ -191,7 +191,7 @@ To ensure the provider works correctly, you also need to configure IAM permissio
 
 ### Private bucket and signed URLs
 
-If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to _Bucket owner preferred_ or _Object writer_). New S3 buckets have ACLs disabled by default.
+If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to Bucket owner preferred or Object writer). New S3 buckets have ACLs disabled by default.
 
 You can define the expiration time of the signed URL by setting the `signedUrlExpires` option in the `params` object. The default value is 15 minutes.
 
@@ -238,7 +238,7 @@ The following are the configuration actions to take into account for your AWS S3
 
 ### IAM policy actions
 
-The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+With the default configuration, the AWS S3 provider needs the following permissions:
 
 ```json
 "Action": [
@@ -636,6 +636,8 @@ Available encryption types:
 - `aws:kms`: AWS KMS-managed keys (SSE-KMS), AWS S3 only
 - `aws:kms:dsse`: Dual-layer SSE with KMS, AWS S3 only
 
+KMS-managed encryption also requires permissions on the KMS key (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
+
 ### Object tagging
 
 Apply tags to uploaded objects for cost allocation, lifecycle policies, and organization.
@@ -649,6 +651,8 @@ providerConfig: {
   },
 },
 ```
+
+Object tagging requires the `s3:PutObjectTagging` permission (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
 
 ### Multipart upload configuration
 
