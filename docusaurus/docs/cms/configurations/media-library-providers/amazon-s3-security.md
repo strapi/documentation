@@ -82,12 +82,12 @@ CloudFront URLs do not expire. Anyone who has the URL of a file can download the
 To serve files through CloudFront:
 
 1. Create a CloudFront distribution in front of the bucket, with origin access control.
-2. Set the `baseUrl` option of the provider to the CloudFront domain. Strapi then stores CloudFront URLs in the database.
+2. Set the `baseUrl` option of the provider to the CloudFront domain, so that Strapi stores CloudFront URLs in the database.
 3. Set `params.ACL` to `undefined`, so that the provider sends no ACL with uploads.
 4. Add the CloudFront domain to the `img-src` and `media-src` directives of the [security middleware](/cms/configurations/media-library-providers/amazon-s3#security-middleware-configuration).
-5. Make sure the files served by CloudFront include the CORS headers that allow the admin panel URL, as described in [Bucket CORS configuration](/cms/configurations/media-library-providers/amazon-s3#bucket-cors-configuration). Without these headers, cropping and downloading files fail in the Media Library.
+5. Configure CloudFront to return the CORS headers that allow the admin panel URL (see [Bucket CORS configuration](/cms/configurations/media-library-providers/amazon-s3#bucket-cors-configuration)).
 
-The `ACL` change is required. A bucket that blocks public ACLs rejects the default `public-read` ACL, and a bucket with ACLs disabled rejects the `public-read` and `private` ACLs. Removing the `ACL` key is not enough: without the key, the provider falls back to `public-read`.
+Without these CORS headers, cropping and downloading files fail in the Media Library. The `ACL` change is also required. A bucket that blocks public ACLs rejects the default `public-read` ACL, and a bucket with ACLs disabled rejects the `public-read` and `private` ACLs. Removing the `ACL` key is not enough: without the key, the provider falls back to `public-read`.
 
 ## IAM policy
 
