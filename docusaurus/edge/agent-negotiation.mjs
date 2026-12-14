@@ -91,6 +91,10 @@ export function notFoundMarkdown(pathname, origin) {
   ].join('\n');
 }
 
+// Public host for the links shown to agents. Behind CloudFront, the request
+// URL carries the Vercel origin host, which agents must not follow.
+const PUBLIC_ORIGIN = 'https://docs.strapi.io';
+
 // Markdown answers share their URL with the HTML page. CloudFront keys its
 // cache on Accept, but a single cache misconfigured upstream would serve them
 // to browsers, so they are never stored by a shared cache.
@@ -125,7 +129,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
         headers: { accept: 'text/html' },
       });
       if (file.status !== 404) return undefined;
-      return new Response(notFoundMarkdown(url.pathname, url.origin), {
+      return new Response(notFoundMarkdown(url.pathname, PUBLIC_ORIGIN), {
         status: 404,
         headers: MARKDOWN_HEADERS,
       });
@@ -136,7 +140,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
     });
     if (twin.ok) {
       const headers = new Headers(MARKDOWN_HEADERS);
-      headers.set('link', `<${url.origin}${url.pathname}>; rel="alternate"; type="text/html"`);
+      headers.set('link', `<${PUBLIC_ORIGIN}${url.pathname}>; rel="alternate"; type="text/html"`);
       return new Response(twin.body, { status: 200, headers });
     }
     if (twin.status !== 404) return undefined;
@@ -149,7 +153,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
     });
     if (page.status !== 404) return undefined;
 
-    return new Response(notFoundMarkdown(url.pathname, url.origin), {
+    return new Response(notFoundMarkdown(url.pathname, PUBLIC_ORIGIN), {
       status: 404,
       headers: MARKDOWN_HEADERS,
     });

@@ -116,6 +116,19 @@ test('HEAD with Accept: text/markdown gets the same response as GET', async () =
   assert.equal(missing.headers.get('content-type'), 'text/markdown; charset=utf-8');
 });
 
+test('links shown to agents use the public host, not the origin host', async () => {
+  const origin = 'https://docs-vercel-v5.strapi.io';
+  const at = (path) => new Request(`${origin}${path}`, { headers: { accept: 'text/markdown' } });
+
+  const page = await negotiateMarkdown(at('/cms/intro'), fakeFetch({ '/cms/intro.md': 200 }));
+  assert.equal(page.headers.get('link'), `<${ORIGIN}/cms/intro>; rel="alternate"; type="text/html"`);
+
+  const missing = await negotiateMarkdown(at('/does-not-exist'), fakeFetch({}));
+  const body = await missing.text();
+  assert.ok(body.includes(`${ORIGIN}/llms.txt`));
+  assert.ok(!body.includes(origin));
+});
+
 test('HTML-only page without a twin falls through to HTML', async () => {
   const fetchImpl = fakeFetch({ '/search': 200 });
   const res = await negotiateMarkdown(get('/search', 'text/markdown'), fetchImpl);
