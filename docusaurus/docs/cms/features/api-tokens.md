@@ -169,6 +169,8 @@ Read-only API tokens can only access the `find` and `findOne` actions. This incl
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
+
+
 With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the **Spaces** section of the token form:
 
 - **Space token**: works in one space, chosen in the **Space** field, and reads central content.
@@ -186,7 +188,7 @@ Token names are unique across the project: a space cannot use the name of a toke
 
 In a space, the token form has no **Spaces** section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
 
-In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space.
+In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space:
 
 <ThemedImage
   alt="API tokens list with the Space column"

@@ -299,32 +299,6 @@ Role names are unique across the project: a space cannot create a role with the 
 A user who no longer holds any role in any place is deleted. This happens when a space is deleted, when a role loses its last place, or when a space removes a user whose only place is that space. Super admins are never deleted. Strapi follows the same rule without Spaces: a role cannot be deleted while a user holds it, so no user is ever left without a role.
 :::
 
-### Creating API tokens
-
-Each API token is either a Space token or a Project-wide token, and its kind never changes:
-
-- A token created in a space is a Space token of that space.
-- A token created in the Control center can be a Space token of any space, or a Project-wide token.
-
-Websites usually read their content with a Space token, so that their API calls only return the content of their space and the central content. Integrations that aggregate the content of several spaces use a Project-wide token. The [API Tokens](/cms/features/api-tokens#working-with-spaces) page shows where to choose the kind of a token. The [Content API](/cms/plugins/spaces/content-api) page describes how each token reads and writes content.
-
-### Deleting a space
-
-To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
-
-:::warning
-A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
-:::
-
-### Usage with APIs
-
-The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine:
-
-<CustomDocCardsWrapper>
-<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
-<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
-</CustomDocCardsWrapper>
-
 ### Using Spaces with other features
 
 The Spaces plugin changes how many features of the admin panel work. The following table sums up these changes. Click a feature name to read the details on its page:
