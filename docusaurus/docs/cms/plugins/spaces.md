@@ -113,11 +113,25 @@ To go back under the limit, add spaces to the license, or remove space files. Re
 
 ## Configuration
 
-Spaces can be added and configured through the admin panel, and their declaration and configuration is stored in the code.
+Configuring Spaces consists of 2 things: declaring the spaces of the project, and setting the mode of each content type. Both are stored in the code of the project, like the content types, and a deployment applies them. In development mode, the admin panel writes these files for you.
+
+Each content type has one of the following modes:
+
+- A **central** content type has one set of entries, managed from the Control center and read-only in every space. Content types are central by default.
+- A **per-space** collection type gives each space its own set of entries. The type exists in the spaces that it is available in: every space, or a list of spaces. A "Blog post" type available in 3 spaces holds 3 separate sets of posts.
+- A **per-space** single type belongs to exactly one space. One single type cannot hold a different entry for each space: to give each space its own footer, for example, create one single type per space, or a per-space collection type with one entry per space.
+
+Components have no space: a component belongs to the entry that holds it.
+
+An entry of a space can link to the entries of its own space and to central entries. A central entry can only link to central entries. The same rule applies to media: a file or folder belongs to one space or is central.
 
 ### Admin panel configuration
 
-The <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page in the admin panel lists created spaces:
+In development mode, spaces and content type modes can be set from the admin panel. Each save writes the matching file and restarts Strapi. In every other environment, the admin panel only displays them.
+
+#### Creating and editing spaces
+
+The <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page of the Control center lists the spaces of the project:
 
 <ThemedImage
   alt="Settings > Spaces page listing the spaces of the project"
@@ -127,9 +141,14 @@ The <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page in the a
   }}
 />
 
-New spaces can be created by clicking the <Icon name="plus" classes="ph ph-bold" /> **Create new space**. Spaces can be created in development mode; in every other environment, the <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page page is read-only.
+To create a space:
 
-Use the form when creating a new space to edit its name, its description, and its branding: initials, color, and the option to tint the navigation with that color. The slug cannot change after the space is created.
+1. Click the <Icon name="plus" classes="ph ph-bold" /> **Create new space** button.
+2. In the *Details* section, fill in the **Name** and the **Slug** of the space, and optionally a **Description**. The slug accepts lowercase letters, digits, and hyphens.
+3. In the *Branding* section, choose the **Initials** displayed in the space switcher (up to 2 letters or digits), a **Color**, and whether to **Tint the navigation** with that color.
+4. Click **Save**. Strapi writes the `/src/spaces/<slug>.json` file and restarts.
+
+To edit a space, click its name in the list, edit its details or branding, and click **Save**. The slug cannot change after the space is created (see [Declaring a space](#declaring-a-space)).
 
 <ThemedImage
   alt="Form of a space in Settings > Spaces"
@@ -139,9 +158,15 @@ Use the form when creating a new space to edit its name, its description, and it
   }}
 />
 
+#### Setting the mode of a content type from the Content-type Builder
+
+The **Content availability** setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) makes a content type central or per-space, and chooses the spaces that a per-space type is available in. Saving the content type writes these options in its `schema.json` file (see [Setting the mode of a content type](#setting-the-mode-of-a-content-type)).
+
 ### Code-based configuration
 
-Spaces can be configured in code, like content types: developers declare the spaces and set the mode of each content type, and a deployment applies the changes. At each start, Strapi creates a space for each new file and updates the existing spaces from their files. Administrators then manage members, roles, tokens, and media in the admin panel, in every environment.
+Spaces and content type modes are stored in files of the project. Commit these files like the rest of the code: at each start, Strapi applies them to the database.
+
+#### Declaring a space
 
 Each space is declared in its own file, `/src/spaces/<slug>.json`, as in the following example:
 
@@ -156,31 +181,13 @@ Each space is declared in its own file, `/src/spaces/<slug>.json`, as in the fol
 }
 ```
 
-
-
-The Spaces configuration reference lists every key and every validation rule.
-
-<CustomDocCardsWrapper>
-<CustomDocCard icon="gear-fine" title="Spaces configuration" description="Space files, spaces options of content types, mode changes, and space deletion." link="/cms/plugins/spaces/configuration" />
-<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
-<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
-</CustomDocCardsWrapper>
+At each start, Strapi creates a space for each new file and updates the existing spaces from their files.
 
 :::caution
 The slug is the identity of a space and cannot change. Changing the slug, in the `slug` key and in the file name, is not a rename: the next start deletes the space with the old slug, and all its content, then creates a new, empty space. Renaming only the file stops the start, because the slug must equal the file name.
 :::
 
-### Setting the mode of a content type
-
-Each content type has a mode:
-
-- A **central** content type has one set of entries, managed from the Control center and read-only in every space. Content types are central by default.
-- A **per-space** collection type gives each space its own set of entries. It exists in the spaces that it is available in: every space, or a list of spaces. A "Blog post" type available in 3 spaces holds 3 separate sets of posts.
-- A **per-space** single type belongs to exactly one space. One single type cannot hold a different entry for each space: to give each space its own footer, for example, create one single type per space, or a per-space collection type with one entry per space.
-
-Components have no space: a component belongs to the entry that holds it.
-
-An entry of a space can link to the entries of its own space and to central entries. A central entry can only link to central entries. The same rule applies to media: a file or folder belongs to one space or is central.
+#### Setting the mode of a content type
 
 A content type sets its mode under `pluginOptions.spaces` in its `schema.json` file. A per-space type also lists the spaces it is available in, with `"*"` for every space, including the spaces added later:
 
@@ -205,11 +212,9 @@ A content type sets its mode under `pluginOptions.spaces` in its `schema.json` f
 }
 ```
 
-In development mode, the **Content availability** setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) sets these options for you.
-
 Changing the mode of a type, or the spaces it is available in, changes its existing entries at the next start. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) before you deploy such a change.
 
-### Turning the plugin off
+#### Turning the plugin off
 
 The plugin can be turned off in the plugins configuration file, like any plugin:
 
@@ -224,6 +229,14 @@ module.exports = ({ env }) => ({
 :::warning
 Turning the plugin off has the same effect as uninstalling it: the next start drops the space of every entry and file. See [Uninstallation](#uninstallation) before you turn it off.
 :::
+
+#### Configuration reference
+
+The Spaces configuration reference lists every key of a space file and of the `spaces` options of a content type, with their validation rules, and details what each change does at the next start:
+
+<CustomDocCardsWrapper>
+<CustomDocCard icon="gear-fine" title="Spaces configuration" description="Space files, spaces options of content types, mode changes, and space deletion." link="/cms/plugins/spaces/configuration" />
+</CustomDocCardsWrapper>
 
 ## Usage
 
@@ -299,6 +312,15 @@ To delete a space, a developer removes its file from `/src/spaces`, or deletes t
 :::warning
 A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
 :::
+
+### Usage with APIs
+
+The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine:
+
+<CustomDocCardsWrapper>
+<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
+<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
+</CustomDocCardsWrapper>
 
 ### Using Spaces with other features
 
