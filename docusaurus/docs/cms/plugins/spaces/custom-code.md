@@ -20,7 +20,7 @@ The Spaces plugin filters the database queries of Strapi by space, so the Docume
 
 The [Spaces plugin](/cms/plugins/spaces) applies its space filter in the database layer of Strapi. Your controllers, services, policies, and lifecycle hooks do not need to pass a space: they inherit the space of the request that runs them.
 
-## What the space filter covers
+## Queries filtered by space
 
 The space filter applies to every query that goes through the APIs of Strapi:
 
@@ -35,11 +35,17 @@ The space filter does not apply to:
 - Query Engine reads of a component model: components have no space, so the read returns the components of every space,
 - the tables that a plugin creates and queries on its own.
 
-Code that a request starts keeps the space of that request, also after the response: event hub listeners, webhooks, and timers such as a `setTimeout()` set in a lifecycle hook.
+## Code that runs in a request
 
-## Running code in one space
+Controllers, services, policies, route middlewares, and lifecycle hooks run in the space of the request that calls them. Code that a request starts keeps the space of that request, also after the response: event hub listeners, webhooks, and timers such as a `setTimeout()` set in a lifecycle hook.
 
-Code that runs outside a request, such as the `bootstrap()` function, a cron job, or a script, reads and writes every space. A Document Service create of a per-space type with no space throws an error there.
+A global middleware, declared in `/config/middlewares`, runs before the router and before Strapi checks the API token. A global middleware does not know the space of the token yet: there, the request reads every space. Read content in a route middleware, a policy, or a controller instead, where the space of the request is known.
+
+## Code that runs outside a request
+
+Code that has no request, such as the `bootstrap()` function, a cron job, or a script, reads and writes every space. A Document Service create of a per-space type with no space throws an error there.
+
+### Running code in one space
 
 To run code in one space, wrap it in `runInSpace()`:
 
@@ -96,11 +102,7 @@ export default {
 
 Outside `runInSpace()`, an update, publish, or delete of a per-space entry runs in the space of that entry.
 
-## Middlewares and policies
-
-A global middleware, declared in `/config/middlewares`, runs before the router and before Strapi checks the API token. It does not know the space of the token yet: there, the request reads every space. Read content in a route middleware, a policy, or a controller instead, where the space of the request is known.
-
-## Data import and transfer
+### Importing and transferring data
 
 The `strapi import` and `strapi transfer` commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves it to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
 
