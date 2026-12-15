@@ -322,7 +322,7 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Single Sign-On (SSO)](/cms/features/sso#working-with-spaces) | SSO settings are project-wide and managed from the Control center. |
 | [Users & Permissions](/cms/features/users-permissions#working-with-spaces) | End users and their roles belong to the whole project: public and authenticated requests read every space by default. |
 
-### Usage with APIs
+### Using Spaces with APIs and custom code
 
 The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine. Click any of the following cards to read more details:
 
@@ -339,7 +339,9 @@ The [`strapi import` and `strapi transfer`](/cms/features/data-management#workin
 
 ### Deleting a space
 
-To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
+You can delete a space from the admin panel in <Icon name="gear-six" /> *Settings > Global settings > Spaces* while running Strapi in development mode or by removing its file from `/src/spaces`. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. -->
+
+At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role (see the [Spaces configuration reference](/cms/plugins/spaces/configuration#deleting-a-space) for details).
 
 :::warning
 A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
