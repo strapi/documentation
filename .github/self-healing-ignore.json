@@ -3149,6 +3149,41 @@
       "number": 27596,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3789",
       "added": "2026-12-12"
+    },
+    {
+      "number": 29146,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29116,
+      "reason": "Triage: bug fix restoring functionality",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 28853,
+      "reason": "Triage: OpenAPI schema generation fix without runtime behavior change",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 27967,
+      "reason": "Triage: documentation update only",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29139,
+      "reason": "Router: Internal implementation fix for isUrlSigned flag behavior with private providers and CDNs. Changes error from browser cache behavior but does not add new user-facing features requiring documentation updates.",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29130,
+      "reason": "Router: Internal validation improvement: changes error responses from 500 to 400 for invalid query filters. Improves error handling but does not require user-facing documentation changes.",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 28568,
+      "reason": "Router: Example template fix: corrects seed script to publish articles. This is an internal example/template fix, not a documentation change.",
+      "added": "2026-12-15"
     }
   ]
 }
