@@ -184,7 +184,9 @@ With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space 
 
 Token names are unique across the project: a space cannot use the name of a token of another space, so do not put private information in token names. The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
 
-In the Control center, the list of API tokens shows the space of each token, and can be filtered by space.
+In a space, the token form has no **Spaces** section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
+
+In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space.
 
 <ThemedImage
   alt="API tokens list with the Space column"
@@ -195,5 +197,3 @@ In the Control center, the list of API tokens shows the space of each token, and
 />
 
 The [Spaces and the Content API](/cms/plugins/spaces/content-api) page describes how each kind of token reads and writes content.
-
-<!-- TODO: check the final label of the Space column and filter before release. -->
