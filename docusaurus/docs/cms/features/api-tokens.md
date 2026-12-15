@@ -198,4 +198,10 @@ In the Control center, the list of API tokens has a **Space** column that shows 
   }}
 />
 
-The [Spaces and the Content API](/cms/plugins/spaces/content-api) page describes how each kind of token reads and writes content.
+Websites usually read their content with a Space token, so that their API calls only return the content of their space and the central content. Integrations that aggregate the content of several spaces use a Project-wide token. The [API Tokens](/cms/features/api-tokens#working-with-spaces) page shows where to choose the kind of a token. The [Content API](/cms/plugins/spaces/content-api) page describes how each token reads and writes content.
+
+The Spaces and the Content API page describes how each kind of token reads and writes content:
+
+<CustomDocCardsWrapper>
+<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
+</CustomDocCardsWrapper>
