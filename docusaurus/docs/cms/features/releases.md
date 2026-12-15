@@ -406,7 +406,17 @@ Deleting an entry or a locale that happens to be in a pending release does not c
 With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a space or is project-wide:
 
 - A release created in a space belongs to that space, and can only hold the entries of that space.
-- A project-wide release is created from the Control center and can hold the entries of every space and central entries. A space sees it, and can add or remove its own entries in it, but cannot change its settings, publish it, or delete it.
+- A project-wide release is created from the Control center and can hold the entries of every space and central entries. A space sees a project-wide release, and can add or remove the entries of the space in the release, but cannot change the release settings, publish the release, or delete the release. In a project-wide release, each space only sees the entries of that space and the central entries.
+
+In a space, the releases list shows the releases of that space and the project-wide releases. Entries of the space can only be added to these releases. Adding a central entry or an entry of another space from a space is refused with a 400 error (`SPACES_RELEASE_ENTRY_OUTSIDE_SPACE`). Central entries are added from the Control center, and only to project-wide releases.
+
+<ThemedImage
+  alt="Releases list of a space, with the releases of the space and the project-wide releases"
+  sources={{
+    light: '/img/assets/spaces/releases-list-in-space.png',
+    dark: '/img/assets/spaces/releases-list-in-space_DARK.png',
+  }}
+/>
 
 The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
 
