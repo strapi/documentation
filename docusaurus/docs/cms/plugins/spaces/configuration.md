@@ -17,13 +17,17 @@ tags:
 Spaces are declared in code: one JSON file per space in `/src/spaces`, and a `pluginOptions.spaces` object in the schema of each content type. Strapi checks both at each start and applies the changes to the existing data before it serves requests.
 </Tldr>
 
-The [Spaces plugin](/cms/plugins/spaces) follows the same idea as content types: the code says which spaces exist and which content types they hold, and each start applies it the same way in every environment. This page lists the keys of each file, the checks Strapi runs, and what happens to existing content when the configuration changes.
+The [Spaces plugin](/cms/plugins/spaces) follows the same idea as content types: the code says which spaces exist and which content types they hold, and each start applies it the same way in every environment. This page lists the properties of each file, the checks Strapi runs, and what happens to existing content when the configuration changes.
 
 :::caution
 Every server of a project must use the same space files and the same schemas. During a rolling deploy or a rollback, a server that starts with an older configuration applies it: it can delete a space, or the entries of a space, that a newer server still uses.
 :::
 
-## Space files
+## Configuration files
+
+The configuration of Spaces is split between 2 kinds of files: one file per space in `/src/spaces`, and the spaces options in the schema of each content type.
+
+### Space files
 
 Each space has one file in `/src/spaces`, named after its slug:
 
@@ -51,11 +55,11 @@ Each space has one file in `/src/spaces`, named after its slug:
 
 A slug uses lowercase letters and digits, with single hyphens between groups, such as `emea` or `north-america`. The following slugs are reserved and cannot name a space: `control`, `*`, `all`, `none`, `new`, `admin`, `api`, `project-wide`.
 
-Strapi ignores unknown keys, dotfiles, and files that do not end in `.json`. A subfolder in `/src/spaces`, or an extension in another letter case such as `spain.JSON`, stops the start.
+Strapi ignores unknown properties, dotfiles, and files that do not end in `.json`. A subfolder in `/src/spaces`, or an extension in another letter case such as `spain.JSON`, stops the start.
 
 A wrong branding value (`initials`, `color`, `tintNavigation`) does not stop the start: Strapi logs a warning and uses the default value.
 
-## Spaces options of content types
+### Spaces options of content types
 
 A content type sets its spaces options under `pluginOptions.spaces` in its `schema.json` file:
 
@@ -81,7 +85,17 @@ Only the content types of your application (`api::` content types) can be per-sp
 
 A component has no spaces options: its data belongs to the entry that holds it.
 
-## Checks at start
+#### Unique values in per-space content types
+
+In a per-space content type, a unique field is unique within each space: for instance, a `france` and `spain` space can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
+
+Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
+
+## Applying the configuration at start
+
+At each start, before serving requests, Strapi checks the configuration files, then applies the files to the existing data: entries are moved or deleted when a content type changes mode, and the spaces whose file is gone are deleted.
+
+### Checking the configuration
 
 At each start, before it writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
 
@@ -104,11 +118,11 @@ An invalid space file also makes `strapi report` and `strapi ts:generate-types` 
 To delete every space, keep an empty `/src/spaces` folder. A missing folder stops the start, so that a lost folder never deletes every space.
 :::
 
-## Changing the mode of a content type
+### Changing the mode of a content type
 
 At each start, Strapi makes the existing entries of each content type fit its spaces options, before it serves requests. These changes write to the database directly: they send no webhooks, no document events, and no audit log entries.
 
-### From central to per-space
+#### From central to per-space
 
 A central collection type that becomes per-space keeps its existing entries with no space. Entries with no space are *unassigned*: no space and no API token can read them, and only the Control center lists them.
 
@@ -120,23 +134,23 @@ To give them a space, set `moveEntriesTo`. Each start then moves the entries wit
 
 Without `moveEntriesTo`, each start logs a warning while unassigned entries remain.
 
-In development, when you switch a saved central collection type to per-space in the Content-type Builder, the **Assign existing documents to** field sets `moveEntriesTo` for you.
+In development mode, when you switch a saved central collection type to per-space in the Content-type Builder, the **Assign existing documents to** field sets `moveEntriesTo` for you.
 
 An entry stays unassigned when the target space already holds one of its unique values. The log names the entry, the field, the value, and the entry that holds it. Change the value, and the next start moves the entry.
 
 When an entry gets a space, Strapi deletes its links to entries and files that the new space cannot reach, and keeps the links to the same space and to central content.
 
-### From per-space to central
+#### From per-space to central
 
 A per-space type that becomes central removes the space of every entry, and each entry becomes visible read-only in every space. The change cannot be undone.
 
 The log lists each unique value now held by more than one entry. Publishing these entries fails until you change the values. In development, the Content-type Builder refuses the change while 2 spaces hold the same unique value.
 
-### Per-space single types
+#### Per-space single types
 
 A per-space single type belongs to the one space listed in its `availableIn`. Each start moves every entry of the type that is not in that space to that space, for example after a change from central, or from one space to another.
 
-### Removing a space from a content type
+#### Removing a space from a content type
 
 Removing a space from the `availableIn` list of a per-space collection type deletes the entries of the type in that space, at the next start, in every environment:
 
@@ -146,7 +160,7 @@ Deleted 12 documents of api::article.article in spain: spain is no longer in its
 
 The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder asks you to confirm the removal with the **Remove and delete** button.
 
-## Deleting a space
+### Deleting a space
 
 To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in development. The next start takes the space out of the list of spaces and logs:
 
@@ -172,17 +186,11 @@ The deletion only runs in a server that Strapi starts (`strapi start`, `strapi d
 `strapi build` does not clean the `dist` folder, so a removed space file can stay in `dist/src/spaces`, and the space is not deleted. Strapi logs a warning at start: delete the `dist` folder, then build again.
 :::
 
-## Unique values
-
-In a per-space content type, a unique field is unique within each space: the `france` and `spain` spaces can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
-
-Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
-
 ## Troubleshooting
 
 The following situations come from a configuration change:
 
 - **Entries are listed as unassigned in the Control center.** A type became per-space without `moveEntriesTo`, the entries came from an import, or Strapi started once without the plugin. Set `moveEntriesTo` in the schema of the type: the next start moves them. For entries that keep no space because of a unique value, change the value.
-- **Strapi stops with `These content types have no mode, but some of their documents are in a space`.** A `mode` key was removed from a per-space type. Add `"mode": "per-space"` back, or set `"mode": "central"` to remove the spaces.
+- **Strapi stops with `These content types have no mode, but some of their documents are in a space`.** A `mode` property was removed from a per-space type. Add `"mode": "per-space"` back, or set `"mode": "central"` to remove the spaces.
 - **A deleted space is still there after a deploy.** Its file is still in `dist/src/spaces`. Delete the `dist` folder, then build again.
 - **Strapi stops when the database has spaces but `/src/spaces` is missing.** Restore the folder. To delete every space, keep the folder empty.
