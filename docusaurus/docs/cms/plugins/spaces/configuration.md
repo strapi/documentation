@@ -9,6 +9,7 @@ tags:
 - configuration
 - pluginOptions
 pagination_prev: cms/plugins/spaces
+pagination_next: cms/plugins/spaces/custom-code
 ---
 
 # Spaces configuration

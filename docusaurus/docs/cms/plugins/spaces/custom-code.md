@@ -2,6 +2,8 @@
 title: Spaces and custom code
 displayed_sidebar: cmsSidebar
 description: How the Spaces plugin scopes the Document Service, the Query Engine, middlewares, lifecycle hooks, and code that runs outside a request.
+pagination_prev: cms/plugins/spaces
+pagination_next: cms/plugins/spaces/configuration
 tags:
 - plugins
 - Enterprise feature
