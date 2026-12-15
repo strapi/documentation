@@ -86,4 +86,4 @@ To access the admin panel using a specific provider instead of logging in with a
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), SSO settings are project-wide and managed from the Control center. When a space is deleted, Strapi logs a warning if a role deleted with the space was the default role of SSO auto-registration.
+With the [Spaces plugin](/cms/plugins/spaces), SSO settings are project-wide and managed from the Control center. A user created by SSO auto-registration gets the default role in every place where that role is available. When a space is deleted, Strapi logs a warning if a role deleted with the space was the default role of SSO auto-registration.
