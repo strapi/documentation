@@ -95,20 +95,26 @@ The first start with the plugin rebuilds the unique indexes of your content type
 
 The license sets how many spaces the project can run. A Spaces license includes 1 space, and each additional space bought adds 1 more: a license with 2 additional spaces allows 3 spaces. The Control center does not count as a space. In development mode, *Settings > Spaces* refuses to create a space beyond this limit.
 
-When the license does not include Spaces, or when `/src/spaces` holds more space files than the license allows, Strapi still starts and logs the reason, but every space becomes read-only with the following limitations:
+When the project declares at least one space in `/src/spaces`, Strapi checks the license. The check fails when:
 
-- Reading content and deleting content keep working, and central content can still be managed.
-- Creating, editing, publishing, unpublishing, or discarding the draft of an entry of a space is refused, and so are uploading, replacing, and moving the files and folders of a space.
-- Giving a role, a user, or a Space token access to a space is refused. Deleting users, roles, and tokens keeps working.
-- Scheduling a release that holds an entry of a space, or changing its date, is refused. Removing the date keeps working.
-- Remote transfers to or from the project are refused. Local exports and imports keep working.
-- Strapi does not create, update, or delete spaces from the files of `/src/spaces` at start.
+- the license has expired,
+- there is no license, or the license does not include Spaces,
+- `/src/spaces` holds more space files than the license allows.
 
-Refused requests answer with a 403 error that gives the reason. Server code that runs outside a request, such as cron jobs, scheduled releases, and [`runInSpace()`](/cms/plugins/spaces/custom-code), can still write in spaces.
+When the check fails, Strapi still starts, but creating is turned off in the whole project, in every space and in the Control center:
 
-Strapi checks the license again every 12 hours. When the license becomes valid again, spaces can be edited again at the next request, with no restart. The next start applies the changes made to `/src/spaces` in the meantime.
+- Creating entries, including duplicating them, uploading files, and creating releases, review workflows, admin users, roles, API tokens, admin tokens, transfer tokens, and spaces are refused, in the admin panel and in the REST, GraphQL, and MCP APIs. Refused requests answer with a 403 error that gives the reason.
+- Reading, updating, publishing, unpublishing, and deleting keep working.
+- A banner at the top of every page of the admin panel explains why creating is turned off. The create buttons are hidden, and the **Create new space** button of *Settings > Spaces* is disabled.
+- Strapi still applies the files of `/src/spaces` at start, and server code that runs outside a request, such as cron jobs, can still create.
 
-To go back under the limit, add spaces to the license, or remove space files. Removing a space file deletes the space and all its content at the next start (see [Deleting a space](#deleting-a-space)).
+To fix the license check:
+
+- Update the license, by contacting Strapi Sales or Support.
+- Remove space files to go back under the limit. Removing a space file deletes the space and all its content at the next start (see [Deleting a space](#deleting-a-space)).
+- To go back to a single project, [uninstall the plugin or turn it off](#uninstallation).
+
+Restarting Strapi checks the license again right away. Without a restart, Strapi checks the license again every 12 hours, and creating is turned back on at the next request after a successful check.
 
 <!-- TODO: check this section against the released version of the license checks. -->
 

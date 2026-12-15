@@ -150,4 +150,4 @@ With the [Spaces plugin](/cms/plugins/spaces), an export, import, or transfer al
 
 The `strapi export`, `strapi import`, and `strapi transfer` commands never delete spaces: a space removed from the code is deleted at the next start of the server.
 
-Without a valid Spaces license, remote transfers to or from the project are refused. Local exports and imports keep working (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
+Without a valid Spaces license, transfer tokens cannot be created (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).

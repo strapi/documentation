@@ -116,7 +116,7 @@ Strapi does not start when:
 - a type has no `mode` but some of its entries are in a space,
 - the database has spaces but the project has no `/src/spaces` folder.
 
-A project with more space files than its license allows still starts, but every space is read-only (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
+A project with more space files than its license allows still starts, but creating is turned off in the whole project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
 
 An invalid space file also makes `strapi report` and `strapi ts:generate-types` exit with code 1.
 
