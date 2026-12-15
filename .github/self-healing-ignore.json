@@ -3184,6 +3184,31 @@
       "number": 28568,
       "reason": "Router: Example template fix: corrects seed script to publish articles. This is an internal example/template fix, not a documentation change.",
       "added": "2026-12-15"
+    },
+    {
+      "number": 29141,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3794",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29132,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3795",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29129,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3796",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29127,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3797",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29126,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3798",
+      "added": "2026-12-15"
     }
   ]
 }
