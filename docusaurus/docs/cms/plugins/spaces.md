@@ -117,9 +117,11 @@ Configuring Spaces consists of 2 things: declaring the spaces of the project, an
 
 Each content type has one of the following modes:
 
-- A **central** content type has one set of entries, managed from the Control center and read-only in every space. Content types are central by default.
-- A **per-space** collection type gives each space its own set of entries. The type exists in the spaces that it is available in: every space, or a list of spaces. A "Blog post" type available in 3 spaces holds 3 separate sets of posts.
-- A **per-space** single type belongs to exactly one space. One single type cannot hold a different entry for each space: to give each space its own footer, for example, create one single type per space, or a per-space collection type with one entry per space.
+| Mode | Applies to | Description |
+|---|---|---|
+| Central | Collection types and single types | The content type has one set of entries, managed from the Control center and read-only in every space. Content types are central by default. |
+| Per-space | Collection types | Each space gets its own set of entries. The type exists in the spaces that it is available in: every space, or a list of spaces. A "Blog post" type available in 3 spaces holds 3 separate sets of posts. |
+| Per-space | Single types | The single type belongs to exactly one space. One single type cannot hold a different entry for each space: to give each space its own footer, for example, create one single type per space, or a per-space collection type with one entry per space. |
 
 Components have no space: a component belongs to the entry that holds it.
 
