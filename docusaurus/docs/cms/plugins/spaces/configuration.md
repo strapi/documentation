@@ -38,14 +38,14 @@ Each space has one file in `/src/spaces`, named after its slug:
 }
 ```
 
-| Key | Type | Required | Description |
+| Property | Type | Description | Required |
 |---|---|---|---|
-| `slug` | String | Yes | Identity of the space, used in the admin panel URLs, in the `?space=` parameter, and in the schemas. Must equal the file name: `spain.json` holds `"slug": "spain"`. Cannot change. |
-| `name` | String | Yes | Display name of the space, up to 255 characters. Can change at any time. |
-| `description` | String | No | Description of the space. Can change at any time. |
-| `initials` | String | No | 1 or 2 letters or digits shown in the space switcher. Built from the name by default. |
-| `color` | String | No | Color of the space in the admin panel. One of `slate` (default), `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. |
-| `tintNavigation` | Boolean | No | Tints the main navigation with the color of the space. Default: `false`. |
+| `slug` | String | Identity of the space, used in the admin panel URLs, in the `?space=` parameter, and in the schemas. Must equal the file name: `spain.json` holds `"slug": "spain"`. Cannot change. | Yes |
+| `name` | String | Display name of the space, up to 255 characters. Can change at any time. | Yes |
+| `description` | String | Description of the space. Can change at any time. | No |
+| `initials` | String | 1 or 2 letters or digits shown in the space switcher. Built from the name by default. | No |
+| `color` | String | Color of the space in the admin panel. One of `slate` (default), `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. | No |
+| `tintNavigation` | Boolean | Tints the main navigation with the color of the space. Default: `false`. | No |
 
 <!-- TODO: document turning plugins off in a space once available. -->
 
@@ -71,11 +71,11 @@ A content type sets its spaces options under `pluginOptions.spaces` in its `sche
 }
 ```
 
-| Option | Type | Required | Description |
+| Property | Type | Description | Required |
 |---|---|---|---|
-| `mode` | String | No | `"per-space"` or `"central"`. A type with no `mode` is central. |
-| `availableIn` | String or array of strings | For per-space types | The spaces that hold entries of the type: `"*"` for every space, including spaces added later, or a list of slugs. A per-space single type lists exactly one space. Ignored on a central type, with a warning. |
-| `moveEntriesTo` | String | No | Per-space collection types only. The space that receives, at each start, the entries of the type that have no space. Must be listed in `availableIn`, or `availableIn` must be `"*"`. |
+| `mode` | String | `"per-space"` or `"central"`. A type with no `mode` is central. | No |
+| `availableIn` | String or array of strings | The spaces that hold entries of the type: `"*"` for every space, including spaces added later, or a list of slugs. A per-space single type lists exactly one space. Ignored on a central type, with a warning. | For per-space types |
+| `moveEntriesTo` | String | Per-space collection types only. The space that receives, at each start, the entries of the type that have no space. Must be listed in `availableIn`, or `availableIn` must be `"*"`. | No |
 
 Only the content types of your application (`api::` content types) can be per-space. Plugin content types, such as the Users & Permissions User type, are always central.
 
