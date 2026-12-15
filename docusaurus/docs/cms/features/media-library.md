@@ -1394,12 +1394,37 @@ The dotfiles are not exposed. It means that every file name that starts with `.`
 
 With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a space or is central:
 
-- A file or folder belongs to the space of its top-level folder. Moving a folder moves everything it contains.
+- A file or folder belongs to the space of the top-level folder that holds the file or folder.
 - Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
-- A space can use central files in its entries, but cannot upload into a central folder, or move, replace, or delete central files and folders.
+- A space can use central files in the entries of the space. A space cannot upload files, create folders, or move files and folders into a central folder, and cannot move, replace, or delete central files and folders.
 
-Folder names are unique across the project, not per space.
+Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
 
-Moving a file to another space is refused when an entry that uses the file cannot reach it from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
+Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home keeps the space of each item.
+
+Moving files or folders to another space is refused when an entry that uses a moved file, including a file inside a moved folder, cannot reach the file from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
+
+In the Control center, the table view of the Media Library adds a **Space** column after the name. The column shows **Central** for a central file or folder, or the name of the space that holds the file or folder. The toolbar also adds a space filter, set to **All spaces** by default, that lists **Central** and every space. The column and the filter are not displayed in a space.
+
+<ThemedImage
+  alt="Space column and space filter in the Media Library table view of the Control center"
+  sources={{
+    light: '/img/assets/spaces/ml-control-center-table.png',
+    dark: '/img/assets/spaces/ml-control-center-table_DARK.png',
+  }}
+/>
+
+In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read the reason:
+
+- for a file: *Central asset, usable in [space name] entries. It can only be edited from the Control center.*
+- for a folder: *This folder is central. Folders and uploads are managed from the Control center.*
+
+<ThemedImage
+  alt="Lock icon on a central file in the Media Library of a space"
+  sources={{
+    light: '/img/assets/spaces/ml-central-asset-in-space.png',
+    dark: '/img/assets/spaces/ml-central-asset-in-space_DARK.png',
+  }}
+/>
 
 The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: document choosing the space of a file or folder (upload, folder settings, asset details) once available, and confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
