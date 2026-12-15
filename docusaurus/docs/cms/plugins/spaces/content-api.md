@@ -30,25 +30,26 @@ The space of a Content API request comes from, in this order:
 
 | Request | Reads |
 |---|---|
-| Space token of `france` | The entries of `france` and the central entries |
-| Project-wide token, public request, or end user, with `?space=france` | The entries of `france` and the central entries |
+| Space token of a given space | The entries of the space and the central entries |
+| Project-wide token, public request, or end user, with `?space=space-slug` (e.g., `?space=france`) | The entries of the space and the central entries |
 | Project-wide token, public request, or end user, with no `space` parameter | The entries of every space and the central entries |
 
 A request never reads unassigned entries, that is the entries of a per-space type that have no space. Only the Control center of the admin panel lists them.
 
-The `space` parameter is the same on REST and GraphQL:
+The `space` parameter is the same on REST and GraphQL and its value should match the space's `slug`:
 
 <Tabs groupId="rest-graphql">
 <TabItem value="rest" label="REST">
 
-```bash
+<!-- I know graphql is not the proper langage declaration for request examples on this page, but at least it gives proper syntax coloring; docusaurus does not seem to support http, it currently returns an error even if added to themeConfig.prism.additionalLanguages in docusaurus.config.js -->
+```graphql
 GET /api/articles?space=france
 ```
 
 </TabItem>
 <TabItem value="graphql" label="GraphQL">
 
-```bash
+```graphql
 POST /graphql?space=france
 ```
 
@@ -65,7 +66,7 @@ Admin requests use other rules: the admin panel sends the space of each browser 
 
 Without the `space` parameter, sorting and pagination run on the entries of every space as one list. Each entry keeps its locale: `space` and `locale` are independent parameters, and a request with no `locale` returns the default locale of the project.
 
-```bash
+```graphql
 GET /api/articles?space=france&locale=fr
 ```
 
@@ -108,7 +109,7 @@ A create runs in the space of the request, and every other write runs in the spa
 - A Project-wide token, a public request, or an end user creates an entry of a per-space type only with the `space` parameter. Without it, the request answers 400.
 - Central entries are created without the `space` parameter.
 
-```bash
+```graphql
 POST /api/articles?space=france
 ```
 
@@ -116,7 +117,7 @@ POST /api/articles?space=france
 
 An update, a publish, or a delete needs no `space` parameter: it runs in the space of the entry.
 
-A Space token cannot change a central entry (403). An entry of another space answers 404, as if it did not exist, so that a token cannot tell whether an entry exists in another space.
+A Space token cannot change a central entry; this will return a 403 error. An entry of another space answers 404, as if it did not exist, so that a token cannot tell whether an entry exists in another space.
 
 On GraphQL, the same refusals come back in the `errors` list of a response with HTTP status 200, as other GraphQL errors do.
 
