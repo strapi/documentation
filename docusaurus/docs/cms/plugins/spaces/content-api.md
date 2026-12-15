@@ -138,14 +138,14 @@ A Space token can read the roles, permissions, and end users of Users & Permissi
 
 The error code is in `error.details.code` of the response.
 
-| Request | Status | Code |
+| Error code | Status | Request |
 |---|---|---|
-| `space` names an unknown slug, a reserved slug such as `control` or `*`, an empty value, or is sent more than once | 400 | `SPACES_UNKNOWN_SPACE` |
-| `space` names a space that is being deleted | 400 | `SPACES_SPACE_BEING_DELETED` |
-| A Space token sends `space` with another slug | 403 | `SPACES_TOKEN_OF_ANOTHER_SPACE` |
-| A Space token of a space that is being deleted | 401 | `SPACES_TOKEN_SPACE_DELETED` |
-| A token with no Spaces kind | 403 | `SPACES_TOKEN_WITHOUT_SPACE` |
-| A create of a per-space entry with no space | 400 | `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` |
-| A create of a per-space type in a space it is not available in | 403 | `SPACES_TYPE_NOT_IN_SPACE` |
-| A write that links an entry the space cannot reach | 400 | `SPACES_RELATION_NOT_FOUND` |
-| A Space token writes Users & Permissions roles, permissions, or end users | 403 | `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` |
+| `SPACES_UNKNOWN_SPACE` | 400 | `space` names an unknown slug, a reserved slug such as `control` or `*`, an empty value, or is sent more than once |
+| `SPACES_SPACE_BEING_DELETED` | 400 | `space` names a space that is being deleted |
+| `SPACES_TOKEN_OF_ANOTHER_SPACE` | 403 | A Space token sends `space` with another slug |
+| `SPACES_TOKEN_SPACE_DELETED` | 401 | A Space token of a space that is being deleted |
+| `SPACES_TOKEN_WITHOUT_SPACE` | 403 | A token with no Spaces kind |
+| `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` | 400 | A create of a per-space entry with no space |
+| `SPACES_TYPE_NOT_IN_SPACE` | 403 | A create of a per-space type in a space it is not available in |
+| `SPACES_RELATION_NOT_FOUND` | 400 | A write that links an entry the space cannot reach |
+| `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` | 403 | A Space token writes Users & Permissions roles, permissions, or end users |
