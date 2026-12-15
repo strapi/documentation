@@ -60,8 +60,8 @@ module.exports = {
         .plugin('spaces')
         .service('request-space')
         .runInSpace('france', async () => {
-          // Reads the entries of france and the central entries,
-          // and creates in france
+          // Reads the entries of the 'france' space and the central entries,
+          // and creates in the 'france' space
           await strapi.documents('api::highlight.highlight').create({
             data: { title: 'Weekly highlight' },
           });
