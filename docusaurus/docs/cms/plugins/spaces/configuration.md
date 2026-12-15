@@ -120,6 +120,8 @@ To give them a space, set `moveEntriesTo`. Each start then moves the entries wit
 
 Without `moveEntriesTo`, each start logs a warning while unassigned entries remain.
 
+In development, when you switch a saved central collection type to per-space in the Content-type Builder, the **Assign existing documents to** field sets `moveEntriesTo` for you.
+
 An entry stays unassigned when the target space already holds one of its unique values. The log names the entry, the field, the value, and the entry that holds it. Change the value, and the next start moves the entry.
 
 When an entry gets a space, Strapi deletes its links to entries and files that the new space cannot reach, and keeps the links to the same space and to central content.
@@ -142,7 +144,7 @@ Removing a space from the `availableIn` list of a per-space collection type dele
 Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
 ```
 
-The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder asks you to confirm and shows the number of entries that the change deletes.
+The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder asks you to confirm the removal with the **Remove and delete** button.
 
 ## Deleting a space
 
