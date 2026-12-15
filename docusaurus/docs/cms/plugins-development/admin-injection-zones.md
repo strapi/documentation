@@ -40,7 +40,7 @@ Injection zones are defined in the [`register`](/cms/plugins-development/admin-p
 
 ## Predefined injection zones
 
-Strapi's Content Manager provides predefined injection zones that plugins can use:
+Strapi's Content Manager and the `content-releases` plugin provide predefined injection zones that plugins can use:
 
 | View | Injection zone | Location |
 |---|---|---|
@@ -51,8 +51,10 @@ Strapi's Content Manager provides predefined injection zones that plugins can us
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
+| [Release details page](/cms/features/releases) | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
+| [Release details page](/cms/features/releases) | `releaseDetailsView.status` | Next to the release's status badge |
 
-The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
+The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals. The `releaseDetailsView.*` zones exist only when the Releases feature is enabled, and both receive the release as a `release` prop.
 
 :::caution
 The `editView.informations` zone exists in the Content Manager source code but is considered internal. For third-party plugins, `editView.right-links` is the most stable and officially recommended Edit view extension point. Use `editView.informations` only when you specifically need the information panel area and accept potential UI changes between versions.
@@ -183,6 +185,55 @@ export default {
 
 </TabItem>
 </Tabs>
+
+### Injecting into content-releases zones
+
+The `content-releases` plugin is registered only when the Releases feature is enabled, so check that it exists before injecting a component into one of its zones:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="admin/src/index.js"
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+A component injected into `releaseDetailsView.informations` or `releaseDetailsView.status` returns `null` to show nothing for a given release.
 
 ## Custom injection zones
 

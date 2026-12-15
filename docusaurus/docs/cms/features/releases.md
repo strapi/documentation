@@ -300,8 +300,9 @@ An entry deleted after the release was published is displayed as *Deleted entry*
 To see why an entry was skipped:
 
 1. Click **Skipped** in the _Status_ column of the entry. A side panel displays the reasons captured when the release was published.
-2. (_optional_) Click **Previous** or **Next** to browse the other skipped entries.
-3. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
+2. (_optional_) Click **Previous** to go to the previous skipped entry.
+3. (_optional_) Click **Next** to go to the next skipped entry.
+4. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
 
 When a release is published or ends as `Failed`, Strapi also sends the [`releases.publish` webhook](/cms/backend-customization/webhooks#releases-publish), which includes the release status and the number of published, unpublished, and skipped entries.
 
@@ -322,7 +323,7 @@ A release cannot be published twice. To publish the entries skipped by a `Partia
 
 1. Open the `Partial` or `Failed` release.
 2. Click the **Create release from skipped** button in the top right corner of the admin panel. A side panel lists the entries carried over to the new release, with their publish or unpublish action.
-3. (_optional_) Click <Icon name="trash" /> next to an entry to leave it out of the new release. The last remaining entry cannot be removed.
+3. (_optional_) Click <Icon name="trash" /> next to an entry, other than the last remaining one, to leave it out of the new release.
 4. (_optional_) Change the *Release name*. By default, the name is the name of the original release followed by "- skipped entries".
 5. Define when the release is published:
    - To schedule the release, select the date, time, and timezone for publication.
@@ -375,6 +376,18 @@ With both *Scheduled date* options, releases without a release date are listed l
     dark: '/img/assets/releases/release-list_DARK.png',
   }}
 />
+
+### Extending releases with plugins {#extending-releases-with-plugins}
+
+An installed plugin can add information to a release or restrict what can be done with it and its entries. These additions only appear when a plugin adds them: without one, releases work as described in the rest of this page.
+
+A plugin can:
+
+- Make a release read-only, with a reason shown above the entries. Editing, deleting, and publishing the release are then unavailable, but entries can still be added, removed, or changed.
+- Make individual entries of a release read-only, with a reason shown when hovering over a lock icon next to the entry's name. A read-only entry has no **Remove from release** button, and its publish or unpublish choice cannot be changed.
+- Display information above the entries, and next to the release's status badge.
+- Add an option to the **Group by** list, with its own header above each group of entries.
+- Group the releases listed by the **Add to release** action, with a help message below the list.
 
 ### Audit logging of release actions
 
