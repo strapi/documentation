@@ -83,6 +83,10 @@ The GraphQL API does not support media upload. Use the [REST API `POST /api/uplo
 The GraphQL API exposes documents using only the `documentId` field. The previous numeric `id` is no longer available here, although it is still returned by the REST API for backward compatibility (see [breaking change](/cms/migration/v4-to-v5/breaking-changes/use-document-id) for details).
 :::
 
+:::strapi Spaces
+With the [Spaces plugin](/cms/plugins/spaces), each GraphQL request runs in one space or in every space, depending on its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
+:::
+
 ## Queries
 
 Queries in GraphQL are used to fetch data without modifying it.
