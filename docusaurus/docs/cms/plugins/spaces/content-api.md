@@ -61,7 +61,15 @@ A per-space type only exists in the spaces listed in its `availableIn`. In anoth
 Admin requests use other rules: the admin panel sends the space of each browser tab in a header. Admin tokens, and the [Strapi MCP server](/cms/features/strapi-mcp-server) that uses them, always run in the Control center and see every space.
 :::
 
-## The space of an entry
+## Reading content
+
+Without the `space` parameter, sorting and pagination run on the entries of every space as one list. Each entry keeps its locale: `space` and `locale` are independent parameters, and a request with no `locale` returns the default locale of the project.
+
+```bash
+GET /api/articles?space=france&locale=fr
+```
+
+### Identifying the space of an entry
 
 Each entry in a REST or GraphQL response has a read-only `strapiSpace` key: the slug of its space, or `null` for a central entry. Populated relations have it too.
 
@@ -86,17 +94,13 @@ Each entry in a REST or GraphQL response has a read-only `strapiSpace` key: the 
 
 `strapiSpace` cannot be filtered, sorted, populated, or written: these answer 400. To read one space, use the `space` parameter.
 
-## Reading content
-
-Without the `space` parameter, sorting and pagination run on the entries of every space as one list. Each entry keeps its locale: `space` and `locale` are independent parameters, and a request with no `locale` returns the default locale of the project.
-
-```bash
-GET /api/articles?space=france&locale=fr
-```
+### Populating relations
 
 Relations follow the same rules as the entries. A populated relation only returns the entries that the request can read: an entry of another space is left out, and is never returned as an id.
 
 ## Writing content
+
+A create runs in the space of the request, and every other write runs in the space of the entry. A write can only link the entries that the space can reach.
 
 ### Creating entries
 
@@ -116,11 +120,11 @@ A Space token cannot change a central entry (403). An entry of another space ans
 
 On GraphQL, the same refusals come back in the `errors` list of a response with HTTP status 200, as other GraphQL errors do.
 
-### Links between entries
+### Linking entries
 
 An entry of a space can link to the entries of its own space and to central entries. A central entry can only link to central entries and central files. A write that sets another link answers 400.
 
-## Public and authenticated requests
+## Securing public and authenticated requests {#public-and-authenticated-requests}
 
 The Public and Authenticated roles of the [Users & Permissions feature](/cms/features/users-permissions) belong to the whole project. A public request, or a request from a logged-in end user, reads every space by default, like a Project-wide token.
 
@@ -130,7 +134,7 @@ An end user who signs up on the website of one space gets the rights of the Auth
 
 A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change them: a change could open every space. Send sign-up, login, and password reset requests with no token, and use a Project-wide token for the other writes.
 
-## Errors
+## Handling errors
 
 The error code is in `error.details.code` of the response.
 
