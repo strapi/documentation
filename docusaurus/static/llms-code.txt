@@ -42454,7 +42454,7 @@ module.exports = ({ env }) => ({
 Source: https://docs.strapi.io/cms/plugins/spaces/configuration
 
 ## Space files
-Description: Each space has one file in /src/spaces, named after its slug:
+Description: Each space has one file in /src/spaces, named after its slug, as in the following example:
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#space-files)
 
 Language: JSON
@@ -42473,7 +42473,7 @@ File path: /src/spaces/spain.json
 
 
 ## Spaces options of content types
-Description: A content type sets its spaces options under pluginOptions.spaces in its schema.json file:
+Description: A content type sets its spaces options under pluginOptions.spaces in its schema.json file, as in the following example:
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#spaces-options-of-content-types)
 
 Language: JSON
@@ -42517,7 +42517,7 @@ Deleted 12 documents of api::article.article in spain: spain is no longer in its
 
 
 ## Deleting a space
-Description: To delete a space, remove its file from /src/spaces, or delete the space from Settings > Spaces in development.
+Description: To delete a space, remove its file from /src/spaces, or delete the space from Settings > Spaces in the admin panel while in development mode (see deleting a space).
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#deleting-a-space)
 
 Language: JavaScript
@@ -42605,9 +42605,9 @@ POST /api/articles?space=france
 # Spaces and custom code
 Source: https://docs.strapi.io/cms/plugins/spaces/custom-code
 
-## Running code in one space
+## Code that runs outside a request
 Description: To run code in one space, wrap it in runInSpace():
-(Source: https://docs.strapi.io/cms/plugins/spaces/custom-code#running-code-in-one-space)
+(Source: https://docs.strapi.io/cms/plugins/spaces/custom-code#code-that-runs-outside-a-request)
 
 Language: JavaScript
 File path: /config/cron-tasks.js

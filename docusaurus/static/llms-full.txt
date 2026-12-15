@@ -34721,9 +34721,13 @@ Token names are unique across the project: a space cannot use the name of a toke
 
 In a space, the token form has no **Spaces** section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
 
-In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space.
+In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space:
 
-The [Spaces and the Content API](/cms/plugins/spaces/content-api) page describes how each kind of token reads and writes content.
+Websites usually read their content with a Space token, so that their API calls only return the content of their space and the central content. Integrations that aggregate the content of several spaces use a Project-wide token. The [API Tokens](/cms/features/api-tokens#working-with-spaces) page shows where to choose the kind of a token. The [Content API](/cms/plugins/spaces/content-api) page describes how each token reads and writes content.
+
+The Spaces and the Content API page describes how each kind of token reads and writes content:
+
+- [Spaces and the Content API](/cms/plugins/spaces/content-api): Space tokens, Project-wide tokens, the space parameter, and errors.
 
 
 
@@ -59381,13 +59385,14 @@ When a user holds roles in several places, the space switcher at the bottom of t
 
 In a space, the admin panel only shows what belongs to that space:
 
-- The [Content Manager](/cms/features/content-manager) lists the per-space types available in the space and the central types. Central entries are read-only.
-- The [Media Library](/cms/features/media-library) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
+- The Content-type Builder is read-only.
+- The [Content Manager](/cms/features/content-manager#working-with-spaces) lists the per-space types available in the space and the central types. Central entries are read-only.
+- The [Media Library](/cms/features/media-library#working-with-spaces) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
 - The Settings only show *Overview*, *Roles*, *Users*, and *API Tokens*, limited to the space. The Review Workflows and Releases settings are visible but read-only.
-- The [Content-type Builder](/cms/features/content-type-builder) is read-only.
 
 ### Managing content from the Control center
 
+<!-- TODO: add Control Center screenshot -->
 The Control center sees and manages the content of every space and the central content. From the Control center, users with the right permissions can:
 
 - create, edit, and publish central entries,
@@ -59409,30 +59414,6 @@ Role names are unique across the project: a space cannot create a role with the 
 :::caution
 A user who no longer holds any role in any place is deleted. This happens when a space is deleted, when a role loses its last place, or when a space removes a user whose only place is that space. Super admins are never deleted. Strapi follows the same rule without Spaces: a role cannot be deleted while a user holds it, so no user is ever left without a role.
 :::
-
-### Creating API tokens
-
-Each API token is either a Space token or a Project-wide token, and its kind never changes:
-
-- A token created in a space is a Space token of that space.
-- A token created in the Control center can be a Space token of any space, or a Project-wide token.
-
-Websites usually read their content with a Space token, so that their API calls only return the content of their space and the central content. Integrations that aggregate the content of several spaces use a Project-wide token. The [API Tokens](/cms/features/api-tokens#working-with-spaces) page shows where to choose the kind of a token. The [Content API](/cms/plugins/spaces/content-api) page describes how each token reads and writes content.
-
-### Deleting a space
-
-To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
-
-:::warning
-A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
-:::
-
-### Usage with APIs
-
-The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine:
-
-- [Spaces and the Content API](/cms/plugins/spaces/content-api): Space tokens, Project-wide tokens, the space parameter, and errors.
-- [Spaces and custom code](/cms/plugins/spaces/custom-code): The space filter in the Document Service and Query Engine, and runInSpace().
 
 ### Using Spaces with other features
 
@@ -59458,6 +59439,27 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Single Sign-On (SSO)](/cms/features/sso#working-with-spaces) | SSO settings are project-wide and managed from the Control center. |
 | [Users & Permissions](/cms/features/users-permissions#working-with-spaces) | End users and their roles belong to the whole project: public and authenticated requests read every space by default. |
 
+### Usage with APIs
+
+The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine. Click any of the following cards to read more details:
+
+- [Spaces and the Content API](/cms/plugins/spaces/content-api): Space tokens, Project-wide tokens, the space parameter, and errors.
+- [Spaces and custom code](/cms/plugins/spaces/custom-code): The space filter in the Document Service and Query Engine, and runInSpace().
+
+### Importing and transferring data
+
+The [`strapi import` and `strapi transfer`](/cms/features/data-management#working-with-spaces) commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves it to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
+
+<!-- TODO: document how a transfer behaves between projects with different space files once decided. -->
+
+### Deleting a space
+
+To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
+
+:::warning
+A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
+:::
+
 ## Uninstallation
 
 Uninstalling the plugin, or turning it off, merges every space back into one project:
@@ -59466,7 +59468,9 @@ Uninstalling the plugin, or turning it off, merges every space back into one pro
 - Each role that a user held in any place applies to that user across the whole project.
 - Space tokens are no longer limited to a space, and read the content of every space.
 
+:::warning
 The space of each entry cannot be restored, except from a backup. Reinstalling the plugin later leaves every entry of a per-space type without a space.
+:::
 
 To uninstall the plugin:
 
@@ -59498,7 +59502,7 @@ The configuration of Spaces is split between 2 kinds of files: one file per spac
 
 ### Space files
 
-Each space has one file in `/src/spaces`, named after its slug:
+Each space has one file in `/src/spaces`, named after its slug, as in the following example:
 
 ```json title="/src/spaces/spain.json"
 {
@@ -59510,6 +59514,8 @@ Each space has one file in `/src/spaces`, named after its slug:
   "tintNavigation": true
 }
 ```
+
+Each `/src/spaces/[space-name].json` configuration file can include the following properties:
 
 | Property | Type | Description | Required |
 |---|---|---|---|
@@ -59530,7 +59536,7 @@ A wrong branding value (`initials`, `color`, `tintNavigation`) does not stop the
 
 ### Spaces options of content types
 
-A content type sets its spaces options under `pluginOptions.spaces` in its `schema.json` file:
+A content type sets its spaces options under `pluginOptions.spaces` in its `schema.json` file, as in the following example:
 
 ```json title="/src/api/article/content-types/article/schema.json"
 {
@@ -59544,6 +59550,8 @@ A content type sets its spaces options under `pluginOptions.spaces` in its `sche
 }
 ```
 
+The `spaces` object can accept the following properties:
+
 | Property | Type | Description | Required |
 |---|---|---|---|
 | `mode` | String | `"per-space"` or `"central"`. A type with no `mode` is central. | No |
@@ -59556,7 +59564,7 @@ A component has no spaces options: its data belongs to the entry that holds it.
 
 #### Unique values in per-space content types
 
-In a per-space content type, a unique field is unique within each space: for instance, a `france` and `spain` space can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
+In a per-space content type, a unique field is unique within each space: for instance, the `france` and `spain` spaces can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
 
 Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
 
@@ -59566,7 +59574,7 @@ At each start, before serving requests, Strapi checks the configuration files, t
 
 ### Checking the configuration
 
-At each start, before it writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
+At each start, before Strapi writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
 
 Strapi does not start when:
 
@@ -59631,7 +59639,7 @@ The entries are hidden as soon as the new schema starts, and the deletion runs i
 
 ### Deleting a space
 
-To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in development. The next start takes the space out of the list of spaces and logs:
+To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in the admin panel while in development mode (see [deleting a space](/cms/plugins/spaces#deleting-a-space)). The next start takes the space out of the list of spaces and logs:
 
 ```
 Deleting space spain: its file is gone
@@ -59802,7 +59810,7 @@ The Spaces plugin filters the database queries of Strapi by space, so the Docume
 
 The [Spaces plugin](/cms/plugins/spaces) applies its space filter in the database layer of Strapi. Your controllers, services, policies, and lifecycle hooks do not need to pass a space: they inherit the space of the request that runs them.
 
-## What the space filter covers
+## Queries filtered by space
 
 The space filter applies to every query that goes through the APIs of Strapi:
 
@@ -59817,11 +59825,15 @@ The space filter does not apply to:
 - Query Engine reads of a component model: components have no space, so the read returns the components of every space,
 - the tables that a plugin creates and queries on its own.
 
-Code that a request starts keeps the space of that request, also after the response: event hub listeners, webhooks, and timers such as a `setTimeout()` set in a lifecycle hook.
+## Code that runs in a request
 
-## Running code in one space
+Controllers, services, policies, route middlewares, and lifecycle hooks run in the space of the request that calls them. Code that a request starts keeps the space of that request, also after the response: event hub listeners, webhooks, and timers such as a `setTimeout()` set in a lifecycle hook.
 
-Code that runs outside a request, such as the `bootstrap()` function, a cron job, or a script, reads and writes every space. A Document Service create of a per-space type with no space throws an error there.
+A global middleware, declared in `/config/middlewares`, runs before the router and before Strapi checks the API token. A global middleware does not know the space of the token yet: there, the request reads every space. Read content in a route middleware, a policy, or a controller instead, where the space of the request is known.
+
+## Code that runs outside a request
+
+Code that has no request, such as the `bootstrap()` function, a cron job, or a script, reads and writes every space. A Document Service create of a per-space type with no space throws an error there.
 
 To run code in one space, wrap it in `runInSpace()`:
 
@@ -59867,16 +59879,6 @@ module.exports = {
 <!-- TODO: check the return value and the TypeScript type of `runInSpace()`. -->
 
 Outside `runInSpace()`, an update, publish, or delete of a per-space entry runs in the space of that entry.
-
-## Middlewares and policies
-
-A global middleware, declared in `/config/middlewares`, runs before the router and before Strapi checks the API token. It does not know the space of the token yet: there, the request reads every space. Read content in a route middleware, a policy, or a controller instead, where the space of the request is known.
-
-## Data import and transfer
-
-The `strapi import` and `strapi transfer` commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves it to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
-
-<!-- TODO: document how a transfer behaves between projects with different space files once decided. -->
 
 
 
