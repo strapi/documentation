@@ -92,7 +92,7 @@ The first start with the plugin rebuilds the unique indexes of your content type
 
 ### License and number of spaces
 
-The license sets how many spaces the project can run. A Spaces license includes 1 space, and each additional space bought adds 1 more: a license with 2 additional spaces allows 3 spaces. The Control center does not count as a space. In development, *Settings > Spaces* refuses to create a space beyond this limit.
+The license sets how many spaces the project can run. A Spaces license includes 1 space, and each additional space bought adds 1 more: a license with 2 additional spaces allows 3 spaces. The Control center does not count as a space. In development mode, *Settings > Spaces* refuses to create a space beyond this limit.
 
 When the license does not include Spaces, or when `/src/spaces` holds more space files than the license allows, Strapi still starts and logs the reason, but every space becomes read-only:
 
@@ -197,7 +197,7 @@ A content type sets its mode under `pluginOptions.spaces` in its `schema.json` f
 }
 ```
 
-In development, the **Content availability** setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) sets these options for you.
+In development mode, the **Content availability** setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) sets these options for you.
 
 Changing the mode of a type, or the spaces it is available in, changes its existing entries at the next start. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) before you deploy such a change.
 
