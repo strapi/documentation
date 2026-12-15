@@ -1,6 +1,7 @@
 ---
 title: Spaces plugin
 displayed_sidebar: cmsSidebar
+toc_max_heading_level: 4
 description: Split one Strapi project into spaces, one per brand, market, or site, each with its own content, team, media, and API tokens.
 tags:
 - plugins
