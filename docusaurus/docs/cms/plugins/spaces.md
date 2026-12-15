@@ -35,6 +35,18 @@ Spaces is a virtual separation inside one project: every space uses the same dat
 - The [new Media Library](/cms/features/media-library). <!-- TODO: confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
 :::
 
+The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentation pages use them with the following meaning below:
+
+| Concept | Description |
+|---|---|
+| Space | A part of the project that holds the content of one brand, market, or site. A space has its own content, members, media, and API tokens. Editors who work in a space only see that space and the central content. |
+| Control center | The layer above all spaces. It is not a space and holds no content of its own. From the Control center, administrators manage the central content, the content of every space, the users and roles, and the project settings. |
+| Central content | Content managed from the Control center and available read-only in every space, such as legal pages or a shared product catalog. |
+| Per-space content | Content owned by one space. Each space creates and manages its own entries, and never sees the entries of other spaces. |
+| Place | A space or the Control center. Roles are made available in places, and users hold roles in places. |
+| Space token | An API token bound to one space. It reads the content of its space and the central content, and writes only the content of its space. |
+| Project-wide token | An API token with no space. It reads the content of every space and the central content. |
+
 ## Installation
 
 The Spaces plugin installs from the Strapi package registry, like every [Enterprise plugin](/cms/plugins/installing-enterprise-plugins):
@@ -207,17 +219,7 @@ Turning the plugin off has the same effect as uninstalling it: the next start dr
 
 ## Usage
 
-The Spaces plugin adds a few concepts to a Strapi project. The Spaces pages use them with the meaning below.
 
-| Concept | Description |
-|---|---|
-| Space | A part of the project that holds the content of one brand, market, or site. A space has its own content, members, media, and API tokens. Editors who work in a space only see that space and the central content. |
-| Control center | The layer above all spaces. It is not a space and holds no content of its own. From the Control center, administrators manage the central content, the content of every space, the users and roles, and the project settings. |
-| Central content | Content managed from the Control center and available read-only in every space, such as legal pages or a shared product catalog. |
-| Per-space content | Content owned by one space. Each space creates and manages its own entries, and never sees the entries of other spaces. |
-| Place | A space or the Control center. Roles are made available in places, and users hold roles in places. |
-| Space token | An API token bound to one space. It reads the content of its space and the central content, and writes only the content of its space. |
-| Project-wide token | An API token with no space. It reads the content of every space and the central content. |
 
 All spaces share the content model, the components, the locales, the admin users, the roles, the review workflows, the webhooks, and the project settings. A schema change ships to every space at once.
 
