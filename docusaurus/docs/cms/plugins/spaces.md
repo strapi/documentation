@@ -114,7 +114,7 @@ To go back under the limit, add spaces to the license, or remove space files. Re
 
 ## Configuration
 
-Configuring Spaces consists of 2 things: declaring the spaces of the project, and setting the mode of each content type. Both are stored in the code of the project, like the content types, and a deployment applies them. In development mode, the admin panel writes these files for you.
+Configuring Spaces consists of 2 things: declaring the spaces of the project, and setting the mode of each content type. Both are stored in the code of the project, like the content types, and a deployment applies them. When spaces are created from *Settings > Spaces* or content types are edited in the Content-type Builder, in development mode, Strapi writes these files for you.
 
 Each content type has one of the following modes:
 
