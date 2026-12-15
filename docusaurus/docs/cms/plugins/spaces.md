@@ -246,7 +246,7 @@ In a space, the admin panel only shows what belongs to that space:
 
 - The [Content Manager](/cms/features/content-manager) lists the per-space types available in the space and the central types. Central entries are read-only.
 - The [Media Library](/cms/features/media-library) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
-- The Settings only show *Roles*, *Users*, and *API Tokens*, limited to the space. The Review Workflows and Releases settings are visible but read-only.
+- The Settings only show *Overview*, *Roles*, *Users*, and *API Tokens*, limited to the space. The Review Workflows and Releases settings are visible but read-only.
 - The [Content-type Builder](/cms/features/content-type-builder) is read-only.
 
 ### Managing content from the Control center
@@ -256,7 +256,7 @@ The Control center sees and manages the content of every space and the central c
 - create, edit, and publish central entries,
 - create an entry on behalf of a space, by choosing its space before saving it,
 - edit, publish, and delete the entries of every space,
-- upload central files, and choose whether a top-level folder is central or belongs to a space.
+- upload central files and create central folders.
 
 A file or folder belongs to the space of its top-level folder: everything inside a folder follows the folder.
 
