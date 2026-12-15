@@ -1398,6 +1398,8 @@ With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a
 - Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
 - A space can use central files in its entries, but cannot upload into a central folder, or move, replace, or delete central files and folders.
 
-Moving a file to another space is refused when an entry that uses the file cannot reach it from that space. The error names the file and the entry: remove the file from the entry first.
+Folder names are unique across the project, not per space.
+
+Moving a file to another space is refused when an entry that uses the file cannot reach it from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
 
 The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: document choosing the space of a file or folder (upload, folder settings, asset details) once available, and confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->

@@ -337,4 +337,6 @@ With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the pr
 - From a space, you can create roles available in that space only, and give users the roles available in the space. A role available in several places cannot be edited from a space.
 - Super Admin is available in every place.
 
-A user who no longer holds any role in any place is deleted. In a space, the permissions of the Settings tab that a space cannot use are refused, even for a Super Admin. <!-- TODO: add the UI labels and screenshots of the role form with the spaces of a role, and of the user invite with a role per space, once available. -->
+Role names are unique across the project: a space cannot create a role with the name of a role of another space.
+
+A user who no longer holds any role in any place is deleted, as Strapi never keeps a user without a role. In a space, the permissions of the Settings tab that a space cannot use are refused, even for a Super Admin. <!-- TODO: add the UI labels and screenshots of the role form with the spaces of a role, and of the user invite with a role per space, once available. -->

@@ -182,7 +182,7 @@ With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space 
   }}
 />
 
-The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
+Token names are unique across the project: a space cannot use the name of a token of another space, so do not put private information in token names. The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
 
 In the Control center, the list of API tokens shows the space of each token, and can be filtered by space.
 

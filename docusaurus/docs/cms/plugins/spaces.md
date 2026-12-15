@@ -31,7 +31,7 @@ Spaces is a virtual separation inside one project: every space uses the same dat
 :::prerequisites
 - A license for the CMS Enterprise plan.
 - The [Spaces add-on](https://strapi.io/contact-sales).
-- Strapi 5.65.0 or later.
+- Strapi 5.67.0 or later. <!-- TODO: confirm the minimum Strapi version at release. -->
 - The [new Media Library](/cms/features/media-library). <!-- TODO: confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
 :::
 
@@ -63,7 +63,9 @@ pnpm strapi enterprise install plugin-spaces
 </TabItem>
 </Tabs>
 
-<!-- TODO: test the install command with the Spaces plugin, and confirm Strapi Cloud support. -->
+The plugin works on self-hosted projects and on projects hosted on Strapi Cloud.
+
+<!-- TODO: document how a Strapi Cloud project gets access to the package registry, if it needs extra steps. -->
 
 Installing the plugin changes nothing for the existing project until you declare a space:
 
@@ -130,7 +132,7 @@ The form of a space edits its name, its description, and its branding: initials,
 The [Spaces configuration reference](/cms/plugins/spaces/configuration) lists every key and every validation rule.
 
 :::caution
-The slug is the identity of a space and cannot change. Renaming a space file is not a rename: the next start deletes the space with the old slug, and all its content, then creates a new, empty space.
+The slug is the identity of a space and cannot change. Changing the slug, in the `slug` key and in the file name, is not a rename: the next start deletes the space with the old slug, and all its content, then creates a new, empty space. Renaming only the file stops the start, because the slug must equal the file name.
 :::
 
 ### Setting the mode of a content type
@@ -208,6 +210,7 @@ The following limits apply in the current version of the plugin:
 
 - **Locales are project-wide.** Every space has every locale of the project. To limit a team to some locales, use the locale permissions of its roles.
 - **End users are project-wide.** One [Users & Permissions](/cms/features/users-permissions) account works on every website of the project, and the Public and Authenticated roles give the same rights in every space (see [Content API](/cms/plugins/spaces/content-api#public-and-authenticated-requests)).
+- **List view settings are project-wide.** The [list view configuration](/cms/features/content-manager#permanent--advanced-configuration) of a content type, set with **Configure the view** in the Content Manager, applies in every space.
 - **Media URLs are not isolated.** The public URL of a file works whatever its space. Spaces isolates media in the admin panel and in the APIs only.
 
 <!-- TODO: add the UI labels and screenshots of the role and user forms with spaces, of the space of files and folders, and of moving entries between spaces once available. -->
@@ -249,8 +252,10 @@ A role is created once for the project and made available in one or more places:
 - From the Control center, administrators choose the places of each role and invite users to several places at once.
 - From a space, administrators can create roles available in that space only, and invite users to the roles available in the space. A role available in several places is read-only in a space.
 
+Role names are unique across the project: a space cannot create a role with the name of a role of another space.
+
 :::caution
-A user who no longer holds any role in any place is deleted. This happens when a space is deleted, when a role loses its last place, or when a space removes a user whose only place is that space. Super admins are never deleted.
+A user who no longer holds any role in any place is deleted. This happens when a space is deleted, when a role loses its last place, or when a space removes a user whose only place is that space. Super admins are never deleted. Strapi follows the same rule without Spaces: a role cannot be deleted while a user holds it, so no user is ever left without a role.
 :::
 
 ### Creating API tokens

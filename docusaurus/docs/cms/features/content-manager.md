@@ -693,4 +693,6 @@ A space can read central entries but cannot create, edit, publish, or delete the
 
 In a per-space content-type, unique fields are unique within each space: 2 spaces can each hold an entry with the same unique value.
 
+The [permanent configuration](#permanent--advanced-configuration) of the list view of a content-type, set with **Configure the view**, is the same in every space and in the Control center.
+
 <!-- TODO: document moving entries to another space, one by one or in bulk, once available. -->
