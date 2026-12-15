@@ -331,6 +331,12 @@ The token of a REST or GraphQL request, and its `space` parameter, decide which 
 <CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
 </CustomDocCardsWrapper>
 
+### Importing and transferring data
+
+The [`strapi import` and `strapi transfer`](/cms/features/data-management#working-with-spaces) commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves it to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
+
+<!-- TODO: document how a transfer behaves between projects with different space files once decided. -->
+
 ### Deleting a space
 
 To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.

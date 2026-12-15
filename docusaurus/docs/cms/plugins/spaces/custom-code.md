@@ -45,8 +45,6 @@ A global middleware, declared in `/config/middlewares`, runs before the router a
 
 Code that has no request, such as the `bootstrap()` function, a cron job, or a script, reads and writes every space. A Document Service create of a per-space type with no space throws an error there.
 
-### Running code in one space
-
 To run code in one space, wrap it in `runInSpace()`:
 
 <Tabs groupId="js-ts">
@@ -101,9 +99,3 @@ export default {
 <!-- TODO: check the return value and the TypeScript type of `runInSpace()`. -->
 
 Outside `runInSpace()`, an update, publish, or delete of a per-space entry runs in the space of that entry.
-
-### Importing and transferring data
-
-The `strapi import` and `strapi transfer` commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves it to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
-
-<!-- TODO: document how a transfer behaves between projects with different space files once decided. -->
