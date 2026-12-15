@@ -94,7 +94,7 @@ The first start with the plugin rebuilds the unique indexes of your content type
 
 The license sets how many spaces the project can run. A Spaces license includes 1 space, and each additional space bought adds 1 more: a license with 2 additional spaces allows 3 spaces. The Control center does not count as a space. In development mode, *Settings > Spaces* refuses to create a space beyond this limit.
 
-When the license does not include Spaces, or when `/src/spaces` holds more space files than the license allows, Strapi still starts and logs the reason, but every space becomes read-only:
+When the license does not include Spaces, or when `/src/spaces` holds more space files than the license allows, Strapi still starts and logs the reason, but every space becomes read-only with the following limitations:
 
 - Reading content and deleting content keep working, and central content can still be managed.
 - Creating, editing, publishing, unpublishing, or discarding the draft of an entry of a space is refused, and so are uploading, replacing, and moving the files and folders of a space.
@@ -113,17 +113,37 @@ To go back under the limit, add spaces to the license, or remove space files. Re
 
 ## Configuration
 
-Spaces are configured in code, like content types: developers declare the spaces and set the mode of each content type, and a deployment applies the changes. Administrators then manage members, roles, tokens, and media in the admin panel, in every environment.
+Spaces can be added and configured through the admin panel, and their declaration and configuration is stored in the code.
 
-<CustomDocCardsWrapper>
-<CustomDocCard icon="gear-fine" title="Spaces configuration" description="Space files, spaces options of content types, mode changes, and space deletion." link="/cms/plugins/spaces/configuration" />
-<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
-<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
-</CustomDocCardsWrapper>
+### Admin panel configuration
 
-### Declaring a space
+The <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page in the admin panel lists created spaces:
 
-Each space is declared in its own file, `/src/spaces/<slug>.json`:
+<ThemedImage
+  alt="Settings > Spaces page listing the spaces of the project"
+  sources={{
+    light: '/img/assets/spaces/settings-spaces-list.png',
+    dark: '/img/assets/spaces/settings-spaces-list_DARK.png',
+  }}
+/>
+
+New spaces can be created by clicking the <Icon name="plus" classes="ph ph-bold" /> **Create new space**. Spaces can be created in development mode; in every other environment, the <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page page is read-only.
+
+Use the form when creating a new space to edit its name, its description, and its branding: initials, color, and the option to tint the navigation with that color. The slug cannot change after the space is created.
+
+<ThemedImage
+  alt="Form of a space in Settings > Spaces"
+  sources={{
+    light: '/img/assets/spaces/settings-space-edit.png',
+    dark: '/img/assets/spaces/settings-space-edit_DARK.png',
+  }}
+/>
+
+### Code-based configuration
+
+Spaces can be configured in code, like content types: developers declare the spaces and set the mode of each content type, and a deployment applies the changes. At each start, Strapi creates a space for each new file and updates the existing spaces from their files. Administrators then manage members, roles, tokens, and media in the admin panel, in every environment.
+
+Each space is declared in its own file, `/src/spaces/<slug>.json`, as in the following example:
 
 ```json title="/src/spaces/spain.json"
 {
@@ -136,27 +156,15 @@ Each space is declared in its own file, `/src/spaces/<slug>.json`:
 }
 ```
 
-At each start, Strapi creates a space for each new file and updates the existing spaces from their files. In development, the *Settings > Spaces* page of the Control center writes these files for you: **Create new space** adds a file, and each save restarts Strapi. In every other environment, the page is read-only.
 
-<ThemedImage
-  alt="Settings > Spaces page listing the spaces of the project"
-  sources={{
-    light: '/img/assets/spaces/settings-spaces-list.png',
-    dark: '/img/assets/spaces/settings-spaces-list_DARK.png',
-  }}
-/>
 
-The form of a space edits its name, its description, and its branding: initials, color, and the option to tint the navigation with that color. The slug cannot change after the space is created.
+The Spaces configuration reference lists every key and every validation rule.
 
-<ThemedImage
-  alt="Form of a space in Settings > Spaces"
-  sources={{
-    light: '/img/assets/spaces/settings-space-edit.png',
-    dark: '/img/assets/spaces/settings-space-edit_DARK.png',
-  }}
-/>
-
-The [Spaces configuration reference](/cms/plugins/spaces/configuration) lists every key and every validation rule.
+<CustomDocCardsWrapper>
+<CustomDocCard icon="gear-fine" title="Spaces configuration" description="Space files, spaces options of content types, mode changes, and space deletion." link="/cms/plugins/spaces/configuration" />
+<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
+<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
+</CustomDocCardsWrapper>
 
 :::caution
 The slug is the identity of a space and cannot change. Changing the slug, in the `slug` key and in the file name, is not a rename: the next start deletes the space with the old slug, and all its content, then creates a new, empty space. Renaming only the file stops the start, because the slug must equal the file name.
