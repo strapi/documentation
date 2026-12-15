@@ -243,8 +243,6 @@ The Spaces configuration reference lists every key of a space file and of the `s
 
 ## Usage
 
-
-
 All spaces share the content model, the components, the locales, the admin users, the roles, the review workflows, the webhooks, and the project settings. A schema change ships to every space at once.
 
 The following limits apply in the current version of the plugin:
@@ -270,13 +268,14 @@ When a user holds roles in several places, the space switcher at the bottom of t
 
 In a space, the admin panel only shows what belongs to that space:
 
-- The [Content Manager](/cms/features/content-manager) lists the per-space types available in the space and the central types. Central entries are read-only.
-- The [Media Library](/cms/features/media-library) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
+- The Content-type Builder is read-only.
+- The [Content Manager](/cms/features/content-manager#working-with-spaces) lists the per-space types available in the space and the central types. Central entries are read-only.
+- The [Media Library](/cms/features/media-library#working-with-spaces) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
 - The Settings only show *Overview*, *Roles*, *Users*, and *API Tokens*, limited to the space. The Review Workflows and Releases settings are visible but read-only.
-- The [Content-type Builder](/cms/features/content-type-builder) is read-only.
 
 ### Managing content from the Control center
 
+<!-- TODO: add Control Center screenshot -->
 The Control center sees and manages the content of every space and the central content. From the Control center, users with the right permissions can:
 
 - create, edit, and publish central entries,
@@ -323,6 +322,23 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Single Sign-On (SSO)](/cms/features/sso#working-with-spaces) | SSO settings are project-wide and managed from the Control center. |
 | [Users & Permissions](/cms/features/users-permissions#working-with-spaces) | End users and their roles belong to the whole project: public and authenticated requests read every space by default. |
 
+### Usage with APIs
+
+The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine. Click any of the following cards to read more details:
+
+<CustomDocCardsWrapper>
+<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
+<CustomDocCard icon="code" title="Spaces and custom code" description="The space filter in the Document Service and Query Engine, and runInSpace()." link="/cms/plugins/spaces/custom-code" />
+</CustomDocCardsWrapper>
+
+### Deleting a space
+
+To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
+
+:::warning
+A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
+:::
+
 ## Uninstallation
 
 Uninstalling the plugin, or turning it off, merges every space back into one project:
@@ -331,7 +347,9 @@ Uninstalling the plugin, or turning it off, merges every space back into one pro
 - Each role that a user held in any place applies to that user across the whole project.
 - Space tokens are no longer limited to a space, and read the content of every space.
 
+:::warning
 The space of each entry cannot be restored, except from a backup. Reinstalling the plugin later leaves every entry of a per-space type without a space.
+:::
 
 To uninstall the plugin:
 
