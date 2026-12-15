@@ -87,7 +87,7 @@ A component has no spaces options: its data belongs to the entry that holds it.
 
 #### Unique values in per-space content types
 
-In a per-space content type, a unique field is unique within each space: for instance, a `france` and `spain` space can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
+In a per-space content type, a unique field is unique within each space: for instance, the `france` and `spain` spaces can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
 
 Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
 
