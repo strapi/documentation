@@ -219,12 +219,12 @@ Changing the mode of a type, or the spaces it is available in, changes its exist
 
 #### Turning the plugin off
 
-The plugin can be turned off in the plugins configuration file, like any plugin:
+The plugin can be turned off in the [plugins configuration file](/cms/configurations/plugins), like any plugin, by setting its `enabled` property to `false`, either directly or through an [environment variable](/cms/configurations/environment):
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
   spaces: {
-    enabled: env.bool('STRAPI_SPACES_ENABLED', true),
+    enabled: env.bool('STRAPI_SPACES_ENABLED', false),
   },
 });
 ```
