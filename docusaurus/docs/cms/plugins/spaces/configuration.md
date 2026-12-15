@@ -8,6 +8,7 @@ tags:
 - Spaces
 - configuration
 - pluginOptions
+pagination_prev: cms/plugins/spaces
 ---
 
 # Spaces configuration
@@ -29,7 +30,7 @@ The configuration of Spaces is split between 2 kinds of files: one file per spac
 
 ### Space files
 
-Each space has one file in `/src/spaces`, named after its slug:
+Each space has one file in `/src/spaces`, named after its slug, as in the following example:
 
 ```json title="/src/spaces/spain.json"
 {
@@ -41,6 +42,8 @@ Each space has one file in `/src/spaces`, named after its slug:
   "tintNavigation": true
 }
 ```
+
+Each `/src/spaces/[space-name].json` configuration file can include the following properties:
 
 | Property | Type | Description | Required |
 |---|---|---|---|
@@ -61,7 +64,7 @@ A wrong branding value (`initials`, `color`, `tintNavigation`) does not stop the
 
 ### Spaces options of content types
 
-A content type sets its spaces options under `pluginOptions.spaces` in its `schema.json` file:
+A content type sets its spaces options under `pluginOptions.spaces` in its `schema.json` file, as in the following example:
 
 ```json title="/src/api/article/content-types/article/schema.json"
 {
@@ -74,6 +77,8 @@ A content type sets its spaces options under `pluginOptions.spaces` in its `sche
   }
 }
 ```
+
+The `spaces` object can accept the following properties:
 
 | Property | Type | Description | Required |
 |---|---|---|---|
@@ -97,7 +102,7 @@ At each start, before serving requests, Strapi checks the configuration files, t
 
 ### Checking the configuration
 
-At each start, before it writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
+At each start, before Strapi writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
 
 Strapi does not start when:
 
@@ -162,7 +167,7 @@ The entries are hidden as soon as the new schema starts, and the deletion runs i
 
 ### Deleting a space
 
-To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in development. The next start takes the space out of the list of spaces and logs:
+To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in the admin panel while in development mode (see [deleting a space](/cms/plugins/spaces#deleting-a-space)). The next start takes the space out of the list of spaces and logs:
 
 ```
 Deleting space spain: its file is gone
