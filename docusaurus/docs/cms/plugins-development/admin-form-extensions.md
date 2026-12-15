@@ -18,13 +18,13 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-`app.formFields.unstable_register()` lets a plugin add fields to the role, user, and content API token forms. Each plugin field renders on a separate row and sends the field value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves the field value. On user forms only, a plugin field can also replace the built-in roles field.
+`app.formFields.unstable_register()` lets a plugin add fields to the role, user, content API token, and release forms. Each plugin field renders on a separate row and sends the field value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves the field value. On user forms only, a plugin field can also replace the built-in roles field.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can add fields to 3 admin forms: roles (create, duplicate, edit), users (invite, edit), and content API tokens (create, edit; admin tokens are left out). Without a plugin, the forms and the requests that the forms send are unchanged.
+A plugin can add fields to 4 admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), and releases (create, edit, create from skipped entries; see [Release forms](#release-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
 
 This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
 
@@ -34,7 +34,7 @@ The form fields API and the types of the API are unstable: the API and the types
 
 ## Adding fields
 
-A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, or `content-api-token`, and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, or `release`, and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -81,14 +81,15 @@ export default {
 
 Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
 
-Registering the same plugin id twice on a form throws. `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. `Component` receives the following props:
+Registering the same plugin id twice on a form throws. `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card, and in a section of its own below the release mode in the release drawers (see [Release forms](#release-forms)). `Component` receives the following props:
 
 | Prop | Description |
 |------|--------------|
 | `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. `value` is `undefined` until the component changes the value, including on edit: Strapi never sends plugin values back, so the component loads the saved values, for example from `entityId`. |
 | `onChange` | Sets the plugin's value. `onChange` only changes `plugins.<pluginId>`, so 2 plugins on the same form keep the values of both plugins. `onChange` stays the same function while the field is on screen, so `onChange` can be listed in an effect's dependencies. |
-| `disabled` | `true` when the form cannot be edited, for example without the update permission or on a [read-only role](/cms/plugins-development/server-form-extensions#making-roles-read-only). |
-| `entityId` | The edited entity, `undefined` when the form creates an entity. `entityId` is also `undefined` on role duplicate: plugin values start empty. |
+| `disabled` | `true` when the form cannot be edited, for example without the update permission or on a [read-only role](/cms/plugins-development/server-form-extensions#making-roles-read-only). Always `false` on release forms: the release drawers only open for users who can save. |
+| `entityId` | The edited entity, `undefined` when the form creates an entity. `entityId` is also `undefined` on role duplicate and on both release creates: plugin values start empty. |
+| `copyOf` | The entity a create starts from, for example the source release when creating a release from skipped entries. `undefined` on every other form and on every other action. |
 | `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path (see [Showing server errors](#showing-server-errors)). |
 | `replacedFields` | The built-in fields the plugin replaces (see [Replacing a built-in field](#replacing-a-built-in-field)). Empty for a plugin that replaces none. |
 
@@ -103,6 +104,31 @@ What happens to the field after a successful save depends on the form:
 - On user invite, the fields stay on screen, disabled, until the modal closes.
 
 On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as when the server refuses the name.
+
+## Release forms
+
+The `release` form covers the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (Growth and Enterprise plans). `Component` renders below the release mode, in a section of its own that only shows once a plugin registers a field.
+
+```js title="my-plugin/admin/src/index.js"
+// SpaceSelect is a component of your plugin
+import { SpaceSelect } from './components/SpaceSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('release', [
+      {
+        pluginId: 'my-plugin',
+        Component: SpaceSelect,
+      },
+    ]);
+  },
+};
+```
+
+- `entityId` is the release id on edit, and `undefined` on both creates.
+- `copyOf` is the source release id when creating a release from skipped entries, and `undefined` everywhere else, including on a regular release create.
+- The drawers send `plugins` only once a plugin field changed: a plugin loads its own saved values from `entityId`, not from the request.
+- A refused save shows the server error in a notification, as on the user invite form, and the field errors from `error` on the plugin's fields.
 
 ## Replacing a built-in field
 
