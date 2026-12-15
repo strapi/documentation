@@ -186,7 +186,7 @@ Each space is declared in its own file, `/src/spaces/<slug>.json`, as in the fol
 
 At each start, Strapi creates a space for each new file and updates the existing spaces from their files.
 
-:::caution
+:::danger Warning: Do not edit the slug of a space in the code
 The slug is the identity of a space and cannot change. Changing the slug, in the `slug` key and in the file name, is not a rename: the next start deletes the space with the old slug, and all its content, then creates a new, empty space. Renaming only the file stops the start, because the slug must equal the file name.
 :::
 
