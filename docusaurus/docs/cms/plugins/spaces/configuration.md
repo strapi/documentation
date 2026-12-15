@@ -91,7 +91,7 @@ In a per-space content type, a unique field is unique within each space: for ins
 
 Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
 
-## Applying the configuration at start
+## Startup behavior
 
 At each start, before serving requests, Strapi checks the configuration files, then applies the files to the existing data: entries are moved or deleted when a content type changes mode, and the spaces whose file is gone are deleted.
 
