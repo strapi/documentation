@@ -42533,31 +42533,43 @@ Deleting space spain: its file is gone
 Source: https://docs.strapi.io/cms/plugins/spaces/content-api
 
 ## Resolving the space of a request
-Description: The space parameter is the same on REST and GraphQL:
+Description: Code example from "Resolving the space of a request"
 (Source: https://docs.strapi.io/cms/plugins/spaces/content-api#resolving-the-space-of-a-request)
 
-Language: Bash
-File path: N/A
+Language: JavaScript
+File path: .config.js
 
-```bash
+```js
 GET /api/articles?space=france
 ```
 
 ---
-Language: Bash
-File path: N/A
+Language: JavaScript
+File path: .config.js
 
-```bash
+```js
 POST /graphql?space=france
 ```
 
 
-## The space of an entry
+## Reading content
+Description: Without the space parameter, sorting and pagination run on the entries of every space as one list.
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#reading-content)
+
+Language: JavaScript
+File path: .config.js
+
+```js
+GET /api/articles?space=france&locale=fr
+```
+
+
+## Identifying the space of an entry
 Description: Each entry in a REST or GraphQL response has a read-only strapiSpace key: the slug of its space, or null for a central entry.
-(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#the-space-of-an-entry)
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#identifying-the-space-of-an-entry)
 
 Language: JSON
-File path: N/A
+File path: .config.js
 
 ```json
 {
@@ -42577,26 +42589,14 @@ File path: N/A
 ```
 
 
-## Reading content
-Description: Without the space parameter, sorting and pagination run on the entries of every space as one list.
-(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#reading-content)
-
-Language: Bash
-File path: N/A
-
-```bash
-GET /api/articles?space=france&locale=fr
-```
-
-
 ## Creating entries
 Description: A Space token creates in its space.
 (Source: https://docs.strapi.io/cms/plugins/spaces/content-api#creating-entries)
 
-Language: Bash
-File path: N/A
+Language: JavaScript
+File path: .config.js
 
-```bash
+```js
 POST /api/articles?space=france
 ```
 
@@ -42620,8 +42620,8 @@ module.exports = {
         .plugin('spaces')
         .service('request-space')
         .runInSpace('france', async () => {
-          // Reads the entries of france and the central entries,
-          // and creates in france
+          // Reads the entries of the 'france' space and the central entries,
+          // and creates in the 'france' space
           await strapi.documents('api::highlight.highlight').create({
             data: { title: 'Weekly highlight' },
           });

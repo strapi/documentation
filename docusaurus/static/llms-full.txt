@@ -9023,6 +9023,10 @@ The GraphQL API does not support media upload. Use the [REST API `POST /api/uplo
 The GraphQL API exposes documents using only the `documentId` field. The previous numeric `id` is no longer available here, although it is still returned by the REST API for backward compatibility (see [breaking change](/cms/migration/v4-to-v5/breaking-changes/use-document-id) for details).
 :::
 
+:::strapi Spaces
+With the [Spaces plugin](/cms/plugins/spaces), each GraphQL request runs in one space or in every space, depending on its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
+:::
+
 ## Queries
 
 Queries in GraphQL are used to fetch data without modifying it.
@@ -11782,6 +11786,10 @@ By default, the REST API responses only include top-level fields and does not po
 
 :::strapi Strapi Client
 The [Strapi Client](/cms/api/client) library simplifies interactions with your Strapi back end, providing a way to fetch, create, update, and delete content.
+:::
+
+:::strapi Spaces
+With the [Spaces plugin](/cms/plugins/spaces), each REST request runs in one space or in every space, depending on its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
 :::
 
 ## Endpoints
@@ -59439,7 +59447,7 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Single Sign-On (SSO)](/cms/features/sso#working-with-spaces) | SSO settings are project-wide and managed from the Control center. |
 | [Users & Permissions](/cms/features/users-permissions#working-with-spaces) | End users and their roles belong to the whole project: public and authenticated requests read every space by default. |
 
-### Usage with APIs
+### Using Spaces with APIs and custom code
 
 The token of a REST or GraphQL request, and its `space` parameter, decide which spaces the request reads and writes. Server code, such as controllers, services, and cron jobs, reads and writes spaces with the Document Service API and the Query Engine. Click any of the following cards to read more details:
 
@@ -59454,7 +59462,9 @@ The [`strapi import` and `strapi transfer`](/cms/features/data-management#workin
 
 ### Deleting a space
 
-To delete a space, a developer removes its file from `/src/spaces`, or deletes the space from *Settings > Spaces* in development. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. --> At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role. See [Deleting a space](/cms/plugins/spaces/configuration#deleting-a-space) for details.
+You can delete a space from the admin panel in  *Settings > Global settings > Spaces* while running Strapi in development mode or by removing its file from `/src/spaces`. <!-- TODO: document the delete confirmation in Settings > Spaces and the message shown to users after a space is deleted once available. -->
+
+At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role (see the [Spaces configuration reference](/cms/plugins/spaces/configuration#deleting-a-space) for details).
 
 :::warning
 A space file lost in a merge or a branch switch is treated like a deleted file. Review every removed file in `/src/spaces` before you deploy: a missing file deletes the content of a whole website.
@@ -59693,18 +59703,19 @@ The space of a Content API request comes from, in this order:
 
 | Request | Reads |
 |---|---|
-| Space token of `france` | The entries of `france` and the central entries |
-| Project-wide token, public request, or end user, with `?space=france` | The entries of `france` and the central entries |
+| Space token of a given space | The entries of the space and the central entries |
+| Project-wide token, public request, or end user, with `?space=space-slug` (e.g., `?space=france`) | The entries of the space and the central entries |
 | Project-wide token, public request, or end user, with no `space` parameter | The entries of every space and the central entries |
 
 A request never reads unassigned entries, that is the entries of a per-space type that have no space. Only the Control center of the admin panel lists them.
 
-The `space` parameter is the same on REST and GraphQL:
+The `space` parameter is the same on REST and GraphQL and its value should match the space's `slug`:
 
-```bash
+<!-- I know graphql is not the proper langage declaration for request examples on this page, but at least it gives proper syntax coloring; docusaurus does not seem to support http, it currently returns an error even if added to themeConfig.prism.additionalLanguages in docusaurus.config.js -->
+```graphql
 GET /api/articles?space=france
 ```
-```bash
+```graphql
 POST /graphql?space=france
 ```
 
@@ -59714,7 +59725,15 @@ A per-space type only exists in the spaces listed in its `availableIn`. In anoth
 Admin requests use other rules: the admin panel sends the space of each browser tab in a header. Admin tokens, and the [Strapi MCP server](/cms/features/strapi-mcp-server) that uses them, always run in the Control center and see every space.
 :::
 
-## The space of an entry
+## Reading content
+
+Without the `space` parameter, sorting and pagination run on the entries of every space as one list. Each entry keeps its locale: `space` and `locale` are independent parameters, and a request with no `locale` returns the default locale of the project.
+
+```graphql
+GET /api/articles?space=france&locale=fr
+```
+
+### Identifying the space of an entry
 
 Each entry in a REST or GraphQL response has a read-only `strapiSpace` key: the slug of its space, or `null` for a central entry. Populated relations have it too.
 
@@ -59739,17 +59758,13 @@ Each entry in a REST or GraphQL response has a read-only `strapiSpace` key: the 
 
 `strapiSpace` cannot be filtered, sorted, populated, or written: these answer 400. To read one space, use the `space` parameter.
 
-## Reading content
-
-Without the `space` parameter, sorting and pagination run on the entries of every space as one list. Each entry keeps its locale: `space` and `locale` are independent parameters, and a request with no `locale` returns the default locale of the project.
-
-```bash
-GET /api/articles?space=france&locale=fr
-```
+### Populating relations
 
 Relations follow the same rules as the entries. A populated relation only returns the entries that the request can read: an entry of another space is left out, and is never returned as an id.
 
 ## Writing content
+
+A create runs in the space of the request, and every other write runs in the space of the entry. A write can only link the entries that the space can reach.
 
 ### Creating entries
 
@@ -59757,7 +59772,7 @@ Relations follow the same rules as the entries. A populated relation only return
 - A Project-wide token, a public request, or an end user creates an entry of a per-space type only with the `space` parameter. Without it, the request answers 400.
 - Central entries are created without the `space` parameter.
 
-```bash
+```graphql
 POST /api/articles?space=france
 ```
 
@@ -59765,15 +59780,15 @@ POST /api/articles?space=france
 
 An update, a publish, or a delete needs no `space` parameter: it runs in the space of the entry.
 
-A Space token cannot change a central entry (403). An entry of another space answers 404, as if it did not exist, so that a token cannot tell whether an entry exists in another space.
+A Space token cannot change a central entry; this will return a 403 error. An entry of another space answers 404, as if it did not exist, so that a token cannot tell whether an entry exists in another space.
 
 On GraphQL, the same refusals come back in the `errors` list of a response with HTTP status 200, as other GraphQL errors do.
 
-### Links between entries
+### Linking entries
 
 An entry of a space can link to the entries of its own space and to central entries. A central entry can only link to central entries and central files. A write that sets another link answers 400.
 
-## Public and authenticated requests
+## Securing public and authenticated requests {#public-and-authenticated-requests}
 
 The Public and Authenticated roles of the [Users & Permissions feature](/cms/features/users-permissions) belong to the whole project. A public request, or a request from a logged-in end user, reads every space by default, like a Project-wide token.
 
@@ -59783,21 +59798,21 @@ An end user who signs up on the website of one space gets the rights of the Auth
 
 A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change them: a change could open every space. Send sign-up, login, and password reset requests with no token, and use a Project-wide token for the other writes.
 
-## Errors
+## Handling errors
 
 The error code is in `error.details.code` of the response.
 
-| Request | Status | Code |
+| Error code | Status | Request |
 |---|---|---|
-| `space` names an unknown slug, a reserved slug such as `control` or `*`, an empty value, or is sent more than once | 400 | `SPACES_UNKNOWN_SPACE` |
-| `space` names a space that is being deleted | 400 | `SPACES_SPACE_BEING_DELETED` |
-| A Space token sends `space` with another slug | 403 | `SPACES_TOKEN_OF_ANOTHER_SPACE` |
-| A Space token of a space that is being deleted | 401 | `SPACES_TOKEN_SPACE_DELETED` |
-| A token with no Spaces kind | 403 | `SPACES_TOKEN_WITHOUT_SPACE` |
-| A create of a per-space entry with no space | 400 | `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` |
-| A create of a per-space type in a space it is not available in | 403 | `SPACES_TYPE_NOT_IN_SPACE` |
-| A write that links an entry the space cannot reach | 400 | `SPACES_RELATION_NOT_FOUND` |
-| A Space token writes Users & Permissions roles, permissions, or end users | 403 | `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` |
+| `SPACES_UNKNOWN_SPACE` | 400 | `space` names an unknown slug, a reserved slug such as `control` or `*`, an empty value, or is sent more than once |
+| `SPACES_SPACE_BEING_DELETED` | 400 | `space` names a space that is being deleted |
+| `SPACES_TOKEN_OF_ANOTHER_SPACE` | 403 | A Space token sends `space` with another slug |
+| `SPACES_TOKEN_SPACE_DELETED` | 401 | A Space token of a space that is being deleted |
+| `SPACES_TOKEN_WITHOUT_SPACE` | 403 | A token with no Spaces kind |
+| `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` | 400 | A create of a per-space entry with no space |
+| `SPACES_TYPE_NOT_IN_SPACE` | 403 | A create of a per-space type in a space it is not available in |
+| `SPACES_RELATION_NOT_FOUND` | 400 | A write that links an entry the space cannot reach |
+| `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` | 403 | A Space token writes Users & Permissions roles, permissions, or end users |
 
 
 
@@ -59845,8 +59860,8 @@ module.exports = {
         .plugin('spaces')
         .service('request-space')
         .runInSpace('france', async () => {
-          // Reads the entries of france and the central entries,
-          // and creates in france
+          // Reads the entries of the 'france' space and the central entries,
+          // and creates in the 'france' space
           await strapi.documents('api::highlight.highlight').create({
             data: { title: 'Weekly highlight' },
           });
