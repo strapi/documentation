@@ -149,3 +149,5 @@ The `strapi transfer` command verifies asset integrity using SHA-256 checksums b
 With the [Spaces plugin](/cms/plugins/spaces), an export, import, or transfer always covers the whole project. Each entry keeps the space it belongs to. An entry of a per-space content-type imported with no space has no space until the next start moves it to the space set by `moveEntriesTo` (see [Spaces configuration](/cms/plugins/spaces/configuration#from-central-to-per-space)).
 
 The `strapi export`, `strapi import`, and `strapi transfer` commands never delete spaces: a space removed from the code is deleted at the next start of the server.
+
+Without a valid Spaces license, remote transfers to or from the project are refused. Local exports and imports keep working (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).

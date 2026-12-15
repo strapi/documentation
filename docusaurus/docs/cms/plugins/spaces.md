@@ -78,11 +78,26 @@ Installing the plugin changes nothing for the existing project until you declare
 The first start with the plugin rebuilds the unique indexes of your content types, so that a unique value can exist once in each space. If your project sets `database.settings.forceMigration` to `false`, turn it on for that first start, otherwise Strapi does not start.
 :::
 
-### Number of spaces
+### License and number of spaces
 
-<!-- TODO: document how the license limits the number of spaces, and what happens without a Spaces license, once final. -->
+The license sets how many spaces the project can run. A Spaces license includes 1 space, and each additional space bought adds 1 more: a license with 2 additional spaces allows 3 spaces. The Control center does not count as a space. In development, *Settings > Spaces* refuses to create a space beyond this limit.
 
-The license sets how many spaces the project can run. The Control center does not count as a space.
+When the license does not include Spaces, or when `/src/spaces` holds more space files than the license allows, Strapi still starts and logs the reason, but every space becomes read-only:
+
+- Reading content and deleting content keep working, and central content can still be managed.
+- Creating, editing, publishing, unpublishing, or discarding the draft of an entry of a space is refused, and so are uploading, replacing, and moving the files and folders of a space.
+- Giving a role, a user, or a Space token access to a space is refused. Deleting users, roles, and tokens keeps working.
+- Scheduling a release that holds an entry of a space, or changing its date, is refused. Removing the date keeps working.
+- Remote transfers to or from the project are refused. Local exports and imports keep working.
+- Strapi does not create, update, or delete spaces from the files of `/src/spaces` at start.
+
+Refused requests answer with a 403 error that gives the reason. Server code that runs outside a request, such as cron jobs, scheduled releases, and [`runInSpace()`](/cms/plugins/spaces/custom-code), can still write in spaces.
+
+Strapi checks the license again every 12 hours. When the license becomes valid again, spaces can be edited again at the next request, with no restart. The next start applies the changes made to `/src/spaces` in the meantime.
+
+To go back under the limit, add spaces to the license, or remove space files. Removing a space file deletes the space and all its content at the next start (see [Deleting a space](#deleting-a-space)).
+
+<!-- TODO: check this section against the released version of the license checks. -->
 
 ## Configuration
 
