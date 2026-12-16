@@ -171,10 +171,10 @@ Read-only API tokens can only access the `find` and `findOne` actions. This incl
 
 
 
-With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the **Spaces** section of the token form:
+With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the _Spaces_ section of the token form:
 
-- **Space token**: works in one space, chosen in the **Space** field, and reads central content.
-- **Project-wide token**: works in every space and in central content.
+- _Space token_: works in one space, chosen in the _Space_ field, and reads central content.
+- _Project-wide token_: works in every space and in central content.
 
 <ThemedImage
   alt="Spaces section of the API token form"
@@ -186,9 +186,9 @@ With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space 
 
 Token names are unique across the project: a space cannot use the name of a token of another space, so do not put private information in token names. The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
 
-In a space, the token form has no **Spaces** section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
+In a space, the token form has no _Spaces_ section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
 
-In the Control center, the list of API tokens has a **Space** column that shows the space of each token, or **Project-wide**. Use the space filter, which shows **All spaces** by default, to only list the **Project-wide** tokens or the tokens of one space:
+In the Control center, the list of API tokens has a _Space_ column that shows the space of each token, or _Project-wide_. Use the space filter, which shows _All spaces_ by default, to only list the _Project-wide_ tokens or the tokens of one space:
 
 <ThemedImage
   alt="API tokens list with the Space column"

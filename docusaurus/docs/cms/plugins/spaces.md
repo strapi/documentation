@@ -153,8 +153,8 @@ The <Icon name="gear-six" /> *Settings > Global Settings > Spaces* page of the C
 To create a space:
 
 1. Click the <Icon name="plus" classes="ph ph-bold" /> **Create new space** button.
-2. In the *Details* section, fill in the **Name** and the **Slug** of the space, and optionally a **Description**. The slug accepts lowercase letters, digits, and hyphens.
-3. In the *Branding* section, choose the **Initials** displayed in the space switcher (up to 2 letters or digits), a **Color**, and whether to **Tint the navigation** with that color.
+2. In the *Details* section, fill in the _Name_ and the _Slug_ of the space, and optionally a _Description_. The slug accepts lowercase letters, digits, and hyphens.
+3. In the *Branding* section, choose the _Initials_ displayed in the space switcher (up to 2 letters or digits), a _Color_, and whether to _Tint the navigation_ with that color.
 4. Click **Save**. Strapi writes the `/src/spaces/<slug>.json` file and restarts.
 
 To edit a space, click its name in the list, edit its details or branding, and click **Save**. The slug cannot change after the space is created (see [Declaring a space](#declaring-a-space)).
@@ -169,7 +169,7 @@ To edit a space, click its name in the list, edit its details or branding, and c
 
 #### Setting the mode of a content type from the Content-type Builder
 
-The **Content availability** setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) makes a content type central or per-space, and chooses the spaces that a per-space type is available in. Saving the content type writes these options in its `schema.json` file (see [Setting the mode of a content type](#setting-the-mode-of-a-content-type)).
+The _Content availability_ setting of the [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) makes a content type central or per-space, and chooses the spaces that a per-space type is available in. Saving the content type writes these options in its `schema.json` file (see [Setting the mode of a content type](#setting-the-mode-of-a-content-type)).
 
 ### Code-based configuration
 
@@ -281,7 +281,7 @@ In a space, the admin panel only shows what belongs to that space:
 
 ### Managing content from the Control center
 
-The Control center is not a separate page: it is a place, like a space. Every page of the admin panel, such as the Content Manager, the Media Library, or the Settings, opens either in a space or in the Control center. When you are in the Control center, the space switcher at the bottom of the main navigation shows **CC**.
+The Control center is not a separate page: it is a place, like a space. Every page of the admin panel, such as the Content Manager, the Media Library, or the Settings, opens either in a space or in the Control center. When you are in the Control center, the space switcher at the bottom of the main navigation shows _CC_.
 
 The Control center sees and manages the content of every space and the central content. From the Control center, users with the right permissions can:
 
@@ -290,7 +290,7 @@ The Control center sees and manages the content of every space and the central c
 - edit, publish, and delete the entries of every space,
 - upload central files and create central folders.
 
-The [Content Manager](/cms/features/content-manager#working-with-spaces) of the Control center lists the entries of every space, with a **Space** column and a space filter:
+The [Content Manager](/cms/features/content-manager#working-with-spaces) of the Control center lists the entries of every space, with a _Space_ column and a space filter:
 
 <ThemedImage
   alt="Content Manager in the Control center, listing the entries of every space"

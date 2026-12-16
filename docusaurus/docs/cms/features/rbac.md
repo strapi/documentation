@@ -341,7 +341,7 @@ A user who no longer holds any role in any place is deleted, as Strapi never kee
 
 #### Roles and users in the Control center
 
-In the Control center, the *Roles* interface has an **Available in** column that lists the places of each role, and shows _All spaces_ for Super Admin. Use the place filter, which shows _All places_ by default, to only list the roles available in the Control center or in one space. Super Admin is listed whatever the place.
+In the Control center, the *Roles* interface has an _Available in_ column that lists the places of each role, and shows _All spaces_ for Super Admin. Use the place filter, which shows _All places_ by default, to only list the roles available in the Control center or in one space. Super Admin is listed whatever the place.
 
 <ThemedImage
   alt="Roles list with the Available in column"
@@ -351,7 +351,7 @@ In the Control center, the *Roles* interface has an **Available in** column that
   }}
 />
 
-In the role form, the **Available in** field sets the places of the role:
+In the role form, the _Available in_ field sets the places of the role:
 
 - A new role starts in the Control center.
 - A role needs at least one place, so the last place of the field is locked.
@@ -367,7 +367,7 @@ If you remove the Control center from the only role that gives you access to the
   }}
 />
 
-The *Users* interface has a **Spaces** column that lists the places where each user holds a role, and shows _All spaces_ for super admins. Use the place filter, which shows _All places_ by default, to only list the users who hold a role in the Control center or in one space. Super admins are listed whatever the place.
+The *Users* interface has a _Spaces_ column that lists the places where each user holds a role, and shows _All spaces_ for super admins. Use the place filter, which shows _All places_ by default, to only list the users who hold a role in the Control center or in one space. Super admins are listed whatever the place.
 
 <ThemedImage
   alt="Users list with the Spaces column"
@@ -379,7 +379,7 @@ The *Users* interface has a **Spaces** column that lists the places where each u
 
 In the invite and edit forms of a user, the roles field is replaced by:
 
-- a **Super Admin** checkbox,
+- a _Super Admin_ checkbox,
 - one row per role: select a role, then the places where the user holds the role. A row only offers the places where the role is available.
 - an **Add a role** button, to add a row. To remove a row, click on the delete button <Icon name="trash" /> of the row.
 
@@ -401,7 +401,7 @@ In a space:
 - The *Roles* interface lists the roles available in the space, and Super Admin. The number of users of each role, except Super Admin, only counts the users who hold the role in the space.
 - A role that is also available in another place opens read-only, as *View a role*, with the notice "This role is also available outside [space name]. You can change it only from the Control center."
 - The *Users* interface lists the users who hold a role in the space, and super admins. Each user only shows the roles held in the space.
-- The invite and edit forms have a single **User's roles** field, which lists the roles available in the space. Saving keeps the roles that the user holds in other places.
+- The invite and edit forms have a single _User's roles_ field, which lists the roles available in the space. Saving keeps the roles that the user holds in other places.
 - Deleting a user only removes the roles of the user in the space.
 - The permissions of the Settings tab that a space cannot use are refused, even for a Super Admin.
 

@@ -140,7 +140,7 @@ To give them a space, set `moveEntriesTo`. Each start then moves the entries wit
 
 Without `moveEntriesTo`, each start logs a warning while unassigned entries remain.
 
-In development mode, when you switch a saved central collection type to per-space in the Content-type Builder, the **Assign existing documents to** field sets `moveEntriesTo` for you.
+In development mode, when you switch a saved central collection type to per-space in the Content-type Builder, the _Assign existing documents to_ field sets `moveEntriesTo` for you.
 
 An entry stays unassigned when the target space already holds one of its unique values. The log names the entry, the field, the value, and the entry that holds it. Change the value, and the next start moves the entry.
 

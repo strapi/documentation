@@ -1412,7 +1412,7 @@ With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a
 - Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
 - A space can use central files in the entries of the space. A space cannot upload files, create folders, or move files and folders into a central folder, and cannot move, replace, or delete central files and folders.
 
-In the Control center, the table view of the Media Library adds a **Space** column after the name. The column shows **Central** for a central file or folder, or the name of the space that holds the file or folder. The toolbar also adds a space filter, set to **All spaces** by default, that lists **Central** and every space. The column and the filter are not displayed in a space.
+In the Control center, the table view of the Media Library adds a _Space_ column after the name. The column shows _Central_ for a central file or folder, or the name of the space that holds the file or folder. The toolbar also adds a space filter, set to _All spaces_ by default, that lists _Central_ and every space. The column and the filter are not displayed in a space.
 
 <ThemedImage
   alt="Space column and space filter in the Media Library table view of the Control center"
