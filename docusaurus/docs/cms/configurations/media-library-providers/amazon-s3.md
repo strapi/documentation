@@ -1,6 +1,6 @@
 ---
 title: Amazon S3 provider
-description: Learn how to configure the Amazon S3 provider for the Media Library 
+description: Learn how to configure the Amazon S3 provider for the Media Library.
 displayed_sidebar: cmsSidebar
 tags:
 - media library
@@ -16,9 +16,13 @@ The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets
 
 </Tldr>
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
+
+:::tip
+For a description of what Strapi does with the bucket, the permissions the provider needs, and the recommended IAM role setup, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security).
+:::
 
 ## Installation
 
@@ -46,11 +50,11 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
+* `provider` to define the provider name (i.e., `aws-s3`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
 * `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property" text="upload/uploadStream"/> and <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property" text="delete"/>.
 
@@ -58,7 +62,7 @@ The provider configuration accepts the following entries:
 
 <Tabs groupId="js-ts">
 
-<TabItem value="javascript" label="JavaScript">
+<TabItem value="js" label="JavaScript">
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -85,6 +89,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -95,7 +101,7 @@ module.exports = ({ env }) => ({
 
 </TabItem>
 
-<TabItem value="typescript" label="TypeScript">
+<TabItem value="ts" label="TypeScript">
 
 ```ts title="/config/plugins.ts"
 import type { Core } from '@strapi/strapi';
@@ -124,6 +130,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -144,6 +152,8 @@ The provider uses AWS SDK V3, which defaults to <ExternalLink to="https://docs.a
 ```js
 baseUrl: `https://s3.${process.env.AWS_REGION}.amazonaws.com/${process.env.AWS_BUCKET}`,
 ```
+
+Setting `baseUrl` turns off URL signing, so do not use this option with `ACL: 'private'` (see [Private bucket and signed URLs](#private-bucket-and-signed-urls)).
 
 :::
 
@@ -185,14 +195,14 @@ To ensure the provider works correctly, you also need to configure IAM permissio
 
 ### Private bucket and signed URLs
 
-If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed.
+If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to Bucket owner preferred or Object writer). New S3 buckets have ACLs disabled by default.
 
 You can define the expiration time of the signed URL by setting the `signedUrlExpires` option in the `params` object. The default value is 15 minutes.
 
 A private bucket also requires a [bucket CORS rule](#bucket-cors-configuration) that allows the admin panel URL. Without it, the Media Library displays no image thumbnails or image previews.
 
 :::note
-If you are using a CDN, the URLs will not be signed.
+If `baseUrl` is set, for instance to use a CDN, Strapi does not sign URLs, even with `ACL: 'private'`.
 :::
 
 ```js title="/config/plugins.js" {13-17}
@@ -218,6 +228,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -232,7 +244,7 @@ The following are the configuration actions to take into account for your AWS S3
 
 ### IAM policy actions
 
-The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+With the default configuration, the AWS S3 provider needs the following permissions:
 
 ```json
 "Action": [
@@ -243,6 +255,10 @@ The following are the minimum amount of permissions needed for the AWS S3 provid
   "s3:PutObjectAcl"
 ],
 ```
+
+:::tip
+For a complete policy scoped to one bucket, and for when `s3:PutObjectAcl` can be dropped, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy).
+:::
 
 ### Bucket CORS configuration
 
@@ -381,7 +397,7 @@ The following table shows compatibility settings for each provider:
 | Scaleway            | Not needed       | Supported         | Returns correct virtual-hosted URLs |
 | Vultr               | Not needed       | Supported         | -                                 |
 | Backblaze B2        | Not needed       | Supported         | Returns correct virtual-hosted URLs |
-| Cloudflare R2       | Not needed       | Not supported     | Omit `ACL` from parameters        |
+| Cloudflare R2       | Not needed       | Not supported     | Set `ACL` to `undefined`          |
 | Tigris              | Not needed       | Supported         | Single global endpoint; use `region: 'auto'` |
 | Neon                | `true`           | `private` only    | Set `ACL` explicitly; the default `public-read` returns `501 Not Implemented` |
 
@@ -446,7 +462,7 @@ module.exports = ({ env }) => ({
 
 ### Cloudflare R2
 
-Cloudflare R2 does not support ACLs.
+Cloudflare R2 does not support ACLs. Set `ACL` to `undefined`: removing the `ACL` key is not enough, because the provider then falls back to `public-read`.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -464,7 +480,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -611,7 +627,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {
@@ -624,9 +640,12 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256`: S3-managed keys (SSE-S3), supported by most S3-compatible providers
+- `aws:kms`: AWS KMS-managed keys (SSE-KMS), AWS S3 only
+- `aws:kms:dsse`: Dual-layer SSE with KMS, AWS S3 only
+
+KMS-managed encryption also requires permissions on the KMS key (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
+
 
 ### Object tagging
 
@@ -641,6 +660,8 @@ providerConfig: {
   },
 },
 ```
+
+Object tagging requires the `s3:PutObjectTagging` permission (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
 
 ### Multipart upload configuration
 
@@ -664,8 +685,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),

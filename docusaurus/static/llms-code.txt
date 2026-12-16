@@ -447,6 +447,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -484,6 +486,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -509,6 +513,8 @@ export default ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -546,6 +552,8 @@ export default ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -7011,6 +7019,39 @@ File path: Example:
 mutation DeleteUploadFile($deleteUploadFileId: ID!) {
   deleteUploadFile(id: 4) {
     documentId # return its documentId
+  }
+}
+```
+
+
+## Enumeration values
+Description: The stored value does not change.
+(Source: https://docs.strapi.io/cms/api/graphql#enumeration-values)
+
+Language: JSON
+File path: Example:
+
+```json
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+Language: JSON
+File path: Example
+
+```json
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
   }
 }
 ```
@@ -20710,7 +20751,7 @@ Description: Promise-returning functions hand back a promise so Strapi can wait 
 (Source: https://docs.strapi.io/cms/configurations/functions#returning-a-promise)
 
 Language: JavaScript
-File path: ./src/index.js
+File path: N/A
 
 ```js
 module.exports = {
@@ -20991,6 +21032,63 @@ export default {
     }
   },
 };
+```
+
+
+## Type lifecycle functions with defineApp
+Description: Applications created with create-strapi-app use defineApp in src/index.
+(Source: https://docs.strapi.io/cms/configurations/functions#type-lifecycle-functions-with-defineapp)
+
+Language: JavaScript
+File path: src/index.js
+
+```js
+const { defineApp } = require('@strapi/strapi');
+
+module.exports = defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+Language: TypeScript
+File path: src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+
+const seedCategories = async (strapi: Core.Strapi) => {
+  // ...
+};
+
+export default defineApp({
+  async bootstrap({ strapi }) {
+    await seedCategories(strapi); // ✅
+    // this.register?.({ strapi }); ❌ type error: `this` is `void`
+  },
+});
 ```
 
 
@@ -21600,16 +21698,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -21619,7 +21726,6 @@ module.exports = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -21637,21 +21743,30 @@ Language: JavaScript
 File path: /config/env/{env}/plugins.js
 
 ```js
-export default {
+export = {
   init(providerOptions) {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -21661,7 +21776,6 @@ export default {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -21719,7 +21833,7 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 
 ## Basic example
-Description: provider to define the provider name (i.e., amazon-s3) providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) * actionOptions to define options that are passed directly to the parameters to each method respectively.
+Description: provider to define the provider name (i.e., aws-s3) providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) * actionOptions to define options that are passed directly to the parameters to each method respectively.
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#basic-example)
 
 Language: JavaScript
@@ -21750,6 +21864,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -21789,6 +21905,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -21831,7 +21949,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
 
 
 ## Private bucket and signed URLs
-Description: :::note If you are using a CDN, the URLs will not be signed.
+Description: :::note If baseUrl is set, for instance to use a CDN, Strapi does not sign URLs, even with ACL: 'private'.
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#private-bucket-and-signed-urls)
 
 Language: JavaScript
@@ -21860,6 +21978,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -21870,7 +21990,7 @@ module.exports = ({ env }) => ({
 
 
 ## IAM policy actions
-Description: The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+Description: With the default configuration, the AWS S3 provider needs the following permissions:
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#iam-policy-actions)
 
 Language: JSON
@@ -21974,7 +22094,7 @@ module.exports = [
 
 
 ## Scaleway
-Description: | Vultr | Not needed | Supported | - | | Backblaze B2 | Not needed | Supported | Returns correct virtual-hosted URLs | | Cloudflare R2 | Not needed | Not supported | Omit ACL from parameters | | Tigris | Not needed | Supported | Single global endpoint; use region: 'auto' | | Neon | true | private only | Set ACL explicitly; the default public-read returns 501 Not Implemented |
+Description: | Vultr | Not needed | Supported | - | | Backblaze B2 | Not needed | Supported | Returns correct virtual-hosted URLs | | Cloudflare R2 | Not needed | Not supported | Set ACL to undefined | | Tigris | Not needed | Supported | Single global endpoint; use region: 'auto' | | Neon | true | private only | Set ACL explicitly; the default public-read returns 501 Not Implemented |
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#scaleway)
 
 Language: JavaScript
@@ -22065,7 +22185,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -22266,8 +22386,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),
@@ -22383,6 +22501,99 @@ export = {
 
 
 
+# How Strapi uses your Amazon S3 bucket
+Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security
+
+## IAM policy
+Description: The following policy grants all 5 actions on a bucket named my-bucket.
+(Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)
+
+Language: JSON
+File path: N/A
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-bucket"
+    }
+  ]
+}
+```
+
+
+## IAM role (recommended)
+Description: The following example uses a private bucket with signed URLs:
+(Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security#iam-role-recommended)
+
+Language: JavaScript
+File path: /config/plugins.js
+
+```js
+module.exports = ({ env }) => ({
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
+```
+
+---
+Language: TypeScript
+File path: /config/plugins.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
+```
+
+
+
 # Cloudinary provider
 Source: https://docs.strapi.io/cms/configurations/media-library-providers/cloudinary
 
@@ -22427,6 +22638,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -22455,6 +22668,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -34091,6 +34306,52 @@ export default {
 ```
 
 
+## Adding fields to Release forms
+Description: The release form is the New release, Edit release, and Create release from skipped entries drawers of the Releases feature.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#adding-fields-to-release-forms)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// SpaceSelect is a component of your plugin
+import { SpaceSelect } from './components/SpaceSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('release', [
+      {
+        pluginId: 'my-plugin',
+        Component: SpaceSelect,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// SpaceSelect is a component of your plugin
+import { SpaceSelect } from './components/SpaceSelect';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('release', [
+      {
+        pluginId: 'my-plugin',
+        Component: SpaceSelect,
+      },
+    ]);
+  },
+};
+```
+
+
 ## Replacing a built-in field
 Description: On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the replaces option.
 (Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field)
@@ -34657,6 +34918,195 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 ```
 
 
+## UNSTABLE_INJECT-GROUP-BY-OPTIONS
+Description: The ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options hook adds an option to the Group by list of the release details page:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-inject-group-by-options)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// GroupHeader is a component of your plugin
+import { GroupHeader } from './components/GroupHeader';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }) => ({
+        options: [
+          ...options,
+          {
+            pluginId: 'my-plugin',
+            label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+            GroupHeader,
+          },
+        ],
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_InjectReleaseGroupByOptionsArgs as InjectReleaseGroupByOptionsArgs,
+  unstable_ReleaseGroupByOption as ReleaseGroupByOption,
+} from '@strapi/content-releases/strapi-admin';
+
+// GroupHeader is a component of your plugin
+import { GroupHeader } from './components/GroupHeader';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }: InjectReleaseGroupByOptionsArgs) => {
+        const space: ReleaseGroupByOption = {
+          pluginId: 'my-plugin',
+          label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+          GroupHeader,
+        };
+
+        return { options: [...options, space] };
+      }
+    );
+  },
+};
+```
+
+Language: TSX
+File path: /github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/hooks/useDocumentLayout.ts
+
+```tsx
+runHookWaterfall(INJECT_RELEASE_GROUP_BY_OPTIONS, {
+  options: ReleaseGroupByOption[],
+});
+```
+
+
+## Grouping release entries on the server
+Description: The admin hook only adds the option: a plugin also registers the matching group on the server, with unstable_addGroupBy() on the release-action service of the content-releases plugin, from register() or bootstrap():
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#grouping-release-entries-on-the-server)
+
+Language: JavaScript
+File path: my-plugin/server/src/bootstrap.js
+
+```js
+// getSpaceOf is a function of your plugin
+const { getSpaceOf } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/bootstrap.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+// getSpaceOf is a function of your plugin
+import { getSpaceOf } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+
+## UNSTABLE_GROUP-RELEASES
+Description: The ContentReleases/components/ReleaseSelect/unstable_group-releases hook groups the releases listed by the Content Manager's Add to release action, in the edit view and as a bulk action:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-group-releases)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_GroupReleasesInSelectArgs as GroupReleasesInSelectArgs } from '@strapi/content-releases/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }: GroupReleasesInSelectArgs) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+Language: TSX
+File path: /github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/hooks/useDocumentLayout.ts
+
+```tsx
+runHookWaterfall(GROUP_RELEASES_IN_SELECT, {
+  releases: SelectRelease[],
+  groups: ReleaseSelectGroup[],
+});
+```
+
+
 
 # Admin injection zones
 Source: https://docs.strapi.io/cms/plugins-development/admin-injection-zones
@@ -34780,6 +35230,52 @@ export default {
         name: 'my-plugin-preview-action',
         Component: PreviewAction,
       });
+    // highlight-end
+  },
+};
+```
+
+
+## Injecting into Releases zones
+Description: The injected component receives the release as a release prop, in both zones.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-injection-zones#injecting-into-releases-zones)
+
+Language: JavaScript
+File path: admin/src/index.js
+
+```js
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
     // highlight-end
   },
 };
@@ -40062,6 +40558,97 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 ```
 
 
+## Making releases read-only
+Description: A plugin can make some releases read-only too, with a reason the admin user sees, for example a release managed from somewhere else.
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#making-releases-read-only)
+
+Language: JavaScript
+File path: my-plugin/server/src/bootstrap.js
+
+```js
+// isManagedElsewhere is a function of your plugin
+const { isManagedElsewhere } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/bootstrap.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+// isManagedElsewhere is a function of your plugin
+import { isManagedElsewhere } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+
+## Handling Media Library folder forms
+Description: upload-folder is the form behind the Media Library's New folder and Rename folder dialogs (see Media Library folder forms in the admin panel API).
+(Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions#handling-media-library-folder-forms)
+
+Language: JavaScript
+File path: my-plugin/server/src/register.js
+
+```js
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
+    'my-plugin': {
+      schema: z.object({ space: z.string().min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
+          throw new errors.ValidationError('You cannot assign a space');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the value in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/server/src/register.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
+    'my-plugin': {
+      schema: z.object({ space: z.string().min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
+          throw new errors.ValidationError('You cannot assign a space');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the value in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+
 
 # Server getters & usage
 Source: https://docs.strapi.io/cms/plugins-development/server-getters-usage
@@ -44331,6 +44918,40 @@ File path: ./src/index.ts
         // ...
       },
     };
+```
+
+
+## Type the application entry file
+Description: The ./src/index.ts file exports the application's lifecycle functions.
+(Source: https://docs.strapi.io/cms/typescript/development#type-the-application-entry-file)
+
+Language: TypeScript
+File path: ./src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    // strapi is typed as Core.Strapi
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+Language: TypeScript
+File path: ./src/index.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default {
+  bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+} satisfies Core.AppModule;
 ```
 
 

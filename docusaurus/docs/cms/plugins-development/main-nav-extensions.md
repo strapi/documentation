@@ -35,6 +35,8 @@ These APIs and the components of these APIs are unstable: the APIs and the compo
 
 ## Adding a menu
 
+<UnstableBadge />
+
 Menus show in the order the plugins add the menus:
 
 - On desktop, plugin menus appear at the bottom of the main navigation, above the profile menu, and each plugin menu opens to the right of the navigation.
@@ -197,6 +199,8 @@ Strapi renders each menu component in a separate slot:
 - A component that suspends, for example a `React.lazy` component, waits in a separate slot instead of blocking the navigation.
 
 ## Tinting the navigation
+
+<UnstableBadge />
 
 A tint is a component that renders `unstable_MainNavTint` with a color. The following component tints the navigation with the color of the current context, when the current context asks for a tint:
 
