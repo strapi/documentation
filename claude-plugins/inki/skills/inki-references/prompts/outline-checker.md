@@ -343,7 +343,7 @@ When no specific template applies, or as additional quality feedback, evaluate t
 | Section out of order | warning | H2 sequence doesn't match template |
 | Off-scope section (title/content mismatch) | warning | An H2's topic is not covered by the H1/title or `<Tldr>` and is a separate reference topic |
 | Missing required component | warning | `<Tldr>`, `<IdentityCard>`, etc. not found |
-| Experimental API section without `<UnstableBadge />` | warning | A section whose subject is an `unstable_` API (hook, method, service, type) has no `<UnstableBadge />` in its heading, or a page repeats the same `unstable_` caution in several sections instead of one caution near the top |
+| Experimental API section without `<UnstableBadge />` | warning | A section whose subject is an `unstable_` API (hook, method, service, type) has no `<UnstableBadge />` on its own line right below its heading (or below the heading of a parent section), or puts the badge inside the heading, or a page repeats the same `unstable_` caution in several sections instead of one caution near the top |
 | Component malformed | warning | `<IdentityCard>` missing items, wrong props |
 | H3 without H2 parent | warning | H3 appears before any H2 |
 | H4 without H3 parent | warning | H4 appears without preceding H3 |
