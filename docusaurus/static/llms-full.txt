@@ -26404,6 +26404,8 @@ The `./src/index.js` file (or `./src/index.ts` file in a [TypeScript-based](/cms
 
 The functions can be synchronous, asynchronous, or return a promise.
 
+You can export the functions as a plain object, or wrap them in the [`defineApp` helper](#type-lifecycle-functions-with-defineapp) to get typed `{ strapi }` arguments and editor completion.
+
 </div>
 
 ## Available modes
@@ -26807,6 +26809,61 @@ let cronJobKey: string | undefined;
   },
 };
 ```
+
+### Type lifecycle functions with `defineApp`
+
+`defineApp`, exported from `@strapi/strapi`, types the object exported by `src/index`. It returns the object unchanged, so Strapi runs the lifecycle functions exactly as it runs a plain object.
+
+With `defineApp`:
+
+- the `{ strapi }` argument of `register()`, `bootstrap()` and `destroy()` is typed as `Core.Strapi`, without a manual annotation,
+- code editors provide autocompletion on `strapi`, in JavaScript and TypeScript files,
+- an object that includes a key other than `register`, `bootstrap` or `destroy` is a type error, because Strapi rejects such a key at startup.
+
+Applications created with `create-strapi-app` use `defineApp` in `src/index`. A plain object export keeps working, so existing applications don't need any change.
+
+```js title="src/index.js"
+const { defineApp } = require('@strapi/strapi');
+
+module.exports = defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+```ts title="src/index.ts"
+
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+Strapi calls each lifecycle function detached from the exported object, so `this` is `undefined` inside a lifecycle function. In TypeScript, `this` is typed as `void` and using it inside a lifecycle function is a type error. To share code between lifecycle functions, call a function declared in the module instead:
+
+```ts title="src/index.ts"
+
+const seedCategories = async (strapi: Core.Strapi) => {
+  // ...
+};
+
+  async bootstrap({ strapi }) {
+    await seedCategories(strapi); // ✅
+    // this.register?.({ strapi }); ❌ type error: `this` is `void`
+  },
+});
+```
+
+:::tip
+For the TypeScript types that describe `src/index`, such as `Core.AppModule`, see [TypeScript development](/cms/typescript/development#type-the-application-entry-file).
+:::
 
 :::strapi Additional information
 You might find additional information in [this blog article](https://strapi.io/blog/how-to-use-register-function-to-customize-your-strapi-app) about registering lifecycle functions.
@@ -27572,7 +27629,6 @@ module.exports = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -27619,7 +27675,6 @@ module.exports = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -27668,7 +27723,7 @@ If you want to create your own provider without publishing it on npm you can fol
 
 ### Private providers
 
-You can set up a private provider, meaning that every asset URL displayed in the Content Manager will be signed for secure access.
+You can set up a private provider, so that Strapi signs every asset URL for secure access. Strapi signs the URLs it returns in the admin panel and through the REST, GraphQL, and Document Service APIs.
 
 To enable private providers, you must implement the `isPrivate()` method and return `true`.
 
@@ -27693,6 +27748,10 @@ The [Media Library](/cms/features/media-library) feature is powered by a back-en
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
+:::tip
+For a description of what Strapi does with the bucket, the permissions the provider needs, and the recommended IAM role setup, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security).
+:::
+
 ## Installation
 
 To install the official Strapi-maintained AWS S3 provider, run the following command in a terminal:
@@ -27712,11 +27771,8 @@ Provider configuration is defined in [the `/config/plugins` file](/cms/configura
 The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `aws-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that Strapi passes to each provider method:
-  * `upload` and `uploadStream`: options for uploading a file (see the [PutObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/)).
-  * `delete`: options for deleting a file (see the [DeleteObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/)).
-  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
+* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for [upload/uploadStream](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property) and [delete](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property).
 
 ### Basic example
 
@@ -27799,6 +27855,8 @@ The provider uses AWS SDK V3, which defaults to [virtual-hosted-style URIs](http
 baseUrl: `https://s3.${process.env.AWS_REGION}.amazonaws.com/${process.env.AWS_BUCKET}`,
 ```
 
+Setting `baseUrl` turns off URL signing, so do not use this option with `ACL: 'private'` (see [Private bucket and signed URLs](#private-bucket-and-signed-urls)).
+
 :::
 
 :::note Migrating S3 credentials from older Strapi versions
@@ -27836,14 +27894,14 @@ To ensure the provider works correctly, you also need to configure IAM permissio
 
 ### Private bucket and signed URLs
 
-If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed.
+If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to Bucket owner preferred or Object writer). New S3 buckets have ACLs disabled by default.
 
 You can define the expiration time of the signed URL by setting the `signedUrlExpires` option in the `params` object. The default value is 15 minutes.
 
 A private bucket also requires a [bucket CORS rule](#bucket-cors-configuration) that allows the admin panel URL. Without it, the Media Library displays no image thumbnails or image previews.
 
 :::note
-If you are using a CDN, the URLs will not be signed.
+If `baseUrl` is set, for instance to use a CDN, Strapi does not sign URLs, even with `ACL: 'private'`.
 :::
 
 ```js title="/config/plugins.js" {13-17}
@@ -27885,7 +27943,7 @@ The following are the configuration actions to take into account for your AWS S3
 
 ### IAM policy actions
 
-The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+With the default configuration, the AWS S3 provider needs the following permissions:
 
 ```json
 "Action": [
@@ -27896,6 +27954,10 @@ The following are the minimum amount of permissions needed for the AWS S3 provid
   "s3:PutObjectAcl"
 ],
 ```
+
+:::tip
+For a complete policy scoped to one bucket, and for when `s3:PutObjectAcl` can be dropped, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy).
+:::
 
 ### Bucket CORS configuration
 
@@ -28034,7 +28096,7 @@ The following table shows compatibility settings for each provider:
 | Scaleway            | Not needed       | Supported         | Returns correct virtual-hosted URLs |
 | Vultr               | Not needed       | Supported         | -                                 |
 | Backblaze B2        | Not needed       | Supported         | Returns correct virtual-hosted URLs |
-| Cloudflare R2       | Not needed       | Not supported     | Omit `ACL` from parameters        |
+| Cloudflare R2       | Not needed       | Not supported     | Set `ACL` to `undefined`          |
 | Tigris              | Not needed       | Supported         | Single global endpoint; use `region: 'auto'` |
 | Neon                | `true`           | `private` only    | Set `ACL` explicitly; the default `public-read` returns `501 Not Implemented` |
 
@@ -28099,7 +28161,7 @@ module.exports = ({ env }) => ({
 
 ### Cloudflare R2
 
-Cloudflare R2 does not support ACLs.
+Cloudflare R2 does not support ACLs. Set `ACL` to `undefined`: removing the `ACL` key is not enough, because the provider then falls back to `public-read`.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -28117,7 +28179,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -28275,9 +28337,11 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
+- `AES256`: S3-managed keys (SSE-S3), supported by most S3-compatible providers
+- `aws:kms`: AWS KMS-managed keys (SSE-KMS), AWS S3 only
+- `aws:kms:dsse`: Dual-layer SSE with KMS, AWS S3 only
+
+KMS-managed encryption also requires permissions on the KMS key (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
 
 ### Object tagging
 
@@ -28292,6 +28356,8 @@ providerConfig: {
   },
 },
 ```
+
+Object tagging requires the `s3:PutObjectTagging` permission (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
 
 ### Multipart upload configuration
 
@@ -28315,8 +28381,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),
@@ -28429,6 +28493,198 @@ module.exports = {
   },
 };
 ```
+
+
+
+# How Strapi uses your Amazon S3 bucket
+Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security
+
+# How Strapi uses your Amazon S3 bucket
+
+The Amazon S3 provider writes, replaces, and deletes Media Library assets in a single bucket. Strapi never serves the files: browsers download the files from a public bucket, through short-lived signed URLs from a private bucket, or through CloudFront. This page describes each operation on the bucket, the 3 file access modes, the IAM permissions each mode needs, and the recommended credentials setup with an IAM role.
+
+This page is written for security and infrastructure teams reviewing a self-hosted Strapi project that stores Media Library assets on Amazon S3. The provider is configured in the `/config/plugins.js|ts` file. For installation and all configuration options, see the [Amazon S3 provider](/cms/configurations/media-library-providers/amazon-s3) page.
+
+## External storage requirements
+
+By default, Strapi uses the [local provider](/cms/configurations/media-library-providers/local-upload), which stores uploads in the `public/uploads` folder on the disk of the Strapi server. The local provider works when Strapi runs as a single instance, on a disk that persists across restarts and redeployments.
+
+External storage is needed when Strapi runs as several instances, or in containers with ephemeral storage. Of the 3 providers Strapi maintains, 2 store files externally: Amazon S3, which also works with [S3-compatible services](/cms/configurations/media-library-providers/amazon-s3#s3-compatible-services), and [Cloudinary](/cms/configurations/media-library-providers/cloudinary).
+
+:::caution
+Changing the provider does not move existing files. Files uploaded before the change keep their previous URLs in the database, so these files must be migrated as well.
+:::
+
+## Bucket operations
+
+Strapi uses the bucket as file storage for the [Media Library](/cms/features/media-library). The file metadata and the file URLs are stored in the Strapi database, not in the bucket.
+
+The Strapi server accesses the bucket in the following cases:
+
+| Event | What the Strapi server does |
+| --- | --- |
+| File upload | Writes the file to the bucket. For images, Strapi also writes the thumbnail and the [responsive formats](/cms/features/media-library#responsive-images) it generates. |
+| File replacement | Writes the new file, then deletes the previous file if the file key changed. Strapi also deletes the generated formats that the new file no longer has. |
+| File deletion | Deletes the file and all its generated formats from the bucket. |
+
+Strapi does not serve the files itself. Browsers and front-end applications download the files directly from the bucket or from a CDN, depending on the file access mode.
+
+## File access modes
+
+The provider configuration sets how browsers access the files. 2 options decide the mode: `params.ACL`, the ACL that the provider sends with each upload, and `baseUrl`, the domain stored in file URLs.
+
+| Mode | Configuration | Who can download a file | URL expiry |
+| --- | --- | --- | --- |
+| [Public bucket](#public-bucket) | `params.ACL` absent or set to `'public-read'` (default) | Anyone with the file URL | Never |
+| [Private bucket with signed URLs](#private-bucket-with-signed-urls) | `params.ACL: 'private'`, no `baseUrl` | Anyone with a signed URL, until the URL expires | After `params.signedUrlExpires` |
+| [CloudFront distribution](#cloudfront-distribution) | `baseUrl` set to the CloudFront domain, `params.ACL: undefined` | Anyone with the file URL | Never |
+
+### Public bucket
+
+By default, the provider uploads each file with the `public-read` ACL, so anyone who has the URL of a file can download the file. Strapi does not sign URLs in this mode.
+
+The bucket must accept public ACLs. New S3 buckets block public ACLs and have ACLs disabled by default, and reject uploads that set the `public-read` ACL.
+
+### Private bucket with signed URLs
+
+When `params.ACL` is set to `'private'`, Strapi signs a download URL each time Strapi returns a file. Strapi returns files in the admin panel, through the REST and GraphQL APIs, and through the Document Service API. Each signed URL expires after the number of seconds set by `params.signedUrlExpires`, which defaults to 900 seconds (15 minutes). See [Private bucket and signed URLs](/cms/configurations/media-library-providers/amazon-s3#private-bucket-and-signed-urls) for the configuration.
+
+Each signed URL carries the signature of the credentials that created the URL, and S3 authorizes each download as that same identity. Strapi signs URLs with the same credentials used for uploads and deletions (see [AWS credentials](#aws-credentials)).
+
+The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled, with _Object Ownership_ set to Bucket owner preferred or Object writer. New S3 buckets have ACLs disabled by default, and a bucket with ACLs disabled rejects uploads that set the `private` ACL.
+
+:::note
+When `baseUrl` is set, Strapi does not sign URLs, even with `params.ACL: 'private'`.
+:::
+
+### CloudFront distribution
+
+Serving the bucket through Amazon CloudFront removes signed URLs. File URLs no longer depend on the Strapi credentials, so rotating or expiring these credentials does not break existing file URLs.
+
+:::caution
+CloudFront URLs do not expire. Anyone who has the URL of a file can download the file.
+:::
+
+To serve files through CloudFront:
+
+1. Create a CloudFront distribution in front of the bucket, with origin access control.
+2. Set the `baseUrl` option of the provider to the CloudFront domain, so that Strapi stores CloudFront URLs in the database.
+3. Set `params.ACL` to `undefined`, so that the provider sends no ACL with uploads.
+4. Add the CloudFront domain to the `img-src` and `media-src` directives of the [security middleware](/cms/configurations/media-library-providers/amazon-s3#security-middleware-configuration).
+5. Configure CloudFront to return the CORS headers that allow the admin panel URL (see [Bucket CORS configuration](/cms/configurations/media-library-providers/amazon-s3#bucket-cors-configuration)).
+
+Without these CORS headers, cropping and downloading files fail in the Media Library. The `ACL` change is also required. A bucket that blocks public ACLs rejects the default `public-read` ACL, and a bucket with ACLs disabled rejects the `public-read` and `private` ACLs. Removing the `ACL` key is not enough: without the key, the provider falls back to `public-read`.
+
+## IAM policy
+
+Whether Strapi uses an IAM role or an access key, scope the permissions to the one bucket used by the Media Library. With the default provider configuration, the provider needs the following actions:
+
+| Action | Needed in | Why the provider needs the action |
+| --- | --- | --- |
+| `s3:PutObject` | All modes | Uploads files and their generated formats, and writes the new file on replacement. |
+| `s3:DeleteObject` | All modes | Deletes files and their generated formats, and deletes the previous file on replacement. |
+| `s3:GetObject` | Private bucket with signed URLs | Authorizes downloads through signed URLs, since S3 checks the permissions of the identity that signed the URL. |
+| `s3:ListBucket` | Private bucket with signed URLs | Lets S3 return a `404 Not Found` error instead of a `403 Access Denied` error when a signed URL points to a file that does not exist. The provider never lists the bucket. |
+| `s3:PutObjectAcl` | Public bucket, private bucket with signed URLs | Sets the ACL that the provider sends with each upload. Not needed with a CloudFront distribution, where the provider sends no ACL. |
+
+The following policy grants all 5 actions on a bucket named `my-bucket`. Remove the actions that your file access mode does not need.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-bucket"
+    }
+  ]
+}
+```
+
+The [extended provider options](/cms/configurations/media-library-providers/amazon-s3#extended-provider-options) need additional permissions. For instance, [object tagging](/cms/configurations/media-library-providers/amazon-s3#object-tagging) requires `s3:PutObjectTagging`, and [AWS Key Management Service (KMS) encryption](/cms/configurations/media-library-providers/amazon-s3#server-side-encryption) requires permissions on the KMS key.
+
+## AWS credentials
+
+The provider creates a single AWS client from the `s3Options` configuration. Strapi uses the credentials of this client to upload files, delete files, and sign download URLs. The provider has no option to use a separate set of credentials for downloads. With a public bucket or a CloudFront distribution, downloads do not use the Strapi credentials at all.
+
+### IAM role (recommended)
+
+Running Strapi under an IAM role removes the need to store a long-lived access key, and therefore to rotate it. The IAM role can be an EC2 instance profile, an ECS task role, or an IAM role for an EKS service account.
+
+To use an IAM role:
+
+1. Attach the [IAM policy](#iam-policy) to the IAM role.
+2. Remove the `credentials` object from `s3Options` in the provider configuration (see the example below). Without the `credentials` object, the AWS SDK resolves the temporary credentials of the IAM role through its default credential provider chain.
+3. Make sure the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables are not set for the Strapi process. The AWS SDK reads these standard variables, and shared credentials files such as `~/.aws/credentials`, before the credentials of the IAM role.
+
+The following example uses a [private bucket with signed URLs](#private-bucket-with-signed-urls):
+
+```js title="/config/plugins.js"
+module.exports = ({ env }) => ({
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
+```
+
+```ts title="/config/plugins.ts"
+
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
+```
+
+Passing `credentials: fromNodeProviderChain()` (see the AWS credential provider functions in the [basic example](/cms/configurations/media-library-providers/amazon-s3#basic-example)) has the same effect as removing the `credentials` object.
+
+:::caution
+Keeping `credentials` with values read from unset environment variables, such as `accessKeyId: env('AWS_ACCESS_KEY_ID')`, does not fall back to the IAM role. Remove the whole `credentials` object instead.
+:::
+
+The credentials of an IAM role are temporary, and a signed URL stops working when the credentials that signed the URL expire. The AWS SDK keeps using cached credentials until shortly before they expire, so a signed URL can stop working before `params.signedUrlExpires` elapses. The longer `params.signedUrlExpires`, the more likely this early expiry.
+
+### Access key
+
+If Strapi cannot run under an IAM role, create an IAM user dedicated to Strapi, attach the [IAM policy](#iam-policy) to that user, and pass the access key in the `credentials` object of `s3Options` (see the [basic example](/cms/configurations/media-library-providers/amazon-s3#basic-example)). Read the key from environment variables rather than writing the key in the configuration file, and rotate the key regularly.
 
 
 
@@ -49413,7 +49669,7 @@ Before diving deeper into the concepts on this page, please ensure you have:
 - read and understood the basics of the [Admin Panel API](/cms/plugins-development/admin-panel-api)
 :::
 
-A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), and Media Library folders (new folder, rename; see [Media Library folder forms](#media-library-folder-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
+A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), and Media Library folders (new folder, rename; see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
 
 This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
 
@@ -49423,7 +49679,7 @@ The form fields API and the types of the API are unstable: the API and the types
 
 ## Adding fields
 
-A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), or `upload-folder` (see [Media Library folder forms](#media-library-folder-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), or `upload-folder` (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
 ```js title="my-plugin/admin/src/index.js"
 // TeamSelect is a component of your plugin
@@ -49455,7 +49711,7 @@ A plugin registers plugin fields with `app.formFields.unstable_register(form, fi
 
 Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
 
-Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#media-library-folder-forms)). `Component` receives the following props:
+Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). `Component` receives the following props:
 
 | Prop | Description |
 |------|--------------|
@@ -49517,7 +49773,7 @@ The `release` form is the New release, Edit release, and Create release from ski
 - The drawers send `plugins` only once a plugin field changed: a plugin loads its own saved values from `entityId`, not from the request.
 - A refused save shows the server error in a notification, as on the user invite form, and the field errors from `error` on the plugin's fields.
 
-### Media Library folder forms
+### Adding fields to Media Library folder forms
 
 The `upload-folder` form is the New folder and Rename folder dialogs of the [Media Library](/cms/features/media-library#organizing-assets-with-folders). Registering fields on `upload-folder` works like the other forms, with a few differences specific to this dialog:
 
@@ -49569,7 +49825,7 @@ The plugin's server part refuses a value by throwing a validation error (see [Se
 
 - On role and content API token forms, a refused save shows the validation errors on the fields only, without a notification.
 - On user forms, a refused save shows the validation errors on the fields and in an error notification.
-- On the `upload-folder` form, a refused save shows the validation errors on the fields only, without a notification, as described in [Media Library folder forms](#media-library-folder-forms).
+- On the `upload-folder` form, a refused save shows the validation errors on the fields only, without a notification, as described in [Media Library folder forms](#adding-fields-to-media-library-folder-forms).
 
 
 
@@ -55580,6 +55836,8 @@ All server code can technically live in the single entry file, but splitting eac
 :::note Notes
 * The entry file accepts either an object literal or a function that returns the same object shape. When the function form is used, Strapi calls it with `{ env }` (not `{ strapi }`) while loading the plugin module.
 * `config` is a configuration object, not an executable lifecycle hook. Unlike `register()`, `bootstrap()`, or `destroy()`, it is not called as a function during the plugin lifecycle. It is loaded at startup and used to set defaults and validate user configuration. See [server lifecycle](/cms/plugins-development/server-lifecycle) for more information.
+* The resolved entry file can be `.js`, `.cjs`, or `.mjs`. Strapi resolves the package's `strapi-server` export with the `require` condition, then loads the file with `require()`.
+* An ES module entry must be reachable through `require` or `default` in the package's `exports` map: an export reachable only through `import` does not match, and the plugin loader skips the plugin. A `.mjs` entry relies on Node's `require(esm)`, which needs Node 22.12 or later, and cannot use a top-level `await`.
 :::
 
 ## Available actions
@@ -56616,7 +56874,7 @@ The reason function receives the id of the release as `entityId`, and follows th
 
 ## Handling Media Library folder forms
 
-`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
+`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other forms, with a few differences:
 
 ```js title="my-plugin/server/src/register.js"
 const { errors, z } = require('@strapi/utils');
@@ -62081,6 +62339,7 @@ TypeScript development showcases Strapi typings for autocompletion, schema type 
 While developing a [TypeScript](/cms/typescript)-based application with Strapi, you can:
 
 - access [typings for the `Strapi`](#use-strapi-typescript-typings) class with autocompletion,
+- [type the application entry file](#type-the-application-entry-file) with `defineApp`,
 - [generate typings](#generate-typings-for-content-types-schemas) for your project's content-types,
 - [start Strapi programmatically](#start-strapi-programmatically),
 - and follow some TypeScript-specific instructions for [plugins development](#develop-a-plugin-using-typescript).
@@ -62113,6 +62372,41 @@ To experience TypeScript-based autocomplete while developing Strapi applications
 4. Choose `runLifecyclesFunctions` from the list.
 
 5. When the `strapi.runLifecyclesFunctions` method is added, a list of available lifecycle types (i.e. `register`, `bootstrap` and `destroy`) are returned by the code editor. Use keyboard arrows to choose one of the lifecycles and the code will autocomplete.
+
+## Type the application entry file
+
+The `./src/index.ts` file exports the application's [lifecycle functions](/cms/configurations/functions). Wrap the exported object in `defineApp`, exported from `@strapi/strapi`, to type it without annotating each function:
+
+```ts title="./src/index.ts"
+
+  register({ strapi }) {
+    // strapi is typed as Core.Strapi
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+`defineApp` returns the object it receives. An exported plain object, with or without the `{ strapi }: { strapi: Core.Strapi }` annotation, keeps working.
+
+The following types describe the application entry file:
+
+| Type | Description |
+|------|-------------|
+| `Core.AppModule` | The type of the object exported by `./src/index.ts`, with optional `register`, `bootstrap` and `destroy` functions. `defineApp` accepts and returns this type. |
+| `Core.AppLifecycle` | The type of each `Core.AppModule` function: `({ strapi }) => unknown`, called with `this` typed as `void`. Using `this` inside a lifecycle function is a type error. |
+| `Core.Module` | The type of a loaded plugin server module, with required lifecycle functions, routes, controllers and services. It does not describe the application entry file. |
+
+To type a plain object without `defineApp`, use the `satisfies` operator. Using `this` inside a lifecycle function is a type error in this case too:
+
+```ts title="./src/index.ts"
+
+  bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+} satisfies Core.AppModule;
+```
 
 ## Generate typings for content-types schemas
 

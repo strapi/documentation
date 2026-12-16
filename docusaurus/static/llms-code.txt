@@ -20751,7 +20751,7 @@ Description: Promise-returning functions hand back a promise so Strapi can wait 
 (Source: https://docs.strapi.io/cms/configurations/functions#returning-a-promise)
 
 Language: JavaScript
-File path: ./src/index.js
+File path: N/A
 
 ```js
 module.exports = {
@@ -21032,6 +21032,63 @@ export default {
     }
   },
 };
+```
+
+
+## Type lifecycle functions with defineApp
+Description: Applications created with create-strapi-app use defineApp in src/index.
+(Source: https://docs.strapi.io/cms/configurations/functions#type-lifecycle-functions-with-defineapp)
+
+Language: JavaScript
+File path: src/index.js
+
+```js
+const { defineApp } = require('@strapi/strapi');
+
+module.exports = defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    strapi.log.info('Registering the application');
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+Language: TypeScript
+File path: src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+
+const seedCategories = async (strapi: Core.Strapi) => {
+  // ...
+};
+
+export default defineApp({
+  async bootstrap({ strapi }) {
+    await seedCategories(strapi); // ✅
+    // this.register?.({ strapi }); ❌ type error: `this` is `void`
+  },
+});
 ```
 
 
@@ -21669,7 +21726,6 @@ module.exports = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -21720,7 +21776,6 @@ export = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -21778,7 +21833,7 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 
 ## Basic example
-Description: providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) actionOptions to define options that Strapi passes to each provider method: upload and uploadStream: options for uploading a file (see the ).
+Description: provider to define the provider name (i.e., aws-s3) providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) * actionOptions to define options that are passed directly to the parameters to each method respectively.
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#basic-example)
 
 Language: JavaScript
@@ -21894,7 +21949,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
 
 
 ## Private bucket and signed URLs
-Description: :::note If you are using a CDN, the URLs will not be signed.
+Description: :::note If baseUrl is set, for instance to use a CDN, Strapi does not sign URLs, even with ACL: 'private'.
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#private-bucket-and-signed-urls)
 
 Language: JavaScript
@@ -21935,7 +21990,7 @@ module.exports = ({ env }) => ({
 
 
 ## IAM policy actions
-Description: The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+Description: With the default configuration, the AWS S3 provider needs the following permissions:
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#iam-policy-actions)
 
 Language: JSON
@@ -22039,7 +22094,7 @@ module.exports = [
 
 
 ## Scaleway
-Description: | Vultr | Not needed | Supported | - | | Backblaze B2 | Not needed | Supported | Returns correct virtual-hosted URLs | | Cloudflare R2 | Not needed | Not supported | Omit ACL from parameters | | Tigris | Not needed | Supported | Single global endpoint; use region: 'auto' | | Neon | true | private only | Set ACL explicitly; the default public-read returns 501 Not Implemented |
+Description: | Vultr | Not needed | Supported | - | | Backblaze B2 | Not needed | Supported | Returns correct virtual-hosted URLs | | Cloudflare R2 | Not needed | Not supported | Set ACL to undefined | | Tigris | Not needed | Supported | Single global endpoint; use region: 'auto' | | Neon | true | private only | Set ACL explicitly; the default public-read returns 501 Not Implemented |
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#scaleway)
 
 Language: JavaScript
@@ -22130,7 +22185,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -22331,8 +22386,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),
@@ -22444,6 +22497,99 @@ export = {
     };
   },
 };
+```
+
+
+
+# How Strapi uses your Amazon S3 bucket
+Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security
+
+## IAM policy
+Description: The following policy grants all 5 actions on a bucket named my-bucket.
+(Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)
+
+Language: JSON
+File path: N/A
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-bucket"
+    }
+  ]
+}
+```
+
+
+## IAM role (recommended)
+Description: The following example uses a private bucket with signed URLs:
+(Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3-security#iam-role-recommended)
+
+Language: JavaScript
+File path: /config/plugins.js
+
+```js
+module.exports = ({ env }) => ({
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
+```
+
+---
+Language: TypeScript
+File path: /config/plugins.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+  // ...
+  upload: {
+    config: {
+      provider: 'aws-s3',
+      providerOptions: {
+        s3Options: {
+          // No credentials object: the AWS SDK uses the IAM role
+          region: env('AWS_REGION'),
+          params: {
+            ACL: 'private',
+            Bucket: env('AWS_BUCKET'),
+          },
+        },
+      },
+    },
+  },
+  // ...
+});
 ```
 
 
@@ -44772,6 +44918,40 @@ File path: ./src/index.ts
         // ...
       },
     };
+```
+
+
+## Type the application entry file
+Description: The ./src/index.ts file exports the application's lifecycle functions.
+(Source: https://docs.strapi.io/cms/typescript/development#type-the-application-entry-file)
+
+Language: TypeScript
+File path: ./src/index.ts
+
+```ts
+import { defineApp } from '@strapi/strapi';
+
+export default defineApp({
+  register({ strapi }) {
+    // strapi is typed as Core.Strapi
+  },
+  async bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+});
+```
+
+Language: TypeScript
+File path: ./src/index.ts
+
+```ts
+import type { Core } from '@strapi/strapi';
+
+export default {
+  bootstrap({ strapi }) {
+    strapi.log.info('Bootstrapped');
+  },
+} satisfies Core.AppModule;
 ```
 
 
