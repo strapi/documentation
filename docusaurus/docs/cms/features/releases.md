@@ -377,20 +377,6 @@ With both *Scheduled date* options, releases without a release date are listed l
   }}
 />
 
-### Extending releases with plugins {#extending-releases-with-plugins}
-
-An installed plugin can add information to a release or restrict what can be done with it and its entries. These additions only appear when a plugin adds them: without one, releases work as described in the rest of this page.
-
-A plugin can:
-
-- Make a release read-only, with a reason shown above the entries. Editing, deleting, publishing, and creating a release from the skipped entries are then unavailable, but entries can still be added, removed, or changed.
-- Make individual entries of a release read-only, with a reason shown when hovering over a lock icon next to the entry's name. A read-only entry has no **Remove from release** button, and its publish or unpublish choice cannot be changed.
-- Display information above the entries, and next to the release's status badge.
-- Add an option to the **Group by** list, with its own header above each group of entries.
-- Group the releases listed by the **Add to release** action, with a help message below the list.
-
-Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-content-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
-
 ### Audit logging of release actions
 
 <EnterpriseBadge />
@@ -415,3 +401,17 @@ Each log record includes the actor (user name, or `-` for scheduled triggers), t
 :::note
 Deleting an entry or a locale that happens to be in a pending release does not create a "Remove entry from release" log. Only explicit removal is recorded. The delete action on the entry or locale itself is logged separately.
 :::
+
+### Extending releases with plugins {#extending-releases-with-plugins}
+
+An installed plugin can add information to a release or restrict what can be done with it and its entries. These additions only appear when a plugin adds them: without one, releases work as described in the rest of this page.
+
+A plugin can:
+
+- Make a release read-only, with a reason shown above the entries. Editing, deleting, publishing, and creating a release from the skipped entries are then unavailable, but entries can still be added, removed, or changed.
+- Make individual entries of a release read-only, with a reason shown when hovering over a lock icon next to the entry's name. A read-only entry has no **Remove from release** button, and its publish or unpublish choice cannot be changed.
+- Display information above the entries, and next to the release's status badge.
+- Add an option to the **Group by** list, with its own header above each group of entries.
+- Group the releases listed by the **Add to release** action, with a help message below the list.
+
+Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-content-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
