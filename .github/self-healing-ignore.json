@@ -3209,6 +3209,71 @@
       "number": 29126,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3798",
       "added": "2026-12-15"
+    },
+    {
+      "number": 29143,
+      "reason": "Triage: UI keyboard input bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 29079,
+      "reason": "Triage: internal concurrency fix for transaction handling",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28959,
+      "reason": "Triage: UI display bug fix for token data",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28887,
+      "reason": "Triage: bug fix preventing unwanted permission errors",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28794,
+      "reason": "Triage: internal plugin resolution fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28779,
+      "reason": "Triage: internal database transaction handling fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28746,
+      "reason": "Triage: UI layout fix for visibility",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28619,
+      "reason": "Triage: form state management bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28353,
+      "reason": "Triage: UI navigation bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28131,
+      "reason": "Triage: internal query optimization",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 27762,
+      "reason": "Triage: internal form handling fix for relation creation",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 27481,
+      "reason": "Triage: dependency resolution fix for installation compatibility",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 29158,
+      "reason": "Router: Docs already correctly state /files ignores pagination. This PR corrects the OpenAPI schema to match the documented behavior. No public API change.",
+      "added": "2026-12-16"
     }
   ]
 }
