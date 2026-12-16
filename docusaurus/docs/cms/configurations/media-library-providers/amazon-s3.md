@@ -20,6 +20,10 @@ The [Media Library](/cms/features/media-library) feature is powered by a back-en
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
+:::tip
+For a description of what Strapi does with the bucket, the permissions the provider needs, and the recommended IAM role setup, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security).
+:::
+
 ## Installation
 
 To install the official Strapi-maintained AWS S3 provider, run the following command in a terminal:
@@ -51,11 +55,8 @@ Provider configuration is defined in [the `/config/plugins` file](/cms/configura
 The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `aws-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that Strapi passes to each provider method:
-  * `upload` and `uploadStream`: options for uploading a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/" text="PutObjectCommand AWS documentation"/>).
-  * `delete`: options for deleting a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/" text="DeleteObjectCommand AWS documentation"/>).
-  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
+* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property" text="upload/uploadStream"/> and <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property" text="delete"/>.
 
 ### Basic example
 
@@ -152,6 +153,8 @@ The provider uses AWS SDK V3, which defaults to <ExternalLink to="https://docs.a
 baseUrl: `https://s3.${process.env.AWS_REGION}.amazonaws.com/${process.env.AWS_BUCKET}`,
 ```
 
+Setting `baseUrl` turns off URL signing, so do not use this option with `ACL: 'private'` (see [Private bucket and signed URLs](#private-bucket-and-signed-urls)).
+
 :::
 
 :::note Migrating S3 credentials from older Strapi versions
@@ -192,14 +195,14 @@ To ensure the provider works correctly, you also need to configure IAM permissio
 
 ### Private bucket and signed URLs
 
-If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed.
+If your bucket is configured to be private, set the `ACL` option to `private` in the `params` object. This ensures file URLs are signed. The provider sends the `private` ACL with each upload, so the bucket must have ACLs enabled (_Object Ownership_ set to Bucket owner preferred or Object writer). New S3 buckets have ACLs disabled by default.
 
 You can define the expiration time of the signed URL by setting the `signedUrlExpires` option in the `params` object. The default value is 15 minutes.
 
 A private bucket also requires a [bucket CORS rule](#bucket-cors-configuration) that allows the admin panel URL. Without it, the Media Library displays no image thumbnails or image previews.
 
 :::note
-If you are using a CDN, the URLs will not be signed.
+If `baseUrl` is set, for instance to use a CDN, Strapi does not sign URLs, even with `ACL: 'private'`.
 :::
 
 ```js title="/config/plugins.js" {13-17}
@@ -241,7 +244,7 @@ The following are the configuration actions to take into account for your AWS S3
 
 ### IAM policy actions
 
-The following are the minimum amount of permissions needed for the AWS S3 provider to work:
+With the default configuration, the AWS S3 provider needs the following permissions:
 
 ```json
 "Action": [
@@ -252,6 +255,10 @@ The following are the minimum amount of permissions needed for the AWS S3 provid
   "s3:PutObjectAcl"
 ],
 ```
+
+:::tip
+For a complete policy scoped to one bucket, and for when `s3:PutObjectAcl` can be dropped, see [How Strapi uses your Amazon S3 bucket](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy).
+:::
 
 ### Bucket CORS configuration
 
@@ -390,7 +397,7 @@ The following table shows compatibility settings for each provider:
 | Scaleway            | Not needed       | Supported         | Returns correct virtual-hosted URLs |
 | Vultr               | Not needed       | Supported         | -                                 |
 | Backblaze B2        | Not needed       | Supported         | Returns correct virtual-hosted URLs |
-| Cloudflare R2       | Not needed       | Not supported     | Omit `ACL` from parameters        |
+| Cloudflare R2       | Not needed       | Not supported     | Set `ACL` to `undefined`          |
 | Tigris              | Not needed       | Supported         | Single global endpoint; use `region: 'auto'` |
 | Neon                | `true`           | `private` only    | Set `ACL` explicitly; the default `public-read` returns `501 Not Implemented` |
 
@@ -455,7 +462,7 @@ module.exports = ({ env }) => ({
 
 ### Cloudflare R2
 
-Cloudflare R2 does not support ACLs.
+Cloudflare R2 does not support ACLs. Set `ACL` to `undefined`: removing the `ACL` key is not enough, because the provider then falls back to `public-read`.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -473,7 +480,7 @@ module.exports = ({ env }) => ({
           endpoint: env('R2_ENDPOINT'), // e.g. "https://<account-id>.r2.cloudflarestorage.com"
           params: {
             Bucket: env('R2_BUCKET'),
-            // Do NOT set ACL - R2 does not support ACLs
+            ACL: undefined, // R2 does not support ACLs; omitting the key sends public-read
           },
         },
         // highlight-end
@@ -633,9 +640,12 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
+- `AES256`: S3-managed keys (SSE-S3), supported by most S3-compatible providers
+- `aws:kms`: AWS KMS-managed keys (SSE-KMS), AWS S3 only
+- `aws:kms:dsse`: Dual-layer SSE with KMS, AWS S3 only
+
+KMS-managed encryption also requires permissions on the KMS key (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
+
 
 ### Object tagging
 
@@ -650,6 +660,8 @@ providerConfig: {
   },
 },
 ```
+
+Object tagging requires the `s3:PutObjectTagging` permission (see [IAM policy](/cms/configurations/media-library-providers/amazon-s3-security#iam-policy)).
 
 ### Multipart upload configuration
 
@@ -673,8 +685,6 @@ module.exports = ({ env }) => ({
     config: {
       provider: 'aws-s3',
       providerOptions: {
-        baseUrl: env('CDN_URL'),
-        rootPath: env('CDN_ROOT_PATH'),
         s3Options: {
           credentials: {
             accessKeyId: env('AWS_ACCESS_KEY_ID'),

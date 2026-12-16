@@ -115,7 +115,6 @@ module.exports = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -166,7 +165,6 @@ export = {
         // (optional)
         // Generate a signed URL for the given file.
         // The signed URL allows secure access to the file.
-        // Only Content Manager assets will be signed.
         // Returns an object {url: string}.
       },
       isPrivate() {
@@ -219,7 +217,7 @@ If you want to create your own provider without publishing it on npm you can fol
 
 ### Private providers
 
-You can set up a private provider, meaning that every asset URL displayed in the Content Manager will be signed for secure access.
+You can set up a private provider, so that Strapi signs every asset URL for secure access. Strapi signs the URLs it returns in the admin panel and through the REST, GraphQL, and Document Service APIs.
 
 To enable private providers, you must implement the `isPrivate()` method and return `true`.
 
