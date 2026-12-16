@@ -35,6 +35,8 @@ These APIs and the components of these APIs are unstable: the APIs and the compo
 
 ## Adding a menu
 
+<UnstableBadge />
+
 Menus show in the order the plugins add the menus:
 
 - On desktop, plugin menus appear at the bottom of the main navigation, above the profile menu, and each plugin menu opens to the right of the navigation.
@@ -59,7 +61,7 @@ Menus show in the order the plugins add the menus:
     width="60%"
   />
 
-A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the other contexts. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts:
+A menu is a component that renders `unstable_MainNavMenu`. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts. When the function switches the context, the cached data of the previous context must clear (see [Clear cached data when the context changes](/cms/plugins-development/admin-request-headers#clear-cached-data-when-the-context-changes)). The following component shows the current context and lists the other contexts:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -197,6 +199,8 @@ Strapi renders each menu component in a separate slot:
 - A component that suspends, for example a `React.lazy` component, waits in a separate slot instead of blocking the navigation.
 
 ## Tinting the navigation
+
+<UnstableBadge />
 
 A tint is a component that renders `unstable_MainNavTint` with a color. The following component tints the navigation with the color of the current context, when the current context asks for a tint:
 

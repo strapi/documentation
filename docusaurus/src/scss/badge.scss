@@ -113,6 +113,7 @@
 
   &--alpha,
   &--beta,
+  &--unstable,
   &--version {
     height: 27px;
     position: relative;
@@ -138,6 +139,14 @@
     --custom-badge-border-color: var(--strapi-neutral-200);
     --custom-badge-tooltip-background-color: var(--custom-badge-background-color);
     --custom-badge-tooltip-color: var(--strapi-neutral-600);
+  }
+
+  &--unstable {
+    --custom-badge-background-color: var(--strapi-danger-100);
+    --custom-badge-color: var(--strapi-danger-600);
+    --custom-badge-border-color: var(--strapi-danger-200);
+    --custom-badge-tooltip-background-color: var(--custom-badge-background-color);
+    --custom-badge-tooltip-color: var(--custom-badge-color);
   }
 
   &--featureflag {
@@ -168,8 +177,7 @@
 
   // The add-on badges share one look: a feature sold separately from the plan
   // badge sitting next to it.
-  &--sso,
-  &--aiaddon {
+  &--addon {
     --custom-badge-background-color: #33324D;
     --custom-badge-color: var(--strapi-neutral-0);
     --custom-badge-border-color: #33324D;
@@ -329,9 +337,9 @@ main .badge--business,
 main .badge--pro,
 main .badge--enterprise,
 main .badge--growth,
-main .badge--sso,
-main .badge--aiaddon,
+main .badge--addon,
 main .badge--aienhanced,
+main .badge--unstable,
 main .badge--version {
   .badge__tooltip {
     @include badge-tooltip();
@@ -798,8 +806,7 @@ h6 + .badge:not(.badge--inline) ~ p {
       --custom-badge-color: white;
       --custom-badge-tooltip-background-color: var(--strapi-neutral-100);
     }
-    &--sso,
-    &--aiaddon {
+    &--addon {
       --custom-badge-color: #242432;
       --custom-badge-background-color: #DCDCE3;
       --custom-badge-border-color: #32324D;
@@ -808,6 +815,7 @@ h6 + .badge:not(.badge--inline) ~ p {
     }
     &--alpha,
     &--beta,
+    &--unstable,
     &--featureflag,
     &--version,
     &--inline {
@@ -816,6 +824,9 @@ h6 + .badge:not(.badge--inline) ~ p {
     }
     &--beta {
       --custom-badge-color: var(--strapi-secondary-200);
+    }
+    &--unstable {
+      --custom-badge-color: var(--strapi-danger-500);
     }
     &--featureflag {
       --custom-badge-color: var(--strapi-alternative-500);

@@ -53,7 +53,7 @@ Some specific features require additional configuration:
 | [Lifecycle functions](/cms/configurations/functions) | In the `/src/index` file | Optionally used to perform various actions that happen during the server lifecycle. Includes the `register`, `bootstrap`, and `destroy` functions. |
 | [Cron jobs](/cms/configurations/cron) | <ul><li>In the `/config/server` file to enable the feature</li><li>In a dedicated, optional `cron-tasks` file that can be used to declare the jobs</li></ul> | Required to set up CRON jobs for the server. |
 | [Environment variables](/cms/configurations/environment) | In dedicated files and folders for the environment (e.g., `config/env/production/server`) | Optionally used to define different environments and their variables. |
-| [Single Sign-On (SSO)](/cms/configurations/guides/configure-sso) <EnterpriseBadge /> <SsoBadge /> | In the `config/admin` file | Required to use the SSO feature if enabled on your project. |
+| [Single Sign-On (SSO)](/cms/configurations/guides/configure-sso) <EnterpriseBadge /> <AddonBadge name="sso" /> | In the `config/admin` file | Required to use the SSO feature if enabled on your project. |
 | [Feature flags](/cms/configurations/features) | In the `config/features` file | Optional for a typical, stable Strapi application.<br/>Only required to enable [future flags](/cms/configurations/features).|
 
 ## Guides

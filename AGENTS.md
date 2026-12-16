@@ -29,7 +29,7 @@ The documentation covers two products with different audiences:
 
 ## Inki: the documentation toolkit
 
-Before writing, reviewing, or submitting documentation in this repository, use Inki instead of improvising your own process. It encodes the templates, authoring guides, style rules, review rubrics, and git conventions of the Strapi docs. Overview: `claude-plugins/inki/README.md`.
+Agents MUST use Inki to write, review, and submit documentation in this repository, instead of improvising their own process. Inki encodes the templates, authoring guides, style rules, review rubrics, and git conventions of the Strapi docs. Overview: `claude-plugins/inki/README.md`.
 
 Inki skills are named `inki-<skill>` and are linked into `.claude/skills/`, `.agents/skills/`, and `.cursor/skills/`, so agents that read these folders discover them on their own. If your tool does not read any of them, the sources are in `claude-plugins/inki/skills/<skill>/SKILL.md`: pick one from the `description` in its frontmatter, treat `$ARGUMENTS` as the arguments the user gave, and resolve relative paths from the directory of the `SKILL.md` file. When a skill dispatches an `inki-<name>` agent your tool does not provide, follow `claude-plugins/inki/agents/inki-<name>.md` instead.
 
@@ -182,6 +182,8 @@ See `claude-plugins/inki/skills/inki-references/prompts/README.md` for detailed 
 ## PR, branch, and git rules
 
 See [`git-rules.md`](git-rules.md) for all commit, PR, and branch safety conventions.
+
+Agents MUST go through the Inki skills for every git operation: `inki-branch`, `inki-commit`, `inki-push`, and `inki-pr`, or `inki-submit` to chain all four. To rewrite the title or description of an existing PR, use `inki-pr-fix`. Never run `git commit`, `git push`, or `gh pr create` directly: the Inki skills enforce the branch prefixes, protected paths, and PR conventions of `git-rules.md`. If your tool pushes and opens the pull request itself (for example, the GitHub Copilot cloud agent), still apply the commit message, PR title, and PR description rules of `inki-commit` and `inki-pr`.
 
 ### Branch naming
 - `cms/` — branches touching only `docs/cms/` and `static/`

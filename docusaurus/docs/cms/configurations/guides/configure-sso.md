@@ -23,13 +23,13 @@ Configure SSO providers in the Strapi admin panel by registering OAuth/OIDC appl
 
 </Tldr>
 
-<EnterpriseBadge/> <SsoBadge />
+<EnterpriseBadge/> <AddonBadge name="sso" />
 
 [Single Sign-On (SSO)](/cms/features/sso) on Strapi allows you to configure additional sign-in and sign-up methods for the Strapi admin panel.
 
 :::prerequisites
 
-- To configure SSO on your application, you will need an <EnterpriseBadge /> plan or the <SsoBadge /> add-on.
+- To configure SSO on your application, you will need an <EnterpriseBadge /> plan or the <AddonBadge name="sso" /> add-on.
 - Make sure Strapi is part of the applications you can access with your provider. For example, with Microsoft (Azure) Active Directory, you must first ask someone with the right permissions to add Strapi to the list of allowed applications. Please refer to your provider(s) documentation to learn more about that.
 :::
 

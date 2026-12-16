@@ -33,6 +33,13 @@ test('prefersMarkdown: explicit text/markdown wins', () => {
   assert.equal(prefersMarkdown('text/markdown;q=0.9, */*;q=0.1'), true);
 });
 
+test('prefersMarkdown: equal quality goes to the type listed first', () => {
+  assert.equal(prefersMarkdown('text/markdown, text/html, */*'), true);
+  assert.equal(prefersMarkdown('text/markdown, */*'), true);
+  assert.equal(prefersMarkdown('text/markdown, text/plain, text/*'), true);
+  assert.equal(prefersMarkdown('text/html, text/markdown, */*'), false);
+});
+
 test('prefersMarkdown: browsers and wildcards keep HTML', () => {
   assert.equal(prefersMarkdown(null), false);
   assert.equal(prefersMarkdown('*/*'), false);
@@ -97,6 +104,31 @@ test('missing path with Accept: text/markdown returns a Markdown 404', async () 
   ]);
 });
 
+test('HEAD with Accept: text/markdown gets the same response as GET', async () => {
+  const head = (path) => new Request(`${ORIGIN}${path}`, { method: 'HEAD', headers: { accept: 'text/markdown' } });
+
+  const res = await negotiateMarkdown(head('/cms/intro'), fakeFetch({ '/cms/intro.md': 200 }));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
+
+  const missing = await negotiateMarkdown(head('/does-not-exist'), fakeFetch({}));
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('content-type'), 'text/markdown; charset=utf-8');
+});
+
+test('links shown to agents use the public host, not the origin host', async () => {
+  const origin = 'https://docs-vercel-v5.strapi.io';
+  const at = (path) => new Request(`${origin}${path}`, { headers: { accept: 'text/markdown' } });
+
+  const page = await negotiateMarkdown(at('/cms/intro'), fakeFetch({ '/cms/intro.md': 200 }));
+  assert.equal(page.headers.get('link'), `<${ORIGIN}/cms/intro>; rel="alternate"; type="text/html"`);
+
+  const missing = await negotiateMarkdown(at('/does-not-exist'), fakeFetch({}));
+  const body = await missing.text();
+  assert.ok(body.includes(`${ORIGIN}/llms.txt`));
+  assert.ok(!body.includes(origin));
+});
+
 test('HTML-only page without a twin falls through to HTML', async () => {
   const fetchImpl = fakeFetch({ '/search': 200 });
   const res = await negotiateMarkdown(get('/search', 'text/markdown'), fetchImpl);
@@ -134,12 +166,12 @@ test('missing .md file requested by a browser keeps the HTML 404', async () => {
   assert.equal(fetchImpl.calls.length, 0);
 });
 
-test('other file paths and non-GET requests are untouched', async () => {
+test('other file paths and methods other than GET and HEAD are untouched', async () => {
   const fetchImpl = fakeFetch({});
   assert.equal(await negotiateMarkdown(get('/llms.txt', 'text/markdown'), fetchImpl), undefined);
   assert.equal(await negotiateMarkdown(get('/img/logo.png', 'text/markdown'), fetchImpl), undefined);
-  const head = new Request(`${ORIGIN}/`, { method: 'HEAD', headers: { accept: 'text/markdown' } });
-  assert.equal(await negotiateMarkdown(head, fetchImpl), undefined);
+  const post = new Request(`${ORIGIN}/`, { method: 'POST', headers: { accept: 'text/markdown' } });
+  assert.equal(await negotiateMarkdown(post, fetchImpl), undefined);
   assert.equal(fetchImpl.calls.length, 0);
 });
 

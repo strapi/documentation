@@ -190,9 +190,19 @@ jobs:
                 { type: "actions", elements: [
                   { type: "button", text: { type: "plain_text", text: "View Strapi CMS release" }, url: $release },
                   { type: "button", text: { type: "plain_text", text: "View Strapi Docs milestone" }, url: $milestone }
-                ] },
-                { type: "section", text: { type: "mrkdwn", text: $details } }
-              ] + (if $launchable == "true" then [
+                ] }
+              ]
+              # Slack refuses a section whose text exceeds 3000 characters, and a
+              # long milestone goes past that. The details are split at line
+              # breaks into as many sections as needed, kept a little under the
+              # limit.
+              + ($details | split("\n")
+                  | reduce .[] as $line ([];
+                      if length > 0 and ((.[length - 1] + "\n" + $line) | length) <= 2900
+                      then .[length - 1] += "\n" + $line
+                      else . + [$line] end)
+                  | map({ type: "section", text: { type: "mrkdwn", text: . } }))
+              + (if $launchable == "true" then [
                 { type: "actions", elements: [
                   { type: "button", style: "primary", text: { type: "plain_text", text: "Launch Docs Release process" }, url: $run }
                 ] },
