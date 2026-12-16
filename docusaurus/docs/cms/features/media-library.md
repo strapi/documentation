@@ -1398,12 +1398,6 @@ With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a
 - Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
 - A space can use central files in the entries of the space. A space cannot upload files, create folders, or move files and folders into a central folder, and cannot move, replace, or delete central files and folders.
 
-Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
-
-Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home keeps the space of each item.
-
-Moving files or folders to another space is refused when an entry that uses a moved file, including a file inside a moved folder, cannot reach the file from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
-
 In the Control center, the table view of the Media Library adds a **Space** column after the name. The column shows **Central** for a central file or folder, or the name of the space that holds the file or folder. The toolbar also adds a space filter, set to **All spaces** by default, that lists **Central** and every space. The column and the filter are not displayed in a space.
 
 <ThemedImage
@@ -1413,6 +1407,12 @@ In the Control center, the table view of the Media Library adds a **Space** colu
     dark: '/img/assets/spaces/ml-control-center-table_DARK.png',
   }}
 />
+
+Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
+
+Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home keeps the space of each item.
+
+Moving files or folders to another space is refused when an entry that uses a moved file, including a file inside a moved folder, cannot reach the file from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
 
 In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read the reason:
 

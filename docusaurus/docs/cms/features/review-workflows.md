@@ -185,6 +185,10 @@ The audit log entry for a stage change shares its name with the [`review-workflo
 
 With the [Spaces plugin](/cms/plugins/spaces), review workflows and their stages are project-wide: each workflow applies to the entries of every space. Workflows are managed from the Control center, and are read-only in a space. In a space, each workflow only lists the central content-types and the content-types available in that space.
 
-Changing the stage of an entry only uses the roles that the user holds in the current place: the roles held in the space when working in a space, or the roles held in the Control center when working from the Control center. In a space, a user can only move an entry to or from the stages that the roles held in that space allow. When no role available in a space can move entries to or from a stage, only a super admin, or a user working from the Control center with a role that allows the move, can move these entries. An entry can only be assigned to a user who holds a role in the space of the entry, or in the Control center. A central entry can only be assigned to a user who holds a role in the Control center.
+Changing the stage of an entry only uses the roles that the user holds in the current place: the roles held in the space when working in a space, or the roles held in the Control center when working from the Control center. 
+
+In a space, a user can only move an entry to or from the stages that the roles held in that space allow. When no role available in a space can move entries to or from a stage, only a super admin, or a user working from the Control center with a role that allows the move, can move these entries.
+
+An entry can only be assigned to a user who holds a role in the space of the entry, or in the Control center. A central entry can only be assigned to a user who holds a role in the Control center.
 
 <!-- TODO: document the stage warnings for spaces where no role can move entries once available. -->

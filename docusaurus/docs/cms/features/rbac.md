@@ -341,7 +341,7 @@ A user who no longer holds any role in any place is deleted, as Strapi never kee
 
 #### Roles and users in the Control center
 
-In the Control center, the *Roles* interface has an **Available in** column that lists the places of each role, and shows **All spaces** for Super Admin. Use the place filter, which shows **All places** by default, to only list the roles available in the Control center or in one space. Super Admin is listed whatever the place.
+In the Control center, the *Roles* interface has an **Available in** column that lists the places of each role, and shows _All spaces_ for Super Admin. Use the place filter, which shows _All places_ by default, to only list the roles available in the Control center or in one space. Super Admin is listed whatever the place.
 
 <ThemedImage
   alt="Roles list with the Available in column"
@@ -355,7 +355,7 @@ In the role form, the **Available in** field sets the places of the role:
 
 - A new role starts in the Control center.
 - A role needs at least one place, so the last place of the field is locked.
-- For Super Admin, the field shows **All spaces** and cannot be changed.
+- For Super Admin, the field shows _All spaces_ and cannot be changed.
 
 If you remove the Control center from the only role that gives you access to the Control center, the field displays a warning: "No other role of yours is available in the Control center. Once you save, you lose access to the Control center."
 
@@ -367,7 +367,7 @@ If you remove the Control center from the only role that gives you access to the
   }}
 />
 
-The *Users* interface has a **Spaces** column that lists the places where each user holds a role, and shows **All spaces** for super admins. Use the place filter, which shows **All places** by default, to only list the users who hold a role in the Control center or in one space. Super admins are listed whatever the place.
+The *Users* interface has a **Spaces** column that lists the places where each user holds a role, and shows _All spaces_ for super admins. Use the place filter, which shows _All places_ by default, to only list the users who hold a role in the Control center or in one space. Super admins are listed whatever the place.
 
 <ThemedImage
   alt="Users list with the Spaces column"
