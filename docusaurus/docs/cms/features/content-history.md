@@ -169,4 +169,6 @@ If the [Internationalization (i18n)](/cms/features/internationalization) feature
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), the versions of an entry belong to the space of the entry. When Strapi gives an entry another space at start, for example after a change of the mode of its content-type, its versions take the new space. Each place only shows the history of the entries it can read. In a space, the history of a central entry is read-only: the **Restore** button is disabled, and central entries are restored from the Control center.
+With the [Spaces plugin](/cms/plugins/spaces), the versions of an entry belong to the space of the entry. When Strapi gives an entry another space at start, for example after a change of the mode of its content-type, its versions take the new space. Each place only shows the history of the entries it can read.
+
+In a space, the history of a central entry is read-only: the **Restore** button is disabled, and central entries are restored from the Control center.
