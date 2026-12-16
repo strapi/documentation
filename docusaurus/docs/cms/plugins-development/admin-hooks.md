@@ -698,7 +698,36 @@ An option without a `pluginId` or a `label`, or a second option with the same `p
 
 The admin hook only adds the option: a plugin also registers the matching group on the server, with `unstable_addGroupBy()` on the `release-action` service of the `content-releases` plugin, from `register()` or `bootstrap()`:
 
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="my-plugin/server/src/bootstrap.js"
+// getSpaceOf is a function of your plugin
+const { getSpaceOf } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
 ```ts title="my-plugin/server/src/bootstrap.ts"
+import type { Core } from '@strapi/strapi';
+
+// getSpaceOf is a function of your plugin
+import { getSpaceOf } from './utils';
+
 export default ({ strapi }: { strapi: Core.Strapi }) => {
   strapi
     .plugin('content-releases')
@@ -712,6 +741,9 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     });
 };
 ```
+
+</TabItem>
+</Tabs>
 
 `getGroupName` receives each entry of the page, with its content unsanitized, and returns the name of its group: it must not read from fields the requesting user cannot access. `sort` is optional and is sanitized the same way as core's own sort values. A plugin adds one group by; adding a second one, or an option without `getGroupName`, throws.
 
