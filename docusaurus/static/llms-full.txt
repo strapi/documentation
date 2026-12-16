@@ -9065,7 +9065,7 @@ Documents  can be fetched by their `documentId`.
 
 ### Fetch multiple documents
 
-To fetch multiple documents  you can use simple, flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
+To fetch multiple documents  you can use flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
 
 Flat queries return only the requested fields for each document. Relay-style queries end with `_connection` and return a `nodes` array together with a `pageInfo` object. Use Relay-style queries when you need pagination metadata.
 
@@ -9659,6 +9659,40 @@ mutation DeleteUploadFile($deleteUploadFileId: ID!) {
 
 :::tip
 If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)).
+:::
+
+## Enumeration values {#enumeration-values}
+
+GraphQL does not allow an enum value to be named `true`, `false`, or `null` (see the [GraphQL specification](https://spec.graphql.org/October2021/#sec-Enum-Value)). If a content-type enumeration field uses one of these 3 words as a value, the GraphQL schema renames it to `TRUE`, `FALSE`, or `NULL`. Every other value keeps its original name in the schema.
+
+The stored value does not change. REST, the database, and GraphQL filters continue to use the original value, for example `"true"`.
+
+```graphql title="Example: Query an enumeration field that uses the reserved word true as a value"
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+```json title="Example response"
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
+  }
+}
+```
+
+The query above finds the document by its stored value, `"true"`. The response returns the GraphQL schema name for the same field, `"TRUE"`.
+
+:::warning Enumeration values that collide after renaming
+If an enumeration field has 2 values that get the same GraphQL name, for example `true` and `TRUE`, the server does not start. It stops with an error naming the enum and the colliding values. Rename one of the values to remove the conflict.
 :::
 
 ## Filters
@@ -49582,6 +49616,10 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
+:::caution
+Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
+
 ### `INJECT-COLUMN-IN-TABLE`
 
 The `Admin/CM/pages/ListView/inject-column-in-table` hook can add or mutate columns in the List view of the [Content Manager](/cms/intro):
@@ -49694,11 +49732,7 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 }
 ```
 
-### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`  {#unstable_inject-column-in-bulk-publish}
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
+### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
 
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
@@ -49811,10 +49845,6 @@ interface ListCellMeta {
 ```
 
 ### `UNSTABLE_MUTATE-SELECTION-LABEL`
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
 
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
@@ -57938,6 +57968,8 @@ module.exports = (config, { strapi }) => {
 
 To simplify and automate the build of the GraphQL schema, we introduced the Shadow CRUD feature. It automatically generates the type definitions, queries, mutations and resolvers based on your models.
 
+Enumeration fields that use the reserved GraphQL words `true`, `false`, or `null` as values are renamed in the generated schema (see [enumeration values](/cms/api/graphql#enumeration-values)).
+
 **Example:**
 
 If you've generated an API called `Document` using [the interactive `strapi generate` CLI](/cms/cli#strapi-generate) or the administration panel, your model looks like this:
@@ -58671,7 +58703,7 @@ If you haven't edited the [configuration file](#available-options), it is alread
 
 ###### Limit max depth and complexity
 
-A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied** — set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
+A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied**: set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
 
 :::tip
 To increase GraphQL security even further, 3rd-party tools can be used, such as [GraphQL Armor](https://escape.tech/graphql-armor/docs/getting-started), a set of security middlewares for GraphQL servers.

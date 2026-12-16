@@ -7024,6 +7024,39 @@ mutation DeleteUploadFile($deleteUploadFileId: ID!) {
 ```
 
 
+## Enumeration values
+Description: The stored value does not change.
+(Source: https://docs.strapi.io/cms/api/graphql#enumeration-values)
+
+Language: JSON
+File path: Example:
+
+```json
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+Language: JSON
+File path: Example
+
+```json
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
+  }
+}
+```
+
+
 ## Filters
 Description: Code example from "Filters"
 (Source: https://docs.strapi.io/cms/api/graphql#filters)
@@ -34409,7 +34442,7 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ## UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH
 Description: The Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish hook can add or mutate columns in the bulk publish modal.
-(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable_inject-column-in-bulk-publish)
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-inject-column-in-bulk-publish)
 
 Language: JavaScript
 File path: my-plugin/admin/src/index.js
