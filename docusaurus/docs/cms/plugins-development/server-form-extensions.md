@@ -249,7 +249,7 @@ A plugin that needs database data for the check should query the database once p
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
 
-## Making releases read-only
+## Making releases read-only <UnstableBadge /> {#making-releases-read-only}
 
 A plugin can make some [releases](/cms/features/releases) read-only too, with a reason the admin user sees, for example a release managed from somewhere else. Call `unstable_addReadOnlyReasons('release', ...)` the same way as for roles:
 
