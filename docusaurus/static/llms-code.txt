@@ -13477,8 +13477,8 @@ File path: N/A
 
 
 ## Update fileInfo
-Description: fileInfo is the only accepted parameter, and describes the fileInfo to update:
-(Source: https://docs.strapi.io/cms/api/rest/upload#update-fileinfo)
+Description: name - alternativeText - caption - focalPoint
+(Source: https://docs.strapi.io/cms/api/rest/upload#update-fileinfo-only)
 
 Language: JavaScript
 File path: N/A
@@ -13495,6 +13495,35 @@ const newFileData = {
 const form = new FormData();
 
 form.append('fileInfo', JSON.stringify(newFileData));
+
+const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
+  method: 'post',
+  body: form,
+});
+```
+
+
+## Replace a file
+Description: Add a fileInfo object to update the metadata of the file in the same request.
+(Source: https://docs.strapi.io/cms/api/rest/upload#replace-a-file)
+
+Language: JavaScript
+File path: N/A
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const fileId = 50;
+const file = await blobFrom('./new-photo.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'new-photo.jpg');
+// Optional: update the metadata at the same time
+form.append(
+  'fileInfo',
+  JSON.stringify({ alternativeText: 'Updated homepage hero' })
+);
 
 const response = await fetch(`http://localhost:1337/api/upload?id=${fileId}`, {
   method: 'post',
