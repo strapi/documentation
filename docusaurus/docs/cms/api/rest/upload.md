@@ -320,6 +320,8 @@ The following parameters are accepted:
 | `fileInfo` (optional) | The metadata of the file(s): `name`, `alternativeText`, `caption`, and `focalPoint`. |
 | `folder` (optional) | <VersionBadge version="5.63.0" noTooltip /> The numeric `id` of the Media Library folder to upload to (see [upload files to a specific folder](#upload-files-to-a-specific-folder)). If omitted, files are placed in the "API Uploads" folder. |
 
+When a request includes several files in the `files` field, each file is paired with its `fileInfo` entry by the order it was sent. The response lists the files in that same order.
+
 :::info Signed URLs with private S3 buckets
 When using AWS S3 with the `ACL` parameter set to `"private"`, file URLs returned by the upload endpoints are automatically signed. Signed URLs include `X-Amz-Signature` query parameters and an `isUrlSigned: true` flag in the response, making them accessible despite the private bucket ACL. Signed URLs expire based on your `signedUrlExpires` configuration (default: 15 minutes).
 :::
