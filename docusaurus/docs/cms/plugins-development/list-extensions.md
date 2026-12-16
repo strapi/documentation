@@ -1,6 +1,6 @@
 ---
 title: Settings list columns and filters
-description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages.
+description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages, and to the Releases list.
 pagination_prev: cms/plugins-development/admin-hooks
 pagination_next: cms/plugins-development/admin-form-extensions
 displayed_sidebar: cmsSidebar
@@ -18,7 +18,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
 
 </Tldr>
 
@@ -28,7 +28,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Releases list](#releases-list).
 
 ## Adding columns
 
@@ -297,7 +297,7 @@ The export's continuation token and audit event only cover `filters`, not `plugi
 
 ## Releases list
 
-The Releases list page (`@strapi/content-releases`) has 2 hooks of the same kind as the [Media Library](/cms/plugins-development/media-library-extensions) ones. The plugin creates both hooks in its `register`, whether or not the Releases feature is enabled, so a plugin's `registerHook` never throws. Register handlers from the plugin's `bootstrap`, which runs after every plugin's `register`.
+The Releases list page (`@strapi/content-releases`) has 2 hooks of the same kind as the [Media Library](/cms/plugins-development/media-library-extensions) ones. The `content-releases` plugin creates both hooks in its own `register`, whether or not the Releases feature is enabled, so `registerHook` never throws for these hooks. Register handlers from the plugin's `bootstrap`, which runs after every plugin's `register`.
 
 `@strapi/content-releases/strapi-admin` exports 3 TypeScript types for these 2 hooks:
 
