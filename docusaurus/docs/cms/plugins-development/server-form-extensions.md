@@ -1,6 +1,6 @@
 ---
 title: Server form extensions
-description: Check and save the values that plugin fields send with the role, user, and content API token forms, and make some roles read-only, using the admin::form-extensions service.
+description: Check and save the values that plugin fields send with the role, user, content API token, and release forms, and make some roles read-only, using the admin::form-extensions service.
 sidebar_label: Form extensions (server)
 pagination_prev: cms/plugins-development/extend-mcp-server
 pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
@@ -19,13 +19,13 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, content API token, and release forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
+A plugin can [add fields to admin forms](/cms/plugins-development/admin-form-extensions): roles, users, content API tokens, and releases. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
 
 :::caution
 The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
@@ -35,7 +35,7 @@ The form extensions API and the types of the API are unstable: the API and the t
 
 A plugin declares the plugin's values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from the plugin's `register()` or `bootstrap()` function:
 
-- `form` is the form to extend: `role`, `user`, or `content-api-token`.
+- `form` is the form to extend: `role`, `user`, `content-api-token`, or `release` (see [Releases](#releases)).
 - `params` is an object whose keys are plugin ids. Each entry describes the values that plugin sends under `plugins.<pluginId>` in the request body.
 
 The method works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)). For example, the following code lets `my-plugin` send a list of teams with the user form:
@@ -90,7 +90,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
 </TabItem>
 </Tabs>
 
-Adding the same plugin id to a form twice throws, and so does a form other than `role`, `user`, or `content-api-token`.
+Adding the same plugin id to a form twice throws, and so does a form other than `role`, `user`, `content-api-token`, or `release`.
 
 ### `schema`
 
@@ -131,6 +131,7 @@ Each step receives an object with the following properties:
 | `values` | The plugin's values, as returned by `schema`.<br/>`undefined` when the request body has no values for the plugin. |
 | `data` | `beforeSave` only: the built-in values to check and save. |
 | `entityId` | <ul><li>On update, the id of the edited entity, in every step.</li><li>On create, `entityId` is missing in `validate` and `beforeSave`, and `afterSave` receives the id of the saved entity.</li></ul> |
+| `copyOf` | On create only, the id of the entity the new entity starts from: the source release when creating a release from skipped entries.<br/>Missing on every other create and on update. |
 | `user` | The admin user who sends the request.<br/>With an admin token, the token's owner. |
 | `ability` | What the request may do: the admin user's permissions, or the admin token's own permissions, which can be narrower than the permissions of the token's owner.<br/>Check permissions with `ability.can(action)`, not with `user.roles`. |
 
@@ -149,7 +150,7 @@ Other Strapi errors answer as errors do in any controller, not under `plugins.<p
 
 ## Handling a save
 
-On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
+On the create and update routes of these forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
 <MermaidWithFallback
     chartFile="/diagrams/form-extensions-save.mmd"
@@ -171,17 +172,32 @@ The save and the `afterSave` steps are not one transaction. When Strapi deletes 
 
 ## Running input parameters on form saves only
 
-Input parameters are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the input parameter steps. Everything else skips the input parameter steps, for example:
+Input parameters are not an access-control hook: only the create and update routes of the role, user, content API token, and release forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
 - users created or changed elsewhere: the first admin registration, accepting an invite, forgot and reset password, the `admin:create-user` CLI command, and SSO auto-registration,
 - `PUT /admin/users/me`, which updates the user's own profile,
 - `PUT /admin/roles/:id/permissions`, which updates a role's permissions,
 - API token regeneration, and admin tokens,
-- deletes of roles, users, and tokens.
+- deletes of roles, users, tokens, and releases,
+- adding, changing, and removing the entries of a release, and publishing a release.
 
 A plugin that needs values for every user must handle the users created elsewhere, for example with a default value.
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
+
+## Releases
+
+`release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Releases](/cms/plugins-development/admin-form-extensions#releases) in the admin panel API). The following routes run the input parameter steps like the other forms:
+
+| Route | Drawer | `entityId` | `copyOf` |
+|---|---|---|---|
+| `POST /content-releases` | New release | Missing until `afterSave` | Missing |
+| `PUT /content-releases/:id` | Edit release | The release id | Missing |
+| `POST /content-releases/:id/create-from-skipped-entries` | Create release from skipped entries | Missing until `afterSave` | The id of the source release |
+
+- On update and on create from skipped entries, Strapi checks that the release in the URL exists before running any input parameter step. A missing release, or an id that is not a plain integer, answers with a 404 response.
+- `copyOf` lets a plugin carry its own values over from the source release to the new release.
+- On create, when an `afterSave` fails, Strapi deletes the new release.
 
 ## Making roles read-only
 
