@@ -281,12 +281,16 @@ In a space, the admin panel only shows what belongs to that space:
 
 ### Managing content from the Control center
 
+The Control center is not a separate page: it is a place, like a space. Every page of the admin panel, such as the Content Manager, the Media Library, or the Settings, opens either in a space or in the Control center. When you are in the Control center, the space switcher at the bottom of the main navigation shows **CC**.
+
 The Control center sees and manages the content of every space and the central content. From the Control center, users with the right permissions can:
 
 - create, edit, and publish central entries,
 - create an entry on behalf of a space, by choosing its space before saving it,
 - edit, publish, and delete the entries of every space,
 - upload central files and create central folders.
+
+For example, the Content Manager of the Control center lists the entries of every space, with a **Space** column and a space filter:
 
 <ThemedImage
   alt="Content Manager in the Control center, listing the entries of every space"
