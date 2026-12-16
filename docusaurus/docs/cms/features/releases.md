@@ -414,7 +414,7 @@ A plugin can:
 - Add an option to the **Group by** list, with its own header above each group of entries.
 - Group the releases listed by the **Add to release** action, with a help message below the list.
 
-Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-content-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
+Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
 
 :::caution
 Some hooks used to extend Releases, whose name is prefixed with `unstable_` are unstable and may change in a minor release.
