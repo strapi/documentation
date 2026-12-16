@@ -419,7 +419,7 @@ The `injectComponent()` method accepts the following parameters:
 | `zone` | `string` | The zone name within the view where the component should be injected |
 | `component` | `object` | Configuration object with `name` (unique string) and `Component` (React component to inject) |
 
-## Content Manager data access
+## Content Manager data access <UnstableBadge /> {#content-manager-data-access}
 
 When injecting components into Content Manager injection zones, you can access the Edit View data using the `useContentManagerContext` hook:
 

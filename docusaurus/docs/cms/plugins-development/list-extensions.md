@@ -30,7 +30,7 @@ Both hooks are experimental, hence the `unstable_` prefix on their names and on 
 
 These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
-## Adding columns
+## Adding columns <UnstableBadge /> {#adding-columns}
 
 The `Admin/Settings/pages/ListPage/unstable_inject-column-in-table` hook receives `{ list, displayedHeaders }` and returns it. A plugin can add, move, or remove headers. A header the plugin adds renders its cell with `cellFormatter`.
 
@@ -152,7 +152,7 @@ The hook returns the whole header list, as the Content Manager hook does, so a h
 
 In TypeScript, checking `list` narrows the row type: once `list === 'users'`, the headers of `displayedHeaders` format users. Type the added header as an element of `displayedHeaders`, as in the example, so its `cellFormatter` receives a typed user.
 
-## Adding filters
+## Adding filters <UnstableBadge /> {#adding-filters}
 
 The `Admin/Settings/pages/ListPage/unstable_inject-in-filters` hook receives `{ list, displayedFilters }` and returns it, like the Content Manager's `Admin/CM/pages/ListView/inject-in-filters` hook. A filter takes one of 2 shapes:
 

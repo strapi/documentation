@@ -33,7 +33,7 @@ To add links to the main navigation instead, use `addMenuLink()` (see [Navigatio
 These APIs and the components of these APIs are unstable: the APIs and the components can change in a minor release.
 :::
 
-## Adding a menu
+## Adding a menu <UnstableBadge /> {#adding-a-menu}
 
 Menus show in the order the plugins add the menus:
 
@@ -196,7 +196,7 @@ Strapi renders each menu component in a separate slot:
 - A component that fails to render is hidden, with an error logged to the console, and the rest of the admin panel keeps working.
 - A component that suspends, for example a `React.lazy` component, waits in a separate slot instead of blocking the navigation.
 
-## Tinting the navigation
+## Tinting the navigation <UnstableBadge /> {#tinting-the-navigation}
 
 A tint is a component that renders `unstable_MainNavTint` with a color. The following component tints the navigation with the color of the current context, when the current context asks for a tint:
 
