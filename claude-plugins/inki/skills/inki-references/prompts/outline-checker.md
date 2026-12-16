@@ -100,7 +100,7 @@ Detected: **Feature** (from path `cms/features/content-manager.md`)
 **Found:** "Usage" appears before "Configuration"
 **Fix:** Reorder sections to match template sequence
 
-### [suggestion] Headings — Parallel structure broken
+### [warning] Headings — Parallel structure broken
 **Expected:** All H2s use same grammatical form
 **Found:** "Configuration" (noun) vs. "Using the feature" (gerund)
 **Fix:** Standardize to noun form: "Configuration", "Usage"
@@ -109,7 +109,7 @@ Detected: **Feature** (from path `cms/features/content-manager.md`)
 
 1. **[error]** Add missing `tags` field to frontmatter
 2. **[warning]** Reorder "Usage" section after "Configuration"
-3. **[suggestion]** Rename "Using the feature" to "Usage" for parallel structure
+3. **[warning]** Rename "Using the feature" to "Usage" for parallel structure
 ```
 
 If no violations are found:
@@ -165,7 +165,7 @@ tags:
 
 **Detect:** An H3 appearing before any H2, or an H4 appearing without a preceding H3.
 
-#### 3. Parallel Structure (suggestion if broken)
+#### 3. Parallel Structure (warning if broken)
 
 Headings at the same level should use the same grammatical form:
 - All nouns: "Configuration", "Usage", "Validation"
@@ -173,6 +173,10 @@ Headings at the same level should use the same grammatical form:
 - All imperatives: "Configure", "Use", "Validate"
 
 **Detect:** Mixed grammatical forms among sibling headings (same level, same parent).
+
+Check every group of siblings on the whole page, not only the headings that a pull request adds or renames. A new heading must match the form of the siblings already on the page. The most common miss is a noun phrase added among gerund siblings, for example `## Releases list` after `## Adding columns` and `## Adding filters`: rename it to a gerund, such as `## Extending the Releases list`. A section that covers one object of a page whose other sections are tasks (`## Releases`, `## Media Library folders`) breaks the pattern the same way.
+
+Headings that name code (hook names, methods, props in backticks) form their own group and are exempt, as long as all siblings in that group name code.
 
 #### 4. TL;DR Presence
 
@@ -342,7 +346,7 @@ When no specific template applies, or as additional quality feedback, evaluate t
 | Component malformed | warning | `<IdentityCard>` missing items, wrong props |
 | H3 without H2 parent | warning | H3 appears before any H2 |
 | H4 without H3 parent | warning | H4 appears without preceding H3 |
-| Parallel structure broken | suggestion | Sibling headings use mixed grammatical forms |
+| Parallel structure broken | warning | Sibling headings use mixed grammatical forms, including a new heading that does not match the existing siblings |
 | Diataxis type mixing | suggestion | Content mixes tutorial/how-to/reference/explanation |
 | Unclear outline | suggestion | Sections seem illogical, redundant, or confusing |
 
