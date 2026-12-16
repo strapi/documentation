@@ -179,3 +179,14 @@ To view these log entries, go to <Icon name="gear-six" /> **Settings > Audit Log
 :::note
 The audit log entry for a stage change shares its name with the [`review-workflows.updateEntryStage` webhook event](/cms/backend-customization/webhooks). Their payloads are different.
 :::
+
+### Extending review workflows with plugins {#extending-review-workflows-with-plugins}
+
+An installed plugin can display its own information on the Review Workflows settings pages. This information only appears when a plugin adds it: without one, the settings pages work as described in the rest of this page.
+
+A plugin can display information:
+
+- Above the list of workflows.
+- Between the workflow settings and the stages, when creating or editing a workflow.
+
+Plugin developers can find how to add this information in [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones).
