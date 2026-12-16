@@ -281,13 +281,20 @@ In a space, the admin panel only shows what belongs to that space:
 
 ### Managing content from the Control center
 
-<!-- TODO: add Control Center screenshot -->
 The Control center sees and manages the content of every space and the central content. From the Control center, users with the right permissions can:
 
 - create, edit, and publish central entries,
 - create an entry on behalf of a space, by choosing its space before saving it,
 - edit, publish, and delete the entries of every space,
 - upload central files and create central folders.
+
+<ThemedImage
+  alt="Content Manager in the Control center, listing the entries of every space"
+  sources={{
+    light: '/img/assets/spaces/control-center-content-manager.png',
+    dark: '/img/assets/spaces/control-center-content-manager_DARK.png',
+  }}
+/>
 
 A file or folder belongs to the space of its top-level folder: everything inside a folder follows the folder.
 
