@@ -258,11 +258,11 @@ The following limits apply in the current version of the plugin:
 - **List view settings are project-wide.** The [list view configuration](/cms/features/content-manager#permanent--advanced-configuration) of a content type, set with **Configure the view** in the Content Manager, applies in every space.
 - **Media URLs are not isolated.** The public URL of a file works whatever its space. Spaces isolates media in the admin panel and in the APIs only.
 
-<!-- TODO: add the UI labels and screenshots of the role and user forms with spaces, of the space of files and folders, and of moving entries between spaces once available. -->
+<!-- TODO: add the UI labels and screenshots of the space of files and folders, and of moving entries between spaces once available. -->
 
 ### Working in a space
 
-When a user holds roles in several places, the space switcher at the bottom of the main navigation shows where they are and lets them move to another space or to the Control center. Each browser tab keeps its own space, so a user can work in 2 spaces at once. To open a tab directly in a space, add `?space=<slug>` to any admin panel URL.
+When a user holds roles in several places, the [space switcher](/cms/features/admin-panel#working-with-spaces) at the bottom of the main navigation shows where they are and lets them move to another space or to the Control center. Each browser tab keeps its own space, so a user can work in 2 spaces at once. To open a tab directly in a space, add `?space=<slug>` to any admin panel URL.
 
 <ThemedImage
   alt="Space switcher in the main navigation"
@@ -274,10 +274,10 @@ When a user holds roles in several places, the space switcher at the bottom of t
 
 In a space, the admin panel only shows what belongs to that space:
 
-- The Content-type Builder is read-only.
+- The [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) is read-only.
 - The [Content Manager](/cms/features/content-manager#working-with-spaces) lists the per-space types available in the space and the central types. Central entries are read-only.
 - The [Media Library](/cms/features/media-library#working-with-spaces) shows the files and folders of the space and the central ones. Central files can be used in entries but not edited, replaced, or deleted. Files uploaded in a space belong to that space.
-- The Settings only show *Overview*, *Roles*, *Users*, and *API Tokens*, limited to the space. The Review Workflows and Releases settings are visible but read-only.
+- The Settings only show *Overview*, [*Roles*](/cms/features/rbac#roles-and-users-in-a-space), [*Users*](/cms/features/rbac#roles-and-users-in-a-space), and [*API Tokens*](/cms/features/api-tokens#working-with-spaces), limited to the space. The [Review Workflows](/cms/features/review-workflows#working-with-spaces) and [Releases](/cms/features/releases#working-with-spaces) settings are visible but read-only.
 
 ### Managing content from the Control center
 
@@ -290,7 +290,7 @@ The Control center sees and manages the content of every space and the central c
 - edit, publish, and delete the entries of every space,
 - upload central files and create central folders.
 
-The Content Manager of the Control center lists the entries of every space, with a **Space** column and a space filter:
+The [Content Manager](/cms/features/content-manager#working-with-spaces) of the Control center lists the entries of every space, with a **Space** column and a space filter:
 
 <ThemedImage
   alt="Content Manager in the Control center, listing the entries of every space"
@@ -300,7 +300,7 @@ The Content Manager of the Control center lists the entries of every space, with
   }}
 />
 
-A file or folder belongs to the space of its top-level folder: everything inside a folder follows the folder.
+A file or folder belongs to the space of its top-level folder: everything inside a folder follows the folder (see [Media Library](/cms/features/media-library#working-with-spaces)).
 
 ### Managing roles and users
 
@@ -309,7 +309,9 @@ A role is created once for the project and made available in one or more places:
 - From the Control center, administrators choose the places of each role and invite users to several places at once.
 - From a space, administrators can create roles available in that space only, and invite users to the roles available in the space. A role available in several places is read-only in a space.
 
-Role names are unique across the project: a space cannot create a role with the name of a role of another space.
+Role names are unique across the project: a space cannot create a role with the name of a role of another space. The [Role-Based Access Control (RBAC)](/cms/features/rbac#working-with-spaces) page details the role and user interfaces in the Control center and in a space.
+
+These roles and users are the administrators of the admin panel. The end users of your websites and their roles, managed with the [Users & Permissions](/cms/features/users-permissions#working-with-spaces) feature, are project-wide.
 
 :::caution
 A user who no longer holds any role in any place is deleted. This happens when a space is deleted, when a role loses its last place, or when a space removes a user whose only place is that space. Super admins are never deleted. Strapi follows the same rule without Spaces: a role cannot be deleted while a user holds it, so no user is ever left without a role.
