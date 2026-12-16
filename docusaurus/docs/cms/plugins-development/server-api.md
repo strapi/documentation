@@ -117,6 +117,8 @@ All server code can technically live in the single entry file, but splitting eac
 :::note Notes
 * The entry file accepts either an object literal or a function that returns the same object shape. When the function form is used, Strapi calls it with `{ env }` (not `{ strapi }`) while loading the plugin module.
 * `config` is a configuration object, not an executable lifecycle hook. Unlike `register()`, `bootstrap()`, or `destroy()`, it is not called as a function during the plugin lifecycle. It is loaded at startup and used to set defaults and validate user configuration. See [server lifecycle](/cms/plugins-development/server-lifecycle) for more information.
+* The resolved entry file can be `.js`, `.cjs`, or `.mjs`. Strapi resolves the package's `strapi-server` export with the `require` condition, then loads the file with `require()`.
+* An ES module entry must be reachable through `require` or `default` in the package's `exports` map: an export reachable only through `import` does not match, and the plugin loader skips the plugin. A `.mjs` entry relies on Node's `require(esm)`, which needs Node 22.12 or later, and cannot use a top-level `await`.
 :::
 
 ## Available actions
