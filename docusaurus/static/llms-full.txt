@@ -715,6 +715,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -753,6 +755,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -779,6 +783,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -813,6 +819,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -9057,7 +9065,7 @@ Documents  can be fetched by their `documentId`.
 
 ### Fetch multiple documents
 
-To fetch multiple documents  you can use simple, flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
+To fetch multiple documents  you can use flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
 
 Flat queries return only the requested fields for each document. Relay-style queries end with `_connection` and return a `nodes` array together with a `pageInfo` object. Use Relay-style queries when you need pagination metadata.
 
@@ -9651,6 +9659,40 @@ mutation DeleteUploadFile($deleteUploadFileId: ID!) {
 
 :::tip
 If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)).
+:::
+
+## Enumeration values {#enumeration-values}
+
+GraphQL does not allow an enum value to be named `true`, `false`, or `null` (see the [GraphQL specification](https://spec.graphql.org/October2021/#sec-Enum-Value)). If a content-type enumeration field uses one of these 3 words as a value, the GraphQL schema renames it to `TRUE`, `FALSE`, or `NULL`. Every other value keeps its original name in the schema.
+
+The stored value does not change. REST, the database, and GraphQL filters continue to use the original value, for example `"true"`.
+
+```graphql title="Example: Query an enumeration field that uses the reserved word true as a value"
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+```json title="Example response"
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
+  }
+}
+```
+
+The query above finds the document by its stored value, `"true"`. The response returns the GraphQL schema name for the same field, `"TRUE"`.
+
+:::warning Enumeration values that collide after renaming
+If an enumeration field has 2 values that get the same GraphQL name, for example `true` and `TRUE`, the server does not start. It stops with an error naming the enum and the colliding values. Rename one of the values to remove the conflict.
 :::
 
 ## Filters
@@ -26326,6 +26368,7 @@ Developers can use the following APIs to interact with future flags:
 | Property name | Related feature | Suggested environment variable name | Maturity |
 | ------------- | --------------- | ---------------------------------- | -------- |
 | `experimental_firstPublishedAt` | [Draft & Publish](/cms/features/draft-and-publish#recording-the-first-publication-date) | `STRAPI_FUTURE_EXPERIMENTAL_FIRST_PUBLISHED_AT` | The feature works, but its design is still being validated against real usage. |
+| `unstableMediaLibraryAssetUsage` | [Media Library](/cms/features/media-library#filtering-assets) | `STRAPI_FUTURE_UNSTABLE_MEDIA_LIBRARY_ASSET_USAGE` | The feature is still under development: Rich text fields are not checked yet, and its behavior may change before the flag is removed. |
 
 ## Available stable flags
 
@@ -27442,7 +27485,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers
 
 Media Library providers extend Strapi's upload capabilities to store files in external services like AWS S3 or Cloudinary. You can install official providers, configure them in `/config/plugins`, create custom providers, or set up private providers with signed URLs for secure asset access.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 By default Strapi provides a provider that uploads files to a local `public/uploads/` directory in your Strapi project. Additional providers are available and add an extension to the core capabilities of the plugin. Use them to upload your files to another location, such as AWS S3 or Cloudinary.
 
@@ -27470,6 +27513,8 @@ Newly installed providers are enabled and configured in [the `/config/plugins` f
 
 Each provider will have different configuration settings available. Please review the respective entry for that provider on dedicated pages below for the Strapi-maintained providers, or on the provider's [Marketplace](https://community.strapi.io/marketplace) page.
 
+The provider configuration can also include an `actionOptions` object. Strapi passes each entry of `actionOptions` (`upload`, `uploadStream`, `delete`, `replace`, `replaceStream`) to the provider method of the same name.
+
 The providers maintained by Strapi are the following. Clicking on a card will redirect you to a docs page with a configuration example:
 
 - [Amazon S3](/cms/configurations/media-library-providers/amazon-s3): Official provider for file uploads to Amazon S3.
@@ -27491,7 +27536,7 @@ You can set a specific configuration in the `/config/env/{env}/plugins.js|ts` co
 
 To implement your own custom provider you must [create a Node.js module](https://docs.npmjs.com/creating-node-js-modules).
 
-The interface that must be exported depends on the plugin you are developing the provider for. The following are templates for the Upload (Media Library) and Email features:
+The interface that must be exported depends on the plugin you are developing the provider for. The following is the template for an Upload (Media Library) provider:
 
 ```js
 module.exports = {
@@ -27499,16 +27544,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27537,16 +27591,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27569,12 +27632,13 @@ module.exports = {
 };
 ```
 
-In the send function you will have access to:
+When writing the provider methods, keep the following in mind:
 
-* `providerOptions` that contains configurations written in `plugins.js|ts`
-* `settings` that contains configurations written in `plugins.js|ts`
-* `options` that contains options you send when you call the send function from the email plugin service
-
+- `options` is the method's entry in the [`actionOptions` configuration](#configuring-providers), for example `actionOptions.upload` for `upload`.
+- For `replace` and `replaceStream`, `options` is the third argument, after the old file. A missing or `null` entry is passed as `undefined`.
+- To replace a file, Strapi calls `replaceStream` when the provider implements `replaceStream`, and `replace` otherwise. A provider that implements both methods never receives `actionOptions.replace` from the Media Library.
+- Without `replace` or `replaceStream`, Strapi deletes the old file, then uploads the new file with `upload` or `uploadStream` and the matching `actionOptions` entry.
+- Omit the methods you do not implement rather than setting them to `undefined`.
 You can review the [Strapi-maintained providers](https://github.com/strapi/strapi/tree/main/packages/providers) for example implementations.
 
 After creating your new provider you can [publish it to npm](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages) to share with the community or [use it locally](#local-providers) for your project only.
@@ -27585,7 +27649,8 @@ If you want to create your own provider without publishing it on npm you can fol
 
 1. Create a `providers` folder in your application.
 2. Create your provider (e.g. `/providers/strapi-provider-<plugin>-<provider>`)
-3. Then update your `package.json` to link your `strapi-provider-<plugin>-<provider>` dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
+3. Update your `package.json` to add a dependency on `strapi-provider-<plugin>-<provider>`.
+4. Link that dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
 
 ```json
 {
@@ -27598,8 +27663,8 @@ If you want to create your own provider without publishing it on npm you can fol
 }
 ```
 
-4. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
-5. Finally, run `yarn` or `npm install` to install your new custom provider.
+5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
+6. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
 
@@ -27609,7 +27674,7 @@ To enable private providers, you must implement the `isPrivate()` method and ret
 
 In the backend, Strapi generates a signed URL for each asset using the `getSignedUrl(file)` method implemented in the provider. The signed URL includes an encrypted signature that allows the user to access the asset (but normally only for a limited time and with specific restrictions, depending on the provider).
 
-Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the urls themselves.
+Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the URLs themselves.
 
 :::tip Private AWS S3 provider
 You can find a short guide on how to create a private Amazon AWS S3 provider in the [dedicated documentation](/cms/configurations/media-library-providers/amazon-s3#private-aws-s3-provider).
@@ -27624,7 +27689,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon
 
 The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets on Amazon S3 or any S3-compatible service (Cloudflare R2, Scaleway, MinIO, Tigris, Neon, etc.). This page covers provider configuration, required AWS setup (IAM, CORS, middleware), and extended options such as encryption, checksums, and signed URLs for private buckets.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -27642,13 +27707,16 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for [upload/uploadStream](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property) and [delete](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property).
+* `provider` to define the provider name (i.e., `aws-s3`)
+* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that Strapi passes to each provider method:
+  * `upload` and `uploadStream`: options for uploading a file (see the [PutObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/)).
+  * `delete`: options for deleting a file (see the [DeleteObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/)).
+  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
 
 ### Basic example
 
@@ -27677,6 +27745,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27710,6 +27780,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27797,6 +27869,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28188,7 +28262,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {
@@ -28201,9 +28275,9 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
+- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
+- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
 
 ### Object tagging
 
@@ -28363,9 +28437,9 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/cloudi
 
 # Cloudinary provider
 
-The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret.
+The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret, and describes how the provider replaces an asset.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the [Cloudinary](https://cloudinary.com/) provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -28383,11 +28457,11 @@ npm install @strapi/provider-upload-cloudinary --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `cloudinary`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see [Cloudinary documentation](https://cloudinary.com/documentation/cloudinary_sdks#configuration_parameters) for the full list of options)
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters).
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters). `replace` and `replaceStream` get their own `actionOptions.replace` and `actionOptions.replaceStream` entries (see [Replacing an asset](#replacing-an-asset)). A missing or `null` entry is treated as no options.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -28403,6 +28477,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28425,6 +28501,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28432,6 +28510,23 @@ module.exports = ({ env }) => ({
   // ...
 });
 ```
+
+## Replacing an asset {#replacing-an-asset}
+
+Replacing a file, for example from the Media Library, either overwrites the Cloudinary asset in place, or uploads a new asset and destroys the old one. Media Library replacements use the options from `actionOptions.replaceStream`. The Cloudinary provider implements both `replace` and `replaceStream`, so `actionOptions.replace` only applies when custom code calls the provider's `replace` method directly.
+
+When the asset's stored `public_id` is the file hash, at the root or in a folder, the provider overwrites the asset in place:
+
+* The asset keeps its `public_id` and folder, so a folder asset stays in its folder.
+* The asset keeps its stored delivery `type`. An asset with no stored delivery `type` uses the `type` from the replace options, or `upload` otherwise.
+* The asset keeps its stored `resource_type` when the new file is of the same kind: an image replacing an image, a video or audio file replacing a video, or a raw file such as a PDF replacing a raw file.
+* The provider sets `overwrite: true` and `invalidate: true` after applying the replace options, so the CDN cache is always invalidated.
+
+If the replace options set `public_id`, `folder` or `type` to a value that conflicts with the in-place overwrite, or set `overwrite` or `invalidate` to `false`, the provider ignores that option. The provider then emits a Node.js warning, once per key.
+
+When the new file is of a different kind than the stored asset, for example a video replacing an image, the provider creates a separate asset under the same `public_id`, then destroys the old asset.
+
+When the asset cannot be overwritten in place, the provider uploads the new file with the replace options, then destroys the old asset.
 
 :::note Notes
 * Strapi has a default [`security` middleware](/cms/configurations/middlewares#security) that has a very strict `contentSecurityPolicy` that limits loading images and media to `"'self'"` only. See the example configuration on the [provider page](https://www.npmjs.com/package/@strapi/provider-upload-aws-s3) or the [middleware documentation](/cms/configurations/middlewares#security) for more information.
@@ -39419,10 +39514,11 @@ The same folder-scoped search, **Search all media** switch, and result count are
 
 #### Filtering assets
 
-3 filter fields are available to narrow the list:
+The following filter fields are available to narrow the list:
 
 | Filter field | Values | Conditions |
 | --- | --- | --- |
+| _Usage status_  | Used, Unused | is, is not |
 | _Type_ | Folder, Picture, Audio, Video, Document | is, is not |
 | _Creation date_ | A relative preset, from 1 day ago to 1 year ago, or a custom range | <ul><li>For presets: is exactly, within the last, not within the last</li><li>For custom date ranges: is, is not</li></ul> |
 | _Last modified_ | A relative preset, from 1 day ago to 1 year ago | is exactly, within the last, not within the last |
@@ -39440,6 +39536,18 @@ Filters combine, so only the items matching every filter are displayed. Each app
 Filters apply to the location you are browsing, not to the whole library. Use the [search](#searching-assets) to look across all folders.
 
 A _Type_ badge also decides whether folders are displayed: folders are hidden unless Folder is one of its values, and assets are hidden when Folder is its only value.
+:::
+
+The _Usage status_ filter is only available when the `unstableMediaLibraryAssetUsage` [future flag](/cms/configurations/features) is enabled. The filter works as follows:
+
+- _Used_ finds the assets held by a media field of at least one entry, including media fields inside components and dynamic zones. _Unused_ finds all the other assets.
+- Drafts, published versions and all locales count, including entries you are not allowed to read.
+- A _Usage status_ badge hides folders.
+- Only one _Usage status_ badge can be applied: picking another value in the menu changes the existing badge.
+- The filter is also available in the [asset picker](/cms/features/content-manager#asset-picker) of the Content Manager's media fields.
+
+:::caution
+Rich text fields are not checked yet, so an asset used only in a Rich text field counts as unused. Check such assets before deleting them. While a _Usage status_ badge is applied, the Media Library displays the same reminder next to the badge: _Assets placed inside formatted text aren’t detected yet._
 :::
 
 When the active filters match nothing, the list is replaced by a _No items matched current filters_ message with a  **Clear filters** button that removes all of them. There is no clear-all control in the toolbar: as long as the filters match something, remove the badges one by one.
@@ -40757,8 +40865,9 @@ An entry deleted after the release was published is displayed as *Deleted entry*
 To see why an entry was skipped:
 
 1. Click **Skipped** in the _Status_ column of the entry. A side panel displays the reasons captured when the release was published.
-2. (_optional_) Click **Previous** or **Next** to browse the other skipped entries.
-3. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
+2. (_optional_) Click **Previous** to go to the previous skipped entry.
+3. (_optional_) Click **Next** to go to the next skipped entry.
+4. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
 
 When a release is published or ends as `Failed`, Strapi also sends the [`releases.publish` webhook](/cms/backend-customization/webhooks#releases-publish), which includes the release status and the number of published, unpublished, and skipped entries.
 
@@ -40777,7 +40886,7 @@ A release cannot be published twice. To publish the entries skipped by a `Partia
 
 1. Open the `Partial` or `Failed` release.
 2. Click the **Create release from skipped** button in the top right corner of the admin panel. A side panel lists the entries carried over to the new release, with their publish or unpublish action.
-3. (_optional_) Click  next to an entry to leave it out of the new release. The last remaining entry cannot be removed.
+3. (_optional_) Click  next to an entry, other than the last remaining one, to leave it out of the new release.
 4. (_optional_) Change the *Release name*. By default, the name is the name of the original release followed by "- skipped entries".
 5. Define when the release is published:
    - To schedule the release, select the date, time, and timezone for publication.
@@ -40844,6 +40953,24 @@ Each log record includes the actor (user name, or `-` for scheduled triggers), t
 
 :::note
 Deleting an entry or a locale that happens to be in a pending release does not create a "Remove entry from release" log. Only explicit removal is recorded. The delete action on the entry or locale itself is logged separately.
+:::
+
+### Extending releases with plugins {#extending-releases-with-plugins}
+
+An installed plugin can add information to a release or restrict what can be done with it and its entries. These additions only appear when a plugin adds them: without one, releases work as described in the rest of this page.
+
+A plugin can:
+
+- Make a release read-only, with a reason shown above the entries. Editing, deleting, publishing, and creating a release from the skipped entries are then unavailable, but entries can still be added, removed, or changed.
+- Make individual entries of a release read-only, with a reason shown when hovering over a lock icon next to the entry's name. A read-only entry has no **Remove from release** button, and its publish or unpublish choice cannot be changed.
+- Display information above the entries, and next to the release's status badge.
+- Add an option to the **Group by** list, with its own header above each group of entries.
+- Group the releases listed by the **Add to release** action, with a help message below the list.
+
+Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
+
+:::caution
+Some hooks used to extend Releases, whose name is prefixed with `unstable_` are unstable and may change in a minor release.
 :::
 
 
@@ -49506,7 +49633,15 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
+Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions). The [release details page](#unstable_inject-group-by-options) and the [release select of the Content Manager](#unstable_group-releases) have their own experimental hooks too.
+
+:::caution
+Hooks marked with an  are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
+
+:::caution
+Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
 
 ### `INJECT-COLUMN-IN-TABLE`
 
@@ -49622,10 +49757,6 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
 
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
-
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
 ```tsx
@@ -49737,10 +49868,6 @@ interface ListCellMeta {
 ```
 
 ### `UNSTABLE_MUTATE-SELECTION-LABEL`
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
 
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
@@ -49912,6 +50039,161 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 The `EditLayout` and `ListLayout` shapes documented here come from the `useDocumentLayout` hook (see [source code](https://github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/hooks/useDocumentLayout.ts)). Internal package naming can vary, but plugin authors should rely on the `EditLayout` and `ListLayout` shapes exposed in this page.
 :::
 
+### `UNSTABLE_INJECT-GROUP-BY-OPTIONS`
+
+The `ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options` hook adds an option to the **Group by** list of the [release details page](/cms/features/releases#extending-releases-with-plugins):
+
+```tsx
+runHookWaterfall(INJECT_RELEASE_GROUP_BY_OPTIONS, {
+  options: ReleaseGroupByOption[],
+});
+```
+
+`options` starts empty: core's own options (content types, locales, and actions) are always offered first. A handler adds an option as `{ pluginId, label, GroupHeader? }`:
+
+```jsx title="my-plugin/admin/src/index.js"
+// GroupHeader is a component of your plugin
+
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }) => ({
+        options: [
+          ...options,
+          {
+            pluginId: 'my-plugin',
+            label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+            GroupHeader,
+          },
+        ],
+      })
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/index.ts"
+
+  unstable_InjectReleaseGroupByOptionsArgs as InjectReleaseGroupByOptionsArgs,
+  unstable_ReleaseGroupByOption as ReleaseGroupByOption,
+} from '@strapi/content-releases/strapi-admin';
+
+// GroupHeader is a component of your plugin
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }: InjectReleaseGroupByOptionsArgs) => {
+        const space: ReleaseGroupByOption = {
+          pluginId: 'my-plugin',
+          label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+          GroupHeader,
+        };
+
+        return { options: [...options, space] };
+      }
+    );
+  },
+};
+```
+
+An option without a `pluginId` or a `label`, or a second option with the same `pluginId`, is left out. The option is sent to the server as `groupBy=plugin::<pluginId>`, and the server groups the entries with the matching [`unstable_addGroupBy`](#grouping-release-entries-on-the-server) option. `GroupHeader` replaces the default badge shown above each group, and receives `{ groupName, actions, release }`, with `actions` holding the entries of that group on the current page. Without `GroupHeader`, the group's name shows in a badge. If a `groupBy` from the URL points to a plugin that is no longer registered, the page falls back to grouping by content type.
+
+#### Grouping release entries on the server
+
+The admin hook only adds the option: a plugin also registers the matching group on the server, with `unstable_addGroupBy()` on the `release-action` service of the `content-releases` plugin, from `register()` or `bootstrap()`:
+
+```js title="my-plugin/server/src/bootstrap.js"
+// getSpaceOf is a function of your plugin
+const { getSpaceOf } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+```ts title="my-plugin/server/src/bootstrap.ts"
+
+// getSpaceOf is a function of your plugin
+
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+`getGroupName` receives each entry of the page, with its content unsanitized, and returns the name of its group: it must not read from fields the requesting user cannot access. `sort` is optional and is sanitized the same way as core's own sort values. A plugin adds one group by; adding a second one, or an option without `getGroupName`, throws.
+
+### `UNSTABLE_GROUP-RELEASES`
+
+The `ContentReleases/components/ReleaseSelect/unstable_group-releases` hook groups the releases listed by the Content Manager's **Add to release** action, in the edit view and as a bulk action:
+
+```tsx
+runHookWaterfall(GROUP_RELEASES_IN_SELECT, {
+  releases: SelectRelease[],
+  groups: ReleaseSelectGroup[],
+});
+```
+
+`groups` starts as a single group with every release and no label. A handler returns its own groups, each shaped as `{ label?, releases }`, and an optional `help` line shown under the select:
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }: GroupReleasesInSelectArgs) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+A group without releases shows no label. A release left out of every group is not offered by the select. If a handler returns anything other than an array of groups, the select keeps core's list of releases instead, with a warning in the console.
+
 
 
 # Admin injection zones
@@ -49989,7 +50271,7 @@ app.getPlugin('content-manager').injectComponent('editView', 'right-links', {
 
 ## Predefined injection zones
 
-Strapi's Content Manager provides predefined injection zones that plugins can use:
+Strapi's Content Manager and some other built-in plugins provide predefined injection zones that plugins can use:
 
 | View | Injection zone | Location |
 |---|---|---|
@@ -50000,6 +50282,8 @@ Strapi's Content Manager provides predefined injection zones that plugins can us
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.status` | Next to the release's status badge |
 
 The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
 
@@ -50119,6 +50403,42 @@ To inject a component into a Content Manager injection zone, use `getPlugin('con
   },
 };
 ```
+
+### Injecting into Releases zones
+
+The `content-releases` plugin provides the `releaseDetailsView.informations` and `releaseDetailsView.status` zones of the release details page. The plugin is registered only when the [Releases](/cms/features/releases) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the release as a `release` prop, in both zones.
+
+```jsx title="admin/src/index.js"
+// ScopeBadge is a component of your plugin
+
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+```tsx title="admin/src/index.ts"
+
+// ScopeBadge is a component of your plugin
+
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+A component injected into one of these zones returns `null` to show nothing for a given release.
 
 ## Custom injection zones
 
@@ -55989,7 +56309,7 @@ Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions
 
 # Server API: Form extensions
 
-The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles or releases read-only, with a reason shown in the admin panel.
 
 :::prerequisites
 Before diving deeper into the concepts on this page, please ensure you have:
@@ -55997,7 +56317,7 @@ Before diving deeper into the concepts on this page, please ensure you have:
 - read and understood the basics of the [Server API](/cms/plugins-development/server-api)
 :::
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also make some roles or releases read-only, with a reason shown in the admin panel (see [Making roles read-only](#making-roles-read-only) and [Making releases read-only](#making-releases-read-only)).
 
 :::caution
 The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
@@ -56114,10 +56434,12 @@ The steps are the following:
 
 1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role or a [read-only role](#making-roles-read-only).
 2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
-3. For each plugin, in the order the plugins were added, runs `schema`, then `validate`.
-4. Runs every `beforeSave`.
-5. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
-6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
+3. For each plugin, in the order the plugins were added, runs `schema`.
+4. For each plugin, in the order the plugins were added, runs `validate`.
+5. Runs every `beforeSave`.
+6. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
+7. Saves the entity.
+8. Runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
@@ -56165,8 +56487,8 @@ The reason function receives the id of the role as `entityId`, and the same `use
 
 ### Restrictions
 
-- `unstable_addReadOnlyReasons()` only accepts `'role'` as the first argument. Any other value throws.
-- Each plugin registers at most one reason function. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- `unstable_addReadOnlyReasons()` only accepts `'role'` and `'release'` as the first argument. Any other value throws.
+- Each plugin registers at most one reason function per form. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id on the same form throws.
 - Each reason must be a function. Any other value throws, and Strapi registers none of the reasons passed in the same call.
 - The reason function can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other resolved value makes the request fail with a 500 response. An error thrown inside the reason function fails the request as an error thrown in any controller does.
 - When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
@@ -56185,6 +56507,44 @@ A plugin that needs database data for the check should query the database once p
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
+
+## Making releases read-only
+
+A plugin can make some [releases](/cms/features/releases) read-only too, with a reason the admin user sees, for example a release managed from somewhere else. Call `unstable_addReadOnlyReasons('release', ...)` the same way as for roles:
+
+```js title="my-plugin/server/src/bootstrap.js"
+// isManagedElsewhere is a function of your plugin
+const { isManagedElsewhere } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+```ts title="my-plugin/server/src/bootstrap.ts"
+
+// isManagedElsewhere is a function of your plugin
+
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+The reason function receives the id of the release as `entityId`, and follows the same rules as for [read-only roles](#making-roles-read-only): it returns a trimmed string, `null`, or `undefined`, the first plugin to return a reason wins, and any other resolved value answers with a 500 response.
+
+### Effect on the releases API and admin panel
+
+- `GET /content-releases` and `GET /content-releases/:id` add `readOnly: true` and `readOnlyReason` to the releases that have a reason. Releases without a reason are returned unchanged.
+- Strapi refuses `PUT /content-releases/:id`, `DELETE /content-releases/:id`, `POST /content-releases/:id/publish`, and `POST /content-releases/:id/create-from-skipped-entries` for a read-only release, with a 400 response whose error message is the reason.
+- The read-only check runs after Strapi checks that the release exists, so a bad id or a missing release still answers with a 404 response. On update and on create from skipped entries, the read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only release.
+- Creating a release from the skipped entries of a read-only release is refused too: the new release carries the entries over without going through the action routes a plugin uses to guard them.
+- This API does not restrict adding, removing, or changing the entries of a read-only release. A plugin that wants to limit this flags the entries themselves and refuses the changes on its own (see [Extending releases with plugins](/cms/features/releases#extending-releases-with-plugins)).
+- A scheduled release still publishes at its scheduled time: the scheduler does not ask plugins for a reason.
+- In the admin panel, a read-only release has no **Edit**, **Delete**, **Publish**, or **Create release from skipped entries** button, and shows the reason above its entries.
 
 
 
@@ -57864,6 +58224,8 @@ module.exports = (config, { strapi }) => {
 
 To simplify and automate the build of the GraphQL schema, we introduced the Shadow CRUD feature. It automatically generates the type definitions, queries, mutations and resolvers based on your models.
 
+Enumeration fields that use the reserved GraphQL words `true`, `false`, or `null` as values are renamed in the generated schema (see [enumeration values](/cms/api/graphql#enumeration-values)).
+
 **Example:**
 
 If you've generated an API called `Document` using [the interactive `strapi generate` CLI](/cms/cli#strapi-generate) or the administration panel, your model looks like this:
@@ -58597,7 +58959,7 @@ If you haven't edited the [configuration file](#available-options), it is alread
 
 ###### Limit max depth and complexity
 
-A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied** — set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
+A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied**: set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
 
 :::tip
 To increase GraphQL security even further, 3rd-party tools can be used, such as [GraphQL Armor](https://escape.tech/graphql-armor/docs/getting-started), a set of security middlewares for GraphQL servers.

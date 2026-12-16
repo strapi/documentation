@@ -116,6 +116,8 @@ This option replaces the default list instead of adding to it. Keep the default 
 
 ## Affected requests
 
+<UnstableBadge />
+
 The headers are added to:
 
 * Every request made through the fetch client: `get()`, `post()`, `put()`, and `del()` of `getFetchClient()` and `useFetchClient()` (see [Fetch client](/cms/plugins-development/admin-fetch-client)). The Redux Toolkit Query (RTK Query) `adminApi` uses the fetch client in its base query, so its endpoints get the headers too.
@@ -128,6 +130,8 @@ The headers are not added to:
 
 ## Header merging
 
+<UnstableBadge />
+
 The fetch client starts from the default headers: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`. It then adds the provider headers, in the order the providers were registered, and finally the `headers` option of the call. A later source replaces an earlier one with the same name, and header names are case-insensitive.
 
 A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value of `undefined` or `null` skips only that provider's entry for the header. The request then keeps the value from an earlier provider, or has no value for that header if none exists.
@@ -135,6 +139,8 @@ A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value o
 The provider is read once per call, before any retry. A retry after a 401 response therefore sends the same values as the first attempt, so a request can't switch context while the token refreshes.
 
 ## Error handling
+
+<UnstableBadge />
 
 The request fails with a `RequestHeadersError` and is not sent when a provider:
 
@@ -149,6 +155,8 @@ A forbidden header name, such as `Cookie` or `Origin`, does not cause an error: 
 `isFetchError()` returns `false` for a `RequestHeadersError`. With RTK Query endpoints, the error is serialized, so check its `name` property (`'RequestHeadersError'`) instead of using `instanceof`.
 
 ## Clear cached data when the context changes
+
+<UnstableBadge />
 
 A plugin can change the context that its provider returns. For example, the current browser tab switches to another section of the plugin's data, from a [main navigation menu](/cms/plugins-development/main-nav-extensions#adding-a-menu). When the context changes, the data the admin panel already cached for the previous context must clear, without a page reload.
 
