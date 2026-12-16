@@ -35,7 +35,7 @@ The form extensions API and the types of the API are unstable: the API and the t
 
 A plugin declares the plugin's values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from the plugin's `register()` or `bootstrap()` function:
 
-- `form` is the form to extend: `role`, `user`, `content-api-token`, or `upload-folder` (see [Media Library folders](#media-library-folders)).
+- `form` is the form to extend: `role`, `user`, `content-api-token`, or `upload-folder` (see [Handling Media Library folder forms](#handling-media-library-folder-forms)).
 - `params` is an object whose keys are plugin ids. Each entry describes the values that plugin sends under `plugins.<pluginId>` in the request body.
 
 The method works like `strapi.contentAPI.addInputParams()` (see [Routes](/cms/backend-customization/routes#addinputparams)). For example, the following code lets `my-plugin` send a list of teams with the user form:
@@ -187,9 +187,9 @@ A plugin that needs values for every user must handle the users created elsewher
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
-## Media Library folders
+## Handling Media Library folder forms
 
-`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folders](/cms/plugins-development/admin-form-extensions#media-library-folders) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
+`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Adding fields to Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
