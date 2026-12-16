@@ -51,6 +51,8 @@ Additional information on how to migrate from the Entity Service API to the Docu
 :::note
 Relations can also be connected, disconnected, and set through the Document Service API, just like with the REST API (see the [REST API relations documentation](/cms/api/rest/relations) for examples).
 
+A relation can be identified by the `documentId` of its target (recommended) or by the numeric `id` of one of its entries. When both the content-type being written and the target content-type have [Draft & Publish](/cms/features/draft-and-publish) enabled, an `id` is resolved to its document, then linked to the entry matching the status of the entry being written: writing a draft links the draft entry of that document, even if the given `id` belongs to its published entry. `disconnect` given such an `id` removes both that entry and the one it resolves to. Content-types without Draft & Publish keep the entry matching the given `id`.
+
 Media fields accept the same `connect`, `disconnect`, and `set` payloads and follow the same behavior as on the REST API, including the [media-specific behavior](/cms/api/rest/relations#media-fields) for single media fields (a `connect` replaces the attached file) and empty deltas (`connect: []` or `disconnect: []` leave the field unchanged):
 
 ```js
