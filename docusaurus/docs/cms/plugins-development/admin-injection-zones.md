@@ -40,7 +40,7 @@ Injection zones are defined in the [`register`](/cms/plugins-development/admin-p
 
 ## Predefined injection zones
 
-Strapi's Content Manager and the `content-releases` plugin provide predefined injection zones that plugins can use:
+Strapi's Content Manager and some other built-in plugins provide predefined injection zones that plugins can use:
 
 | View | Injection zone | Location |
 |---|---|---|
@@ -51,10 +51,10 @@ Strapi's Content Manager and the `content-releases` plugin provide predefined in
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
-| [Release details page](/cms/features/releases) | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
-| [Release details page](/cms/features/releases) | `releaseDetailsView.status` | Next to the release's status badge |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.status` | Next to the release's status badge |
 
-The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals. The `releaseDetailsView.*` zones exist only when the Releases feature is enabled, and both receive the release as a `release` prop.
+The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
 
 :::caution
 The `editView.informations` zone exists in the Content Manager source code but is considered internal. For third-party plugins, `editView.right-links` is the most stable and officially recommended Edit view extension point. Use `editView.informations` only when you specifically need the information panel area and accept potential UI changes between versions.
@@ -188,7 +188,9 @@ export default {
 
 ### Injecting into content-releases zones
 
-The `content-releases` plugin is registered only when the Releases feature is enabled, so check that it exists before injecting a component into one of its zones:
+The `content-releases` plugin provides the `releaseDetailsView.informations` and `releaseDetailsView.status` zones of the release details page. The plugin is registered only when the [Releases](/cms/features/releases) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the release as a `release` prop, in both zones.
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript">
@@ -233,7 +235,7 @@ export default {
 </TabItem>
 </Tabs>
 
-A component injected into `releaseDetailsView.informations` or `releaseDetailsView.status` returns `null` to show nothing for a given release.
+A component injected into one of these zones returns `null` to show nothing for a given release.
 
 ## Custom injection zones
 
