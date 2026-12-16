@@ -683,8 +683,6 @@ When you create an entry of a per-space content-type from the Control center, ch
 
 Before the first save, choosing a space removes the relations and media that this space cannot reach. Relations and media that point to central content stay, and a notice below the **Belongs to** field gives the number of removed relations and the names of the removed media files. Once the entry is saved, the *Space* panel only shows the space of the entry.
 
-In a space, new entries always belong to the current space, and the *Space* panel is not displayed.
-
 <ThemedImage
   alt="Space panel in the edit view of an entry created from the Control center"
   sources={{
@@ -692,6 +690,8 @@ In a space, new entries always belong to the current space, and the *Space* pane
     dark: '/img/assets/spaces/cm-entry-space-panel_DARK.png',
   }}
 />
+
+In a space, new entries always belong to the current space, and the *Space* panel is not displayed.
 
 In the Control center, when the selected entries of a per-space content-type belong to more than one space, the selection count next to the bulk actions also gives the number of spaces, for example "2 entries selected in 2 spaces". The bulk publish window shows the space of each selected entry.
 
