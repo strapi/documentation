@@ -7,6 +7,7 @@ Use a Badge to flag the availability or status of a feature next to a heading or
 - Flagging the plan or pricing tier a feature requires: `<GrowthBadge />`, `<EnterpriseBadge />` for self-hosted, and `<CloudStarterBadge />`, `<CloudProBadge />`, `<CloudBusinessBadge />` for Strapi Cloud.
 - Flagging a paid add-on that a feature requires on top of a plan: `<AddonBadge name="sso" />`, `<AddonBadge name="ai" />`, or `<AddonBadge name="spaces" />`, placed next to the plan badge it extends (e.g. `<EnterpriseBadge /> <AddonBadge name="sso" />`). An unknown `name` fails the build.
 - Flagging the maturity of a feature: `<AlphaBadge />`, `<BetaBadge />`.
+- Flagging an experimental API, whose name starts with `unstable_` (hooks, methods, services, types): `<UnstableBadge />`, on its own line below the heading of every section that documents such an API, separated from the heading and from the next paragraph by a blank line, never inside the heading (e.g. `### \`UNSTABLE_GROUP-RELEASES\``, a blank line, then `<UnstableBadge />`). Subsections of a section that already carries the badge do not repeat it. Explain the `unstable_` prefix once per page, in a single `:::caution` near the top, instead of repeating a caution in each section.
 - Flagging an experimental feature gated behind a future flag: `<FeatureFlagBadge feature="flagName" />`.
 - Flagging the minimum Strapi version a feature requires: `<VersionBadge version="5.42.0" />`.
 - Flagging content freshness: `<NewBadge />`, `<UpdatedBadge />`.
@@ -23,7 +24,7 @@ Use a Badge to flag the availability or status of a feature next to a heading or
 ## No import
 
 - Do NOT add an import line for any badge. They are registered as global MDX components in `docusaurus/src/theme/MDXComponents.js` (alongside `<Tabs>`, `<Annotation>`, `<StepDetails>`), so they are available directly in any `.md`/`.mdx` page with no import.
-- The registered alias variants are: `AlphaBadge`, `BetaBadge`, `FeatureFlagBadge`, `EnterpriseBadge`, `GrowthBadge`, `AddonBadge`, `NewBadge`, `UpdatedBadge`, `CloudStarterBadge`, `CloudProBadge`, `CloudBusinessBadge`, and `VersionBadge`. Use these names; never write the raw `<Badge>` element. `SsoBadge` and `AiAddonBadge` still build for older pages, but new content uses `AddonBadge`.
+- The registered alias variants are: `AlphaBadge`, `BetaBadge`, `UnstableBadge`, `FeatureFlagBadge`, `EnterpriseBadge`, `GrowthBadge`, `AddonBadge`, `NewBadge`, `UpdatedBadge`, `CloudStarterBadge`, `CloudProBadge`, `CloudBusinessBadge`, and `VersionBadge`. Use these names; never write the raw `<Badge>` element. `SsoBadge` and `AiAddonBadge` still build for older pages, but new content uses `AddonBadge`.
 
 ## Props
 

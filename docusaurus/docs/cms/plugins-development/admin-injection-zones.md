@@ -51,6 +51,8 @@ Strapi's Content Manager and some other built-in plugins provide predefined inje
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.status` | Next to the release's status badge |
 | [Review Workflows](/cms/features/review-workflows) settings, list page | `listView.informations` | Above the workflow list |
 | [Review Workflows](/cms/features/review-workflows) settings, edit page | `editView.informations` | Between the workflow settings and the stages, when creating or editing a workflow |
 
@@ -185,6 +187,57 @@ export default {
 
 </TabItem>
 </Tabs>
+
+### Injecting into Releases zones
+
+The `content-releases` plugin provides the `releaseDetailsView.informations` and `releaseDetailsView.status` zones of the release details page. The plugin is registered only when the [Releases](/cms/features/releases) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the release as a `release` prop, in both zones.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="admin/src/index.js"
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// ScopeBadge is a component of your plugin
+import { ScopeBadge } from './components/ScopeBadge';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+A component injected into one of these zones returns `null` to show nothing for a given release.
 
 ### Injecting into Review Workflows zones
 
@@ -478,6 +531,8 @@ The `injectComponent()` method accepts the following parameters:
 | `component` | `object` | Configuration object with `name` (unique string) and `Component` (React component to inject) |
 
 ## Content Manager data access
+
+<UnstableBadge />
 
 When injecting components into Content Manager injection zones, you can access the Edit View data using the `useContentManagerContext` hook:
 

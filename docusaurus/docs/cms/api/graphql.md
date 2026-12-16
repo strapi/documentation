@@ -123,7 +123,7 @@ Documents <DocumentDefinition/> can be fetched by their `documentId`.
 
 ### Fetch multiple documents
 
-To fetch multiple documents <DocumentDefinition/> you can use simple, flat queries or <ExternalLink to="https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/" text="Relay-style"/> queries:
+To fetch multiple documents <DocumentDefinition/> you can use flat queries or <ExternalLink to="https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/" text="Relay-style"/> queries:
 
 Flat queries return only the requested fields for each document. Relay-style queries end with `_connection` and return a `nodes` array together with a `pageInfo` object. Use Relay-style queries when you need pagination metadata.
 
@@ -770,6 +770,40 @@ mutation DeleteUploadFile($deleteUploadFileId: ID!) {
 If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)).
 :::
 
+## Enumeration values {#enumeration-values}
+
+GraphQL does not allow an enum value to be named `true`, `false`, or `null` (see the <ExternalLink to="https://spec.graphql.org/October2021/#sec-Enum-Value" text="GraphQL specification"/>). If a content-type enumeration field uses one of these 3 words as a value, the GraphQL schema renames it to `TRUE`, `FALSE`, or `NULL`. Every other value keeps its original name in the schema.
+
+The stored value does not change. REST, the database, and GraphQL filters continue to use the original value, for example `"true"`.
+
+```graphql title="Example: Query an enumeration field that uses the reserved word true as a value"
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+```json title="Example response"
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
+  }
+}
+```
+
+The query above finds the document by its stored value, `"true"`. The response returns the GraphQL schema name for the same field, `"TRUE"`.
+
+:::warning Enumeration values that collide after renaming
+If an enumeration field has 2 values that get the same GraphQL name, for example `true` and `TRUE`, the server does not start. It stops with an error naming the enum and the colliding values. Rename one of the values to remove the conflict.
+:::
+
 ## Filters
 
 Queries can accept a `filters` parameter with the following syntax:
@@ -1271,8 +1305,8 @@ mutation DeleteRestaurant($documentId: ID!, $locale: I18NLocaleCode) {
 Click on the following cards for short guides on more advanced use cases leveraging the GraphQL API and Strapi features: 
 
 <CustomDocCardsWrapper>
-  <CustomDocCard emoji="🖼️" title="Advanced queries" description="View examples of multi-level queries and custom resolver chains for the GraphQL API." link="/cms/api/graphql/advanced-queries" />
-  <CustomDocCard emoji="🖼️" title="Advanced policies" description="View examples of advanced policies such as conditional visibility and group membership for the GraphQL API." link="/cms/api/graphql/advanced-policies" />
+  <CustomDocCard title="Advanced queries" description="View examples of multi-level queries and custom resolver chains for the GraphQL API." link="/cms/api/graphql/advanced-queries" />
+  <CustomDocCard title="Advanced policies" description="View examples of advanced policies such as conditional visibility and group membership for the GraphQL API." link="/cms/api/graphql/advanced-policies" />
 </CustomDocCardsWrapper>
 
 :::info Aggregations not yet available

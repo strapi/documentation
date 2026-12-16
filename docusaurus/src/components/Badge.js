@@ -108,6 +108,16 @@ export function BetaBadge(props) {
   );
 }
 
+export function UnstableBadge(props) {
+  return (
+    <Badge
+      variant="Unstable"
+      tooltip="This API is experimental: its name, shape, and types can change in a minor release."
+      {...props}
+    />
+  );
+}
+
 export function FeatureFlagBadge(props) {
   return (
     <Badge
