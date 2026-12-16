@@ -41433,6 +41433,17 @@ To view these log entries, go to  **Settings > Audit Logs** and filter by action
 The audit log entry for a stage change shares its name with the [`review-workflows.updateEntryStage` webhook event](/cms/backend-customization/webhooks). Their payloads are different.
 :::
 
+### Extending review workflows with plugins {#extending-review-workflows-with-plugins}
+
+An installed plugin can display its own information on the Review Workflows settings pages. This information only appears when a plugin adds it: without one, the settings pages work as described in the rest of this page.
+
+A plugin can display information:
+
+- Above the list of workflows.
+- Between the workflow settings and the stages, when creating or editing a workflow.
+
+Plugin developers can find how to add this information in [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones).
+
 
 
 # Single Sign-On (SSO)
@@ -50644,6 +50655,8 @@ Strapi's Content Manager and some other built-in plugins provide predefined inje
 | Preview | `preview.actions` | In the preview view action area |
 | [Releases](/cms/features/releases), release details page | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
 | [Releases](/cms/features/releases), release details page | `releaseDetailsView.status` | Next to the release's status badge |
+| [Review Workflows](/cms/features/review-workflows) settings, list page | `listView.informations` | Above the workflow list |
+| [Review Workflows](/cms/features/review-workflows) settings, edit page | `editView.informations` | Between the workflow settings and the stages, when creating or editing a workflow |
 
 The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
 
@@ -50799,6 +50812,47 @@ The injected component receives the release as a `release` prop, in both zones.
 ```
 
 A component injected into one of these zones returns `null` to show nothing for a given release.
+
+### Injecting into Review Workflows zones
+
+The `review-workflows` plugin provides the `listView.informations` and `editView.informations` zones of the Review Workflows settings pages. These zones are not the Content Manager zones with the same names: get them with `getPlugin('review-workflows')`. The plugin is registered only when the [Review Workflows](/cms/features/review-workflows) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the following props:
+
+| Injection zone | Prop | Description |
+|---|---|---|
+| `listView.informations` | `workflows` | The workflows displayed in the list |
+| `editView.informations` | `values` | The workflow as currently edited, whether saved or not |
+
+```jsx title="admin/src/index.js"
+// StageWarnings is a component of your plugin
+
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+```tsx title="admin/src/index.ts"
+
+// StageWarnings is a component of your plugin
+
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+
+A component injected into one of these zones returns `null` to show nothing. When every injected component returns `null`, the page looks the same as without a plugin.
 
 ## Custom injection zones
 

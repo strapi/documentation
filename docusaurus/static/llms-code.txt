@@ -35311,6 +35311,52 @@ export default {
 ```
 
 
+## Injecting into Review Workflows zones
+Description: | Injection zone | Prop | Description | |---|---|---| | listView.informations | workflows | The workflows displayed in the list | | editView.informations | values | The workflow as currently edited, whether saved or not |
+(Source: https://docs.strapi.io/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones)
+
+Language: JavaScript
+File path: admin/src/index.js
+
+```js
+// StageWarnings is a component of your plugin
+import { StageWarnings } from './components/StageWarnings';
+
+export default {
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// StageWarnings is a component of your plugin
+import { StageWarnings } from './components/StageWarnings';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+
+
 ## Custom injection zones
 Description: Plugins can define their own injection zones to allow other plugins to extend their UI.
 (Source: https://docs.strapi.io/cms/plugins-development/admin-injection-zones#custom-injection-zones)
