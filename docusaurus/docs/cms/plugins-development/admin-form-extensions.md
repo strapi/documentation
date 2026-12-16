@@ -24,7 +24,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Prerequisite />
 
-A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), and Media Library folders (new folder, rename; see [Media Library folder forms](#media-library-folder-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
+A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), and Media Library folders (new folder, rename; see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
 
 This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
 
@@ -36,7 +36,7 @@ The form fields API and the types of the API are unstable: the API and the types
 
 <UnstableBadge />
 
-A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), or `upload-folder` (see [Media Library folder forms](#media-library-folder-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), or `upload-folder` (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -83,7 +83,7 @@ export default {
 
 Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
 
-Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#media-library-folder-forms)). `Component` receives the following props:
+Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). `Component` receives the following props:
 
 | Prop | Description |
 |------|--------------|
@@ -160,7 +160,7 @@ export default {
 - The drawers send `plugins` only once a plugin field changed: a plugin loads its own saved values from `entityId`, not from the request.
 - A refused save shows the server error in a notification, as on the user invite form, and the field errors from `error` on the plugin's fields.
 
-### Media Library folder forms
+### Adding fields to Media Library folder forms
 
 The `upload-folder` form is the New folder and Rename folder dialogs of the [Media Library](/cms/features/media-library#organizing-assets-with-folders). Registering fields on `upload-folder` works like the other forms, with a few differences specific to this dialog:
 
@@ -231,4 +231,4 @@ The plugin's server part refuses a value by throwing a validation error (see [Se
 
 - On role and content API token forms, a refused save shows the validation errors on the fields only, without a notification.
 - On user forms, a refused save shows the validation errors on the fields and in an error notification.
-- On the `upload-folder` form, a refused save shows the validation errors on the fields only, without a notification, as described in [Media Library folder forms](#media-library-folder-forms).
+- On the `upload-folder` form, a refused save shows the validation errors on the fields only, without a notification, as described in [Media Library folder forms](#adding-fields-to-media-library-folder-forms).
