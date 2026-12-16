@@ -1088,10 +1088,11 @@ The same folder-scoped search, **Search all media** switch, and result count are
 
 #### Filtering assets
 
-3 filter fields are available to narrow the list:
+The following filter fields are available to narrow the list:
 
 | Filter field | Values | Conditions |
 | --- | --- | --- |
+| _Usage status_ <FeatureFlagBadge feature="unstableMediaLibraryAssetUsage" /> | Used, Unused | is, is not |
 | _Type_ | Folder, Picture, Audio, Video, Document | is, is not |
 | _Creation date_ | A relative preset, from 1 day ago to 1 year ago, or a custom range | <ul><li>For presets: is exactly, within the last, not within the last</li><li>For custom date ranges: is, is not</li></ul> |
 | _Last modified_ | A relative preset, from 1 day ago to 1 year ago | is exactly, within the last, not within the last |
@@ -1109,6 +1110,18 @@ Filters combine, so only the items matching every filter are displayed. Each app
 Filters apply to the location you are browsing, not to the whole library. Use the [search](#searching-assets) to look across all folders.
 
 A _Type_ badge also decides whether folders are displayed: folders are hidden unless Folder is one of its values, and assets are hidden when Folder is its only value.
+:::
+
+The _Usage status_ filter is only available when the `unstableMediaLibraryAssetUsage` [future flag](/cms/configurations/features) is enabled. The filter works as follows:
+
+- _Used_ finds the assets held by a media field of at least one entry, including media fields inside components and dynamic zones. _Unused_ finds all the other assets.
+- Drafts, published versions and all locales count, including entries you are not allowed to read.
+- A _Usage status_ badge hides folders.
+- Only one _Usage status_ badge can be applied: picking another value in the menu changes the existing badge.
+- The filter is also available in the [asset picker](/cms/features/content-manager#asset-picker) of the Content Manager's media fields.
+
+:::caution
+Rich text fields are not checked yet, so an asset used only in a Rich text field counts as unused. Check such assets before deleting them. While a _Usage status_ badge is applied, the Media Library displays the same reminder next to the badge: _Assets placed inside formatted text aren’t detected yet._
 :::
 
 When the active filters match nothing, the list is replaced by a _No items matched current filters_ message with a <Icon name="x" classes="ph-bold" /> **Clear filters** button that removes all of them. There is no clear-all control in the toolbar: as long as the filters match something, remove the badges one by one.
