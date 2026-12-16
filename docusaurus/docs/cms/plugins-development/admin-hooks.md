@@ -160,7 +160,7 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions). The [release details page](#unstable_inject-group-by-options) and the [release select of the Content Manager](#unstable_group-releases) have their own experimental hooks too.
 
 :::caution
-Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+Hooks marked with an <UnstableBadge /> are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
 :::
 
 ### `INJECT-COLUMN-IN-TABLE`
