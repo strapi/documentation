@@ -45,6 +45,12 @@ module.exports = async function setup({ api }) {
     fromPermissions: [],
     toPermissions: [],
   }));
+  // Strapi only updates a stage whose name, color or roles differ from the stored ones, and compares
+  // the roles against a stored value it does not load: emptying the roles alone is ignored. A first
+  // save with a placeholder color makes every stage differ, so its roles are emptied.
+  await api.put(`/review-workflows/workflows/${workflow.id}`, {
+    data: { stages: stages.map((stage) => ({ ...stage, color: '#000000' })) },
+  });
   await api.put(`/review-workflows/workflows/${workflow.id}`, {
     data: { name: 'Default', stages, contentTypes: [], stageRequiredToPublishName: null },
   });

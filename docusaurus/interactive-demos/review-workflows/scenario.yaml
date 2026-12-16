@@ -32,7 +32,7 @@ steps:
   - click: role=option[name="Article"]
     text: Let's enable the review workflow for the Article content type.
     before:
-      - click: role=combobox[name="Associated to"]
+      - click: role=combobox[name="Applies to"]
   - chapter: true
     text: Make sure to select all the content type where the review workflow should be enabled, as they're not selected by default!
 
@@ -45,8 +45,11 @@ steps:
       - hover: role=option[name="Reviewed"]
   - click: role=button[name="Ready to review"]
     text: Other configurations are also available per review stage. Let's discover them!
-  - click: role=region[name="Ready to review"] >> role=combobox[name="Roles that can change from this stage"]
+  # The Permissions fields sit below the fold of the opened stage: hovering scrolls them into view.
+  - click: role=region[name="Ready to review"] >> role=combobox[name="Roles that can move entries out of this stage"]
     text: Other than editing the stage name or colour, we can assign a specific role that can change the stage.
+    before:
+      - hover: role=region[name="Ready to review"] >> role=combobox[name="Roles that can move entries out of this stage"]
   - click: role=option[name="Author"]
     text: For instance, let's decide that only Authors can change the "Ready to review" stage.
     after:
@@ -58,11 +61,11 @@ steps:
       Let's do the same with the "In progress" and "Reviewed" stages!
     before:
       - click: role=button[name="In progress"]
-      - click: role=region[name="In progress"] >> role=combobox[name="Roles that can change from this stage"]
+      - click: role=region[name="In progress"] >> role=combobox[name="Roles that can move entries out of this stage"]
       - click: role=option[name="Editor"]
       - press: Escape
       - click: role=button[name="Reviewed"]
-      - click: role=region[name="Reviewed"] >> role=combobox[name="Roles that can change from this stage"]
+      - click: role=region[name="Reviewed"] >> role=combobox[name="Roles that can move entries out of this stage"]
       - click: role=option[name="Editor"]
       - press: Escape
   - click: role=button[name="Save"]
