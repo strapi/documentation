@@ -410,14 +410,6 @@ With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a spa
 
 In a space, the releases list shows the releases of that space and the project-wide releases. Entries of the space can only be added to these releases. Adding a central entry or an entry of another space from a space is refused with a 400 error (`SPACES_RELEASE_ENTRY_OUTSIDE_SPACE`). Central entries are added from the Control center, and only to project-wide releases.
 
-<ThemedImage
-  alt="Releases list of a space, with the releases of the space and the project-wide releases"
-  sources={{
-    light: '/img/assets/spaces/releases-list-in-space.png',
-    dark: '/img/assets/spaces/releases-list-in-space_DARK.png',
-  }}
-/>
-
 The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
 
 When a release publishes entries, unique values are checked within the space of each entry. The limit of pending releases of your license counts the releases of every space.
