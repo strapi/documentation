@@ -447,6 +447,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -484,6 +486,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -509,6 +513,8 @@ export default ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -546,6 +552,8 @@ export default ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -7011,6 +7019,39 @@ File path: Example:
 mutation DeleteUploadFile($deleteUploadFileId: ID!) {
   deleteUploadFile(id: 4) {
     documentId # return its documentId
+  }
+}
+```
+
+
+## Enumeration values
+Description: The stored value does not change.
+(Source: https://docs.strapi.io/cms/api/graphql#enumeration-values)
+
+Language: JSON
+File path: Example:
+
+```json
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+Language: JSON
+File path: Example
+
+```json
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
   }
 }
 ```
@@ -21600,16 +21641,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -21637,21 +21687,30 @@ Language: JavaScript
 File path: /config/env/{env}/plugins.js
 
 ```js
-export default {
+export = {
   init(providerOptions) {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -21719,7 +21778,7 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 
 ## Basic example
-Description: provider to define the provider name (i.e., amazon-s3) providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) * actionOptions to define options that are passed directly to the parameters to each method respectively.
+Description: providerOptions to define options that are passed down during the construction of the provider (see for the full list of options; some examples are given in the dedicated extended provider options section) actionOptions to define options that Strapi passes to each provider method: upload and uploadStream: options for uploading a file (see the ).
 (Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon-s3#basic-example)
 
 Language: JavaScript
@@ -21750,6 +21809,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -21789,6 +21850,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -21860,6 +21923,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -22427,6 +22492,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -22455,6 +22522,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },

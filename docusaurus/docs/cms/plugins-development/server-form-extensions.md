@@ -1,6 +1,6 @@
 ---
 title: Server form extensions
-description: Check and save the values that plugin fields send with the role, user, content API token, and release forms, and make some roles read-only, using the admin::form-extensions service.
+description: Check and save the values that plugin fields send with the role, user, content API token, and release forms, and make some roles or releases read-only, using the admin::form-extensions service.
 sidebar_label: Form extensions (server)
 pagination_prev: cms/plugins-development/extend-mcp-server
 pagination_next: cms/plugins-development/guides/pass-data-from-server-to-admin
@@ -19,19 +19,21 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, content API token, and release forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, content API token, and release forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles or releases read-only, with a reason shown in the admin panel.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can [add fields to admin forms](/cms/plugins-development/admin-form-extensions): roles, users, content API tokens, and releases. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
+A plugin can [add fields to admin forms](/cms/plugins-development/admin-form-extensions): roles, users, content API tokens, and releases. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also make some roles or releases read-only, with a reason shown in the admin panel (see [Making roles read-only](#making-roles-read-only) and [Making releases read-only](#making-releases-read-only)).
 
 :::caution
 The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
 :::
 
 ## Adding input parameters
+
+<UnstableBadge />
 
 A plugin declares the plugin's values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from the plugin's `register()` or `bootstrap()` function:
 
@@ -137,6 +139,8 @@ Each step receives an object with the following properties:
 
 ## Returning errors
 
+<UnstableBadge />
+
 Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response. Strapi puts these errors under `plugins.<pluginId>`.
 
 For instance, for a `ValidationError`:
@@ -149,6 +153,8 @@ The admin panel shows these errors on the plugin's field, as the `error` prop of
 Other Strapi errors answer as errors do in any controller, not under `plugins.<pluginId>`, so the admin panel does not show these errors on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
 
 ## Handling a save
+
+<UnstableBadge />
 
 On the create and update routes of these forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
@@ -163,14 +169,18 @@ The steps are the following:
 
 1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role or a [read-only role](#making-roles-read-only).
 2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
-3. For each plugin, in the order the plugins were added, runs `schema`, then `validate`.
-4. Runs every `beforeSave`.
-5. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
-6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
+3. For each plugin, in the order the plugins were added, runs `schema`.
+4. For each plugin, in the order the plugins were added, runs `validate`.
+5. Runs every `beforeSave`.
+6. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
+7. Saves the entity.
+8. Runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
 ## Running input parameters on form saves only
+
+<UnstableBadge />
 
 Input parameters are not an access-control hook: only the create and update routes of the role, user, content API token, and release forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
@@ -186,6 +196,8 @@ A plugin that needs values for every user must handle the users created elsewher
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
 ## Making roles read-only
+
+<UnstableBadge />
 
 A plugin can make some roles read-only, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service in the plugin's `register()` or `bootstrap()` function:
 
@@ -228,8 +240,8 @@ The reason function receives the id of the role as `entityId`, and the same `use
 
 ### Restrictions
 
-- `unstable_addReadOnlyReasons()` only accepts `'role'` as the first argument. Any other value throws.
-- Each plugin registers at most one reason function. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- `unstable_addReadOnlyReasons()` only accepts `'role'` and `'release'` as the first argument. Any other value throws.
+- Each plugin registers at most one reason function per form. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id on the same form throws.
 - Each reason must be a function. Any other value throws, and Strapi registers none of the reasons passed in the same call.
 - The reason function can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other resolved value makes the request fail with a 500 response. An error thrown inside the reason function fails the request as an error thrown in any controller does.
 - When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
@@ -248,6 +260,59 @@ A plugin that needs database data for the check should query the database once p
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
+
+## Making releases read-only
+
+<UnstableBadge />
+
+A plugin can make some [releases](/cms/features/releases) read-only too, with a reason the admin user sees, for example a release managed from somewhere else. Call `unstable_addReadOnlyReasons('release', ...)` the same way as for roles:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/server/src/bootstrap.js"
+// isManagedElsewhere is a function of your plugin
+const { isManagedElsewhere } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/bootstrap.ts"
+import type { Core } from '@strapi/strapi';
+
+// isManagedElsewhere is a function of your plugin
+import { isManagedElsewhere } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+The reason function receives the id of the release as `entityId`, and follows the same rules as for [read-only roles](#making-roles-read-only): it returns a trimmed string, `null`, or `undefined`, the first plugin to return a reason wins, and any other resolved value answers with a 500 response.
+
+### Effect on the releases API and admin panel
+
+- `GET /content-releases` and `GET /content-releases/:id` add `readOnly: true` and `readOnlyReason` to the releases that have a reason. Releases without a reason are returned unchanged.
+- Strapi refuses `PUT /content-releases/:id`, `DELETE /content-releases/:id`, `POST /content-releases/:id/publish`, and `POST /content-releases/:id/create-from-skipped-entries` for a read-only release, with a 400 response whose error message is the reason.
+- The read-only check runs after Strapi checks that the release exists, so a bad id or a missing release still answers with a 404 response. On update and on create from skipped entries, the read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only release.
+- Creating a release from the skipped entries of a read-only release is refused too: the new release carries the entries over without going through the action routes a plugin uses to guard them.
+- This API does not restrict adding, removing, or changing the entries of a read-only release. A plugin that wants to limit this flags the entries themselves and refuses the changes on its own (see [Extending releases with plugins](/cms/features/releases#extending-releases-with-plugins)).
+- A scheduled release still publishes at its scheduled time: the scheduler does not ask plugins for a reason.
+- In the admin panel, a read-only release has no **Edit**, **Delete**, **Publish**, or **Create release from skipped entries** button, and shows the reason above its entries.
 
 ## Handling release forms
 

@@ -715,6 +715,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -753,6 +755,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -779,6 +783,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -813,6 +819,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -9057,7 +9065,7 @@ Documents  can be fetched by their `documentId`.
 
 ### Fetch multiple documents
 
-To fetch multiple documents  you can use simple, flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
+To fetch multiple documents  you can use flat queries or [Relay-style](https://www.apollographql.com/docs/technotes/TN0029-relay-style-connections/) queries:
 
 Flat queries return only the requested fields for each document. Relay-style queries end with `_connection` and return a `nodes` array together with a `pageInfo` object. Use Relay-style queries when you need pagination metadata.
 
@@ -9651,6 +9659,40 @@ mutation DeleteUploadFile($deleteUploadFileId: ID!) {
 
 :::tip
 If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)).
+:::
+
+## Enumeration values {#enumeration-values}
+
+GraphQL does not allow an enum value to be named `true`, `false`, or `null` (see the [GraphQL specification](https://spec.graphql.org/October2021/#sec-Enum-Value)). If a content-type enumeration field uses one of these 3 words as a value, the GraphQL schema renames it to `TRUE`, `FALSE`, or `NULL`. Every other value keeps its original name in the schema.
+
+The stored value does not change. REST, the database, and GraphQL filters continue to use the original value, for example `"true"`.
+
+```graphql title="Example: Query an enumeration field that uses the reserved word true as a value"
+{
+  restaurants(filters: { isOpen: { eq: "true" } }) {
+    documentId
+    isOpen
+  }
+}
+```
+
+```json title="Example response"
+{
+  "data": {
+    "restaurants": [
+      {
+        "documentId": "a1b2c3d4e5d6f7g8h9i0jkl",
+        "isOpen": "TRUE"
+      }
+    ]
+  }
+}
+```
+
+The query above finds the document by its stored value, `"true"`. The response returns the GraphQL schema name for the same field, `"TRUE"`.
+
+:::warning Enumeration values that collide after renaming
+If an enumeration field has 2 values that get the same GraphQL name, for example `true` and `TRUE`, the server does not start. It stops with an error naming the enum and the colliding values. Rename one of the values to remove the conflict.
 :::
 
 ## Filters
@@ -26326,6 +26368,7 @@ Developers can use the following APIs to interact with future flags:
 | Property name | Related feature | Suggested environment variable name | Maturity |
 | ------------- | --------------- | ---------------------------------- | -------- |
 | `experimental_firstPublishedAt` | [Draft & Publish](/cms/features/draft-and-publish#recording-the-first-publication-date) | `STRAPI_FUTURE_EXPERIMENTAL_FIRST_PUBLISHED_AT` | The feature works, but its design is still being validated against real usage. |
+| `unstableMediaLibraryAssetUsage` | [Media Library](/cms/features/media-library#filtering-assets) | `STRAPI_FUTURE_UNSTABLE_MEDIA_LIBRARY_ASSET_USAGE` | The feature is still under development: Rich text fields are not checked yet, and its behavior may change before the flag is removed. |
 
 ## Available stable flags
 
@@ -27442,7 +27485,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers
 
 Media Library providers extend Strapi's upload capabilities to store files in external services like AWS S3 or Cloudinary. You can install official providers, configure them in `/config/plugins`, create custom providers, or set up private providers with signed URLs for secure asset access.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 By default Strapi provides a provider that uploads files to a local `public/uploads/` directory in your Strapi project. Additional providers are available and add an extension to the core capabilities of the plugin. Use them to upload your files to another location, such as AWS S3 or Cloudinary.
 
@@ -27470,6 +27513,8 @@ Newly installed providers are enabled and configured in [the `/config/plugins` f
 
 Each provider will have different configuration settings available. Please review the respective entry for that provider on dedicated pages below for the Strapi-maintained providers, or on the provider's [Marketplace](https://community.strapi.io/marketplace) page.
 
+The provider configuration can also include an `actionOptions` object. Strapi passes each entry of `actionOptions` (`upload`, `uploadStream`, `delete`, `replace`, `replaceStream`) to the provider method of the same name.
+
 The providers maintained by Strapi are the following. Clicking on a card will redirect you to a docs page with a configuration example:
 
 - [Amazon S3](/cms/configurations/media-library-providers/amazon-s3): Official provider for file uploads to Amazon S3.
@@ -27491,7 +27536,7 @@ You can set a specific configuration in the `/config/env/{env}/plugins.js|ts` co
 
 To implement your own custom provider you must [create a Node.js module](https://docs.npmjs.com/creating-node-js-modules).
 
-The interface that must be exported depends on the plugin you are developing the provider for. The following are templates for the Upload (Media Library) and Email features:
+The interface that must be exported depends on the plugin you are developing the provider for. The following is the template for an Upload (Media Library) provider:
 
 ```js
 module.exports = {
@@ -27499,16 +27544,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27537,16 +27591,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27569,12 +27632,13 @@ module.exports = {
 };
 ```
 
-In the send function you will have access to:
+When writing the provider methods, keep the following in mind:
 
-* `providerOptions` that contains configurations written in `plugins.js|ts`
-* `settings` that contains configurations written in `plugins.js|ts`
-* `options` that contains options you send when you call the send function from the email plugin service
-
+- `options` is the method's entry in the [`actionOptions` configuration](#configuring-providers), for example `actionOptions.upload` for `upload`.
+- For `replace` and `replaceStream`, `options` is the third argument, after the old file. A missing or `null` entry is passed as `undefined`.
+- To replace a file, Strapi calls `replaceStream` when the provider implements `replaceStream`, and `replace` otherwise. A provider that implements both methods never receives `actionOptions.replace` from the Media Library.
+- Without `replace` or `replaceStream`, Strapi deletes the old file, then uploads the new file with `upload` or `uploadStream` and the matching `actionOptions` entry.
+- Omit the methods you do not implement rather than setting them to `undefined`.
 You can review the [Strapi-maintained providers](https://github.com/strapi/strapi/tree/main/packages/providers) for example implementations.
 
 After creating your new provider you can [publish it to npm](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages) to share with the community or [use it locally](#local-providers) for your project only.
@@ -27585,7 +27649,8 @@ If you want to create your own provider without publishing it on npm you can fol
 
 1. Create a `providers` folder in your application.
 2. Create your provider (e.g. `/providers/strapi-provider-<plugin>-<provider>`)
-3. Then update your `package.json` to link your `strapi-provider-<plugin>-<provider>` dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
+3. Update your `package.json` to add a dependency on `strapi-provider-<plugin>-<provider>`.
+4. Link that dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
 
 ```json
 {
@@ -27598,8 +27663,8 @@ If you want to create your own provider without publishing it on npm you can fol
 }
 ```
 
-4. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
-5. Finally, run `yarn` or `npm install` to install your new custom provider.
+5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
+6. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
 
@@ -27609,7 +27674,7 @@ To enable private providers, you must implement the `isPrivate()` method and ret
 
 In the backend, Strapi generates a signed URL for each asset using the `getSignedUrl(file)` method implemented in the provider. The signed URL includes an encrypted signature that allows the user to access the asset (but normally only for a limited time and with specific restrictions, depending on the provider).
 
-Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the urls themselves.
+Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the URLs themselves.
 
 :::tip Private AWS S3 provider
 You can find a short guide on how to create a private Amazon AWS S3 provider in the [dedicated documentation](/cms/configurations/media-library-providers/amazon-s3#private-aws-s3-provider).
@@ -27624,7 +27689,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon
 
 The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets on Amazon S3 or any S3-compatible service (Cloudflare R2, Scaleway, MinIO, Tigris, Neon, etc.). This page covers provider configuration, required AWS setup (IAM, CORS, middleware), and extended options such as encryption, checksums, and signed URLs for private buckets.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -27642,13 +27707,16 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for [upload/uploadStream](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property) and [delete](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property).
+* `provider` to define the provider name (i.e., `aws-s3`)
+* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that Strapi passes to each provider method:
+  * `upload` and `uploadStream`: options for uploading a file (see the [PutObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/)).
+  * `delete`: options for deleting a file (see the [DeleteObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/)).
+  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
 
 ### Basic example
 
@@ -27677,6 +27745,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27710,6 +27780,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27797,6 +27869,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28188,7 +28262,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {
@@ -28201,9 +28275,9 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
+- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
+- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
 
 ### Object tagging
 
@@ -28363,9 +28437,9 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/cloudi
 
 # Cloudinary provider
 
-The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret.
+The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret, and describes how the provider replaces an asset.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the [Cloudinary](https://cloudinary.com/) provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -28383,11 +28457,11 @@ npm install @strapi/provider-upload-cloudinary --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `cloudinary`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see [Cloudinary documentation](https://cloudinary.com/documentation/cloudinary_sdks#configuration_parameters) for the full list of options)
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters).
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters). `replace` and `replaceStream` get their own `actionOptions.replace` and `actionOptions.replaceStream` entries (see [Replacing an asset](#replacing-an-asset)). A missing or `null` entry is treated as no options.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -28403,6 +28477,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28425,6 +28501,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28432,6 +28510,23 @@ module.exports = ({ env }) => ({
   // ...
 });
 ```
+
+## Replacing an asset {#replacing-an-asset}
+
+Replacing a file, for example from the Media Library, either overwrites the Cloudinary asset in place, or uploads a new asset and destroys the old one. Media Library replacements use the options from `actionOptions.replaceStream`. The Cloudinary provider implements both `replace` and `replaceStream`, so `actionOptions.replace` only applies when custom code calls the provider's `replace` method directly.
+
+When the asset's stored `public_id` is the file hash, at the root or in a folder, the provider overwrites the asset in place:
+
+* The asset keeps its `public_id` and folder, so a folder asset stays in its folder.
+* The asset keeps its stored delivery `type`. An asset with no stored delivery `type` uses the `type` from the replace options, or `upload` otherwise.
+* The asset keeps its stored `resource_type` when the new file is of the same kind: an image replacing an image, a video or audio file replacing a video, or a raw file such as a PDF replacing a raw file.
+* The provider sets `overwrite: true` and `invalidate: true` after applying the replace options, so the CDN cache is always invalidated.
+
+If the replace options set `public_id`, `folder` or `type` to a value that conflicts with the in-place overwrite, or set `overwrite` or `invalidate` to `false`, the provider ignores that option. The provider then emits a Node.js warning, once per key.
+
+When the new file is of a different kind than the stored asset, for example a video replacing an image, the provider creates a separate asset under the same `public_id`, then destroys the old asset.
+
+When the asset cannot be overwritten in place, the provider uploads the new file with the replace options, then destroys the old asset.
 
 :::note Notes
 * Strapi has a default [`security` middleware](/cms/configurations/middlewares#security) that has a very strict `contentSecurityPolicy` that limits loading images and media to `"'self'"` only. See the example configuration on the [provider page](https://www.npmjs.com/package/@strapi/provider-upload-aws-s3) or the [middleware documentation](/cms/configurations/middlewares#security) for more information.
@@ -39419,10 +39514,11 @@ The same folder-scoped search, **Search all media** switch, and result count are
 
 #### Filtering assets
 
-3 filter fields are available to narrow the list:
+The following filter fields are available to narrow the list:
 
 | Filter field | Values | Conditions |
 | --- | --- | --- |
+| _Usage status_  | Used, Unused | is, is not |
 | _Type_ | Folder, Picture, Audio, Video, Document | is, is not |
 | _Creation date_ | A relative preset, from 1 day ago to 1 year ago, or a custom range | <ul><li>For presets: is exactly, within the last, not within the last</li><li>For custom date ranges: is, is not</li></ul> |
 | _Last modified_ | A relative preset, from 1 day ago to 1 year ago | is exactly, within the last, not within the last |
@@ -39440,6 +39536,18 @@ Filters combine, so only the items matching every filter are displayed. Each app
 Filters apply to the location you are browsing, not to the whole library. Use the [search](#searching-assets) to look across all folders.
 
 A _Type_ badge also decides whether folders are displayed: folders are hidden unless Folder is one of its values, and assets are hidden when Folder is its only value.
+:::
+
+The _Usage status_ filter is only available when the `unstableMediaLibraryAssetUsage` [future flag](/cms/configurations/features) is enabled. The filter works as follows:
+
+- _Used_ finds the assets held by a media field of at least one entry, including media fields inside components and dynamic zones. _Unused_ finds all the other assets.
+- Drafts, published versions and all locales count, including entries you are not allowed to read.
+- A _Usage status_ badge hides folders.
+- Only one _Usage status_ badge can be applied: picking another value in the menu changes the existing badge.
+- The filter is also available in the [asset picker](/cms/features/content-manager#asset-picker) of the Content Manager's media fields.
+
+:::caution
+Rich text fields are not checked yet, so an asset used only in a Rich text field counts as unused. Check such assets before deleting them. While a _Usage status_ badge is applied, the Media Library displays the same reminder next to the badge: _Assets placed inside formatted text aren’t detected yet._
 :::
 
 When the active filters match nothing, the list is replaced by a _No items matched current filters_ message with a  **Clear filters** button that removes all of them. There is no clear-all control in the toolbar: as long as the filters match something, remove the badges one by one.
@@ -49508,6 +49616,10 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
+:::caution
+Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
+
 ### `INJECT-COLUMN-IN-TABLE`
 
 The `Admin/CM/pages/ListView/inject-column-in-table` hook can add or mutate columns in the List view of the [Content Manager](/cms/intro):
@@ -49622,10 +49734,6 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
 
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
-
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
 ```tsx
@@ -49737,10 +49845,6 @@ interface ListCellMeta {
 ```
 
 ### `UNSTABLE_MUTATE-SELECTION-LABEL`
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
 
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
@@ -57864,6 +57968,8 @@ module.exports = (config, { strapi }) => {
 
 To simplify and automate the build of the GraphQL schema, we introduced the Shadow CRUD feature. It automatically generates the type definitions, queries, mutations and resolvers based on your models.
 
+Enumeration fields that use the reserved GraphQL words `true`, `false`, or `null` as values are renamed in the generated schema (see [enumeration values](/cms/api/graphql#enumeration-values)).
+
 **Example:**
 
 If you've generated an API called `Document` using [the interactive `strapi generate` CLI](/cms/cli#strapi-generate) or the administration panel, your model looks like this:
@@ -58597,7 +58703,7 @@ If you haven't edited the [configuration file](#available-options), it is alread
 
 ###### Limit max depth and complexity
 
-A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied** — set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
+A malicious user could send a query with a very high depth, which could overload your server. Use the `depthLimit` [configuration parameter](/cms/plugins/graphql#code-based-configuration) to limit the maximum number of nested fields that can be queried in a single request. **By default, no depth limit is applied**: set `depthLimit` explicitly (e.g. to `10`) in production. Similarly, set `maxLimit` to cap the number of items a single query can return, as the default (`-1`) allows unlimited results.
 
 :::tip
 To increase GraphQL security even further, 3rd-party tools can be used, such as [GraphQL Armor](https://escape.tech/graphql-armor/docs/getting-started), a set of security middlewares for GraphQL servers.

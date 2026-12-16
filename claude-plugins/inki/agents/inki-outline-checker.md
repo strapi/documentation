@@ -23,6 +23,8 @@ You audit the STRUCTURE of one Strapi documentation page: heading hierarchy, sec
 
 3. Read `${CLAUDE_PLUGIN_ROOT}/skills/inki-references/prompts/outline-checker.md` and apply it as your rubric. Follow it exactly. Pay attention to the project rule: never follow an h2 directly with an h3, since there must be descriptive text between them.
 
+4. List each group of sibling headings (same level, same parent) on the whole page and check that every heading in a group uses the same grammatical form. A heading that the change adds or renames must match the siblings already on the page. Report any mismatch as a `parallel-heading` issue, with severity at least medium.
+
 ## Output
 
 Return ONLY this report:
@@ -31,7 +33,7 @@ Return ONLY this report:
 Target: <path>
 Expected template: <template name>
 Outline issues:
-- <missing heading | wrong order | extra section | h2-then-h3>: <details>
+- <missing heading | wrong order | extra section | h2-then-h3 | parallel-heading>: <details>
 Severity: low | medium | high
 ```
 

@@ -161,6 +161,8 @@ export default {
 
 ## Replacing a built-in field
 
+<UnstableBadge />
+
 On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the `replaces` option. Registering `replaces` on another form throws, and only one plugin can replace a given field: registering a second plugin for the same field throws too.
 
 <Tabs groupId="js-ts">
@@ -211,6 +213,8 @@ export default {
 The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin panel then sends the roles as the component sets the roles, even when the component sets no role. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that Strapi checks and saves.
 
 ## Showing server errors
+
+<UnstableBadge />
 
 The plugin's server part refuses a value by throwing a validation error (see [Server API: Form extensions](/cms/plugins-development/server-form-extensions#returning-errors)). The error comes back as `error`, or as `replacedFields.<field>.error` for a replaced field. The component should render the error, because where else the error shows depends on the form:
 
