@@ -34160,6 +34160,52 @@ export default {
 ```
 
 
+## Adding fields to Release forms
+Description: The release form is the New release, Edit release, and Create release from skipped entries drawers of the Releases feature.
+(Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#adding-fields-to-release-forms)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+// SpaceSelect is a component of your plugin
+import { SpaceSelect } from './components/SpaceSelect';
+
+export default {
+  register(app) {
+    app.formFields.unstable_register('release', [
+      {
+        pluginId: 'my-plugin',
+        Component: SpaceSelect,
+      },
+    ]);
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// SpaceSelect is a component of your plugin
+import { SpaceSelect } from './components/SpaceSelect';
+
+export default {
+  register(app: StrapiApp) {
+    app.formFields.unstable_register('release', [
+      {
+        pluginId: 'my-plugin',
+        Component: SpaceSelect,
+      },
+    ]);
+  },
+};
+```
+
+
 ## Replacing a built-in field
 Description: On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the replaces option.
 (Source: https://docs.strapi.io/cms/plugins-development/admin-form-extensions#replacing-a-built-in-field)
