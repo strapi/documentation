@@ -185,20 +185,6 @@ A plugin that needs values for every user must handle the users created elsewher
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
-## Handling release forms <UnstableBadge /> {#handling-release-forms}
-
-`release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Release forms](/cms/plugins-development/admin-form-extensions#release-forms) in the admin panel API). The following routes run the input parameter steps like the other forms:
-
-| Route | Drawer | `entityId` | `copyOf` |
-|---|---|---|---|
-| `POST /content-releases` | New release | Missing until `afterSave` | Missing |
-| `PUT /content-releases/:id` | Edit release | The release id | Missing |
-| `POST /content-releases/:id/create-from-skipped-entries` | Create release from skipped entries | Missing until `afterSave` | The id of the source release |
-
-- On update and on create from skipped entries, Strapi checks that the release in the URL exists before running any input parameter step. A missing release, or an id that is not a plain integer, answers with a 404 response.
-- `copyOf` lets a plugin carry its own values over from the source release to the new release.
-- On create, when an `afterSave` fails, Strapi deletes the new release.
-
 ## Making roles read-only
 
 A plugin can make some roles read-only, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service in the plugin's `register()` or `bootstrap()` function:
@@ -262,3 +248,17 @@ A plugin that needs database data for the check should query the database once p
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
+
+## Handling release forms <UnstableBadge /> {#handling-release-forms}
+
+`release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Release forms](/cms/plugins-development/admin-form-extensions#release-forms) in the admin panel API). The following routes run the input parameter steps like the other forms:
+
+| Route | Drawer | `entityId` | `copyOf` |
+|---|---|---|---|
+| `POST /content-releases` | New release | Missing until `afterSave` | Missing |
+| `PUT /content-releases/:id` | Edit release | The release id | Missing |
+| `POST /content-releases/:id/create-from-skipped-entries` | Create release from skipped entries | Missing until `afterSave` | The id of the source release |
+
+- On update and on create from skipped entries, Strapi checks that the release in the URL exists before running any input parameter step. A missing release, or an id that is not a plain integer, answers with a 404 response.
+- `copyOf` lets a plugin carry its own values over from the source release to the new release.
+- On create, when an `afterSave` fails, Strapi deletes the new release.
