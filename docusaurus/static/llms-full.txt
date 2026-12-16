@@ -49620,7 +49620,7 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 }
 ```
 
-### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
+### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`  {#unstable_inject-column-in-bulk-publish}
 
 :::caution
 This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.

@@ -34373,7 +34373,7 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ## UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH
 Description: The Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish hook can add or mutate columns in the bulk publish modal.
-(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable-inject-column-in-bulk-publish)
+(Source: https://docs.strapi.io/cms/plugins-development/admin-hooks#unstable_inject-column-in-bulk-publish)
 
 Language: JavaScript
 File path: my-plugin/admin/src/index.js
