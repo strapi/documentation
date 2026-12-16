@@ -186,7 +186,7 @@ export default {
 </TabItem>
 </Tabs>
 
-### Injecting into content-releases zones
+### Injecting into Releases zones
 
 The `content-releases` plugin provides the `releaseDetailsView.informations` and `releaseDetailsView.status` zones of the release details page. The plugin is registered only when the [Releases](/cms/features/releases) feature is enabled, so check that it exists before injecting a component.
 
