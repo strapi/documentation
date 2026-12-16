@@ -186,7 +186,7 @@ export default {
 </TabItem>
 </Tabs>
 
-### Injecting into review-workflows zones
+### Injecting into Review Workflows zones
 
 The `review-workflows` plugin provides the `listView.informations` and `editView.informations` zones of the Review Workflows settings pages. These zones are not the Content Manager zones with the same names: get them with `getPlugin('review-workflows')`. The plugin is registered only when the [Review Workflows](/cms/features/review-workflows) feature is enabled, so check that it exists before injecting a component.
 
