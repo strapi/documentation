@@ -27443,7 +27443,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers
 
 Media Library providers extend Strapi's upload capabilities to store files in external services like AWS S3 or Cloudinary. You can install official providers, configure them in `/config/plugins`, create custom providers, or set up private providers with signed URLs for secure asset access.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 By default Strapi provides a provider that uploads files to a local `public/uploads/` directory in your Strapi project. Additional providers are available and add an extension to the core capabilities of the plugin. Use them to upload your files to another location, such as AWS S3 or Cloudinary.
 
@@ -27471,6 +27471,8 @@ Newly installed providers are enabled and configured in [the `/config/plugins` f
 
 Each provider will have different configuration settings available. Please review the respective entry for that provider on dedicated pages below for the Strapi-maintained providers, or on the provider's [Marketplace](https://community.strapi.io/marketplace) page.
 
+The provider configuration can also include an `actionOptions` object. Strapi passes each entry of `actionOptions` (`upload`, `uploadStream`, `delete`, `replace`, `replaceStream`) to the provider method of the same name.
+
 The providers maintained by Strapi are the following. Clicking on a card will redirect you to a docs page with a configuration example:
 
 - [Amazon S3](/cms/configurations/media-library-providers/amazon-s3): Official provider for file uploads to Amazon S3.
@@ -27492,7 +27494,7 @@ You can set a specific configuration in the `/config/env/{env}/plugins.js|ts` co
 
 To implement your own custom provider you must [create a Node.js module](https://docs.npmjs.com/creating-node-js-modules).
 
-The interface that must be exported depends on the plugin you are developing the provider for. The following are templates for the Upload (Media Library) and Email features:
+The interface that must be exported depends on the plugin you are developing the provider for. The following is the template for an Upload (Media Library) provider:
 
 ```js
 module.exports = {
@@ -27500,16 +27502,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27538,16 +27549,25 @@ module.exports = {
     // init your provider if necessary
 
     return {
-      upload(file) {
+      upload(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.buffer`
       },
-      uploadStream(file) {
+      uploadStream(file, options) {
         // upload the file in the provider
         // file content is accessible by `file.stream`
       },
-      delete(file) {
+      delete(file, options) {
         // delete the file in the provider
+      },
+      replace(newFile, oldFile, options) {
+        // (optional)
+        // replace a stored file in place, instead of a delete followed by an upload
+        // new file content is accessible by `newFile.buffer`
+      },
+      replaceStream(newFile, oldFile, options) {
+        // (optional)
+        // like replace, but new file content is accessible by `newFile.stream`
       },
       checkFileSize(file, { sizeLimit }) {
         // (optional)
@@ -27570,12 +27590,13 @@ module.exports = {
 };
 ```
 
-In the send function you will have access to:
+When writing the provider methods, keep the following in mind:
 
-* `providerOptions` that contains configurations written in `plugins.js|ts`
-* `settings` that contains configurations written in `plugins.js|ts`
-* `options` that contains options you send when you call the send function from the email plugin service
-
+- `options` is the method's entry in the [`actionOptions` configuration](#configuring-providers), for example `actionOptions.upload` for `upload`.
+- For `replace` and `replaceStream`, `options` is the third argument, after the old file. A missing or `null` entry is passed as `undefined`.
+- To replace a file, Strapi calls `replaceStream` when the provider implements `replaceStream`, and `replace` otherwise. A provider that implements both methods never receives `actionOptions.replace` from the Media Library.
+- Without `replace` or `replaceStream`, Strapi deletes the old file, then uploads the new file with `upload` or `uploadStream` and the matching `actionOptions` entry.
+- Omit the methods you do not implement rather than setting them to `undefined`.
 You can review the [Strapi-maintained providers](https://github.com/strapi/strapi/tree/main/packages/providers) for example implementations.
 
 After creating your new provider you can [publish it to npm](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages) to share with the community or [use it locally](#local-providers) for your project only.
@@ -27586,7 +27607,8 @@ If you want to create your own provider without publishing it on npm you can fol
 
 1. Create a `providers` folder in your application.
 2. Create your provider (e.g. `/providers/strapi-provider-<plugin>-<provider>`)
-3. Then update your `package.json` to link your `strapi-provider-<plugin>-<provider>` dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
+3. Update your `package.json` to add a dependency on `strapi-provider-<plugin>-<provider>`.
+4. Link that dependency to the [local path](https://docs.npmjs.com/files/package.json#local-paths) of your new provider.
 
 ```json
 {
@@ -27599,8 +27621,8 @@ If you want to create your own provider without publishing it on npm you can fol
 }
 ```
 
-4. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
-5. Finally, run `yarn` or `npm install` to install your new custom provider.
+5. Update your `/config/plugins.js|ts` file to [configure the provider](#configuring-providers).
+6. Finally, run `yarn` or `npm install` to install your new custom provider.
 
 ### Private providers
 
@@ -27610,7 +27632,7 @@ To enable private providers, you must implement the `isPrivate()` method and ret
 
 In the backend, Strapi generates a signed URL for each asset using the `getSignedUrl(file)` method implemented in the provider. The signed URL includes an encrypted signature that allows the user to access the asset (but normally only for a limited time and with specific restrictions, depending on the provider).
 
-Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the urls themselves.
+Note that for security reasons, the content API will not provide any signed URLs. Instead, developers using the API should sign the URLs themselves.
 
 :::tip Private AWS S3 provider
 You can find a short guide on how to create a private Amazon AWS S3 provider in the [dedicated documentation](/cms/configurations/media-library-providers/amazon-s3#private-aws-s3-provider).
@@ -27625,7 +27647,7 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/amazon
 
 The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets on Amazon S3 or any S3-compatible service (Cloudflare R2, Scaleway, MinIO, Tigris, Neon, etc.). This page covers provider configuration, required AWS setup (IAM, CORS, middleware), and extended options such as encryption, checksums, and signed URLs for private buckets.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -27643,13 +27665,16 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for [upload/uploadStream](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property) and [delete](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property).
+* `provider` to define the provider name (i.e., `aws-s3`)
+* `providerOptions` to define options that are passed down during the construction of the provider (see [AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/) for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that Strapi passes to each provider method:
+  * `upload` and `uploadStream`: options for uploading a file (see the [PutObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/)).
+  * `delete`: options for deleting a file (see the [DeleteObjectCommand AWS documentation](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/)).
+  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
 
 ### Basic example
 
@@ -27678,6 +27703,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27711,6 +27738,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -27798,6 +27827,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28189,7 +28220,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {
@@ -28202,9 +28233,9 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
+- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
+- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
 
 ### Object tagging
 
@@ -28364,9 +28395,9 @@ Source: https://docs.strapi.io/cms/configurations/media-library-providers/cloudi
 
 # Cloudinary provider
 
-The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret.
+The `@strapi/provider-upload-cloudinary` package lets you store Media Library assets on [Cloudinary](https://cloudinary.com/). This page covers installation and configuration using your Cloudinary cloud name, API key, and API secret, and describes how the provider replaces an asset.
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the [Cloudinary](https://cloudinary.com/) provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -28384,11 +28415,11 @@ npm install @strapi/provider-upload-cloudinary --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. The provider configuration accepts the following entries:
 
 * `provider` to define the provider name (i.e., `cloudinary`)
 * `providerOptions` to define options that are passed down during the construction of the provider (see [Cloudinary documentation](https://cloudinary.com/documentation/cloudinary_sdks#configuration_parameters) for the full list of options)
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters).
+* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official Cloudinary documentation lists available options for [upload/uploadStream](https://cloudinary.com/documentation/image_upload_api_reference#upload_optional_parameters) and [delete](https://cloudinary.com/documentation/image_upload_api_reference#destroy_optional_parameters). `replace` and `replaceStream` get their own `actionOptions.replace` and `actionOptions.replaceStream` entries (see [Replacing an asset](#replacing-an-asset)). A missing or `null` entry is treated as no options.
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -28404,6 +28435,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28426,6 +28459,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -28433,6 +28468,23 @@ module.exports = ({ env }) => ({
   // ...
 });
 ```
+
+## Replacing an asset {#replacing-an-asset}
+
+Replacing a file, for example from the Media Library, either overwrites the Cloudinary asset in place, or uploads a new asset and destroys the old one. Media Library replacements use the options from `actionOptions.replaceStream`. The Cloudinary provider implements both `replace` and `replaceStream`, so `actionOptions.replace` only applies when custom code calls the provider's `replace` method directly.
+
+When the asset's stored `public_id` is the file hash, at the root or in a folder, the provider overwrites the asset in place:
+
+* The asset keeps its `public_id` and folder, so a folder asset stays in its folder.
+* The asset keeps its stored delivery `type`. An asset with no stored delivery `type` uses the `type` from the replace options, or `upload` otherwise.
+* The asset keeps its stored `resource_type` when the new file is of the same kind: an image replacing an image, a video or audio file replacing a video, or a raw file such as a PDF replacing a raw file.
+* The provider sets `overwrite: true` and `invalidate: true` after applying the replace options, so the CDN cache is always invalidated.
+
+If the replace options set `public_id`, `folder` or `type` to a value that conflicts with the in-place overwrite, or set `overwrite` or `invalidate` to `false`, the provider ignores that option. The provider then emits a Node.js warning, once per key.
+
+When the new file is of a different kind than the stored asset, for example a video replacing an image, the provider creates a separate asset under the same `public_id`, then destroys the old asset.
+
+When the asset cannot be overwritten in place, the provider uploads the new file with the replace options, then destroys the old asset.
 
 :::note Notes
 * Strapi has a default [`security` middleware](/cms/configurations/middlewares#security) that has a very strict `contentSecurityPolicy` that limits loading images and media to `"'self'"` only. See the example configuration on the [provider page](https://www.npmjs.com/package/@strapi/provider-upload-aws-s3) or the [middleware documentation](/cms/configurations/middlewares#security) for more information.
