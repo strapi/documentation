@@ -156,7 +156,7 @@ export default {
 
 The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin panel then sends the roles as the component sets the roles, even when the component sets no role. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that Strapi checks and saves.
 
-## Adding fields to release forms
+## Adding fields to release forms <UnstableBadge /> {#adding-fields-to-release-forms}
 
 The `release` form is the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature. Registering fields on `release` works like the other forms, with a few differences specific to these drawers. `Component` renders below the release mode, in a section of its own that only shows once a plugin registers a field:
 

@@ -185,7 +185,7 @@ A plugin that needs values for every user must handle the users created elsewher
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
-## Handling release forms
+## Handling release forms <UnstableBadge /> {#handling-release-forms}
 
 `release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Adding fields to release forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-release-forms) in the admin panel API). The following routes run the input parameter steps like the other forms:
 
