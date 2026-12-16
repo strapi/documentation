@@ -159,6 +159,10 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
 
+:::caution
+Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
+
 ### `INJECT-COLUMN-IN-TABLE`
 
 The `Admin/CM/pages/ListView/inject-column-in-table` hook can add or mutate columns in the List view of the [Content Manager](/cms/intro):
@@ -287,11 +291,6 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 ### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH` <UnstableBadge /> {#unstable_inject-column-in-bulk-publish}
 
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
-
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
 ```tsx
@@ -418,12 +417,7 @@ interface ListCellMeta {
 
 </ExpandableContent>
 
-### `UNSTABLE_MUTATE-SELECTION-LABEL`
-
-
-:::caution
-This hook is experimental, hence the `unstable_` prefix on its name and on its exported types. Its shape can change in a minor release.
-:::
+### `UNSTABLE_MUTATE-SELECTION-LABEL` <UnstableBadge /> {#unstable_mutate-selection-label}
 
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
