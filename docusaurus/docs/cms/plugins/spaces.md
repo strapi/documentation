@@ -328,8 +328,8 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [API tokens](/cms/features/api-tokens#working-with-spaces) | Each token is a Space token, bound to one space, or a Project-wide token. Existing tokens become Project-wide tokens. |
 | [Audit Logs](/cms/features/audit-logs#working-with-spaces) | Audit logs are read from the Control center only. |
 | [Content History](/cms/features/content-history#working-with-spaces) | Versions belong to the space of their entry, and each place only shows the history of the entries it can read. |
-| [Content Manager](/cms/features/content-manager#working-with-spaces) | A space lists its own entries and the central entries, read-only. The Control center lists every entry, and creates per-space entries on behalf of a space. |
-| [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) | A **Content availability** setting makes a content-type central or per-space. The Content-type Builder is read-only in a space. |
+| [Content Manager](/cms/features/content-manager#working-with-spaces) | A space lists its own entries, and the central entries as read-only. The Control center lists every entry, and creates per-space entries on behalf of a space. |
+| [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) | A _Content availability_ setting makes a content-type central, per-space, or, for a single type, available in one space. The Content-type Builder is read-only in a space. |
 | [Data Management](/cms/features/data-management#working-with-spaces) | Exports, imports, and transfers cover the whole project, and each entry keeps its space. |
 | [Draft & Publish](/cms/features/draft-and-publish#working-with-spaces) | An entry has one publication status for every space, and unique values are checked within the space of the entry. |
 | [Internationalization](/cms/features/internationalization#working-with-spaces) | Locales are project-wide: every space has every locale, and all the locales of an entry belong to the same space. |
