@@ -157,7 +157,11 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
+Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions). The [release details page](#unstable_inject-group-by-options) and the [release select of the Content Manager](#unstable_group-releases) have their own experimental hooks too.
+
+:::caution
+Hooks marked with an <UnstableBadge /> are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
 
 :::caution
 Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
@@ -613,3 +617,203 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 :::note
 The `EditLayout` and `ListLayout` shapes documented here come from the `useDocumentLayout` hook (see <ExternalLink to="https://github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/hooks/useDocumentLayout.ts" text="source code"/>). Internal package naming can vary, but plugin authors should rely on the `EditLayout` and `ListLayout` shapes exposed in this page.
 :::
+
+### `UNSTABLE_INJECT-GROUP-BY-OPTIONS`
+
+<UnstableBadge />
+
+The `ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options` hook adds an option to the **Group by** list of the [release details page](/cms/features/releases#extending-releases-with-plugins):
+
+```tsx
+runHookWaterfall(INJECT_RELEASE_GROUP_BY_OPTIONS, {
+  options: ReleaseGroupByOption[],
+});
+```
+
+`options` starts empty: core's own options (content types, locales, and actions) are always offered first. A handler adds an option as `{ pluginId, label, GroupHeader? }`:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/index.js"
+// GroupHeader is a component of your plugin
+import { GroupHeader } from './components/GroupHeader';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }) => ({
+        options: [
+          ...options,
+          {
+            pluginId: 'my-plugin',
+            label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+            GroupHeader,
+          },
+        ],
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_InjectReleaseGroupByOptionsArgs as InjectReleaseGroupByOptionsArgs,
+  unstable_ReleaseGroupByOption as ReleaseGroupByOption,
+} from '@strapi/content-releases/strapi-admin';
+
+// GroupHeader is a component of your plugin
+import { GroupHeader } from './components/GroupHeader';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }: InjectReleaseGroupByOptionsArgs) => {
+        const space: ReleaseGroupByOption = {
+          pluginId: 'my-plugin',
+          label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+          GroupHeader,
+        };
+
+        return { options: [...options, space] };
+      }
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+An option without a `pluginId` or a `label`, or a second option with the same `pluginId`, is left out. The option is sent to the server as `groupBy=plugin::<pluginId>`, and the server groups the entries with the matching [`unstable_addGroupBy`](#grouping-release-entries-on-the-server) option. `GroupHeader` replaces the default badge shown above each group, and receives `{ groupName, actions, release }`, with `actions` holding the entries of that group on the current page. Without `GroupHeader`, the group's name shows in a badge. If a `groupBy` from the URL points to a plugin that is no longer registered, the page falls back to grouping by content type.
+
+#### Grouping release entries on the server
+
+The admin hook only adds the option: a plugin also registers the matching group on the server, with `unstable_addGroupBy()` on the `release-action` service of the `content-releases` plugin, from `register()` or `bootstrap()`:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="my-plugin/server/src/bootstrap.js"
+// getSpaceOf is a function of your plugin
+const { getSpaceOf } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/bootstrap.ts"
+import type { Core } from '@strapi/strapi';
+
+// getSpaceOf is a function of your plugin
+import { getSpaceOf } from './utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+</TabItem>
+</Tabs>
+
+`getGroupName` receives each entry of the page, with its content unsanitized, and returns the name of its group: it must not read from fields the requesting user cannot access. `sort` is optional and is sanitized the same way as core's own sort values. A plugin adds one group by; adding a second one, or an option without `getGroupName`, throws.
+
+### `UNSTABLE_GROUP-RELEASES`
+
+<UnstableBadge />
+
+The `ContentReleases/components/ReleaseSelect/unstable_group-releases` hook groups the releases listed by the Content Manager's **Add to release** action, in the edit view and as a bulk action:
+
+```tsx
+runHookWaterfall(GROUP_RELEASES_IN_SELECT, {
+  releases: SelectRelease[],
+  groups: ReleaseSelectGroup[],
+});
+```
+
+`groups` starts as a single group with every release and no label. A handler returns its own groups, each shaped as `{ label?, releases }`, and an optional `help` line shown under the select:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="my-plugin/admin/src/index.js"
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_GroupReleasesInSelectArgs as GroupReleasesInSelectArgs } from '@strapi/content-releases/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }: GroupReleasesInSelectArgs) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+A group without releases shows no label. A release left out of every group is not offered by the select. If a handler returns anything other than an array of groups, the select keeps core's list of releases instead, with a warning in the console.
