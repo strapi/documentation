@@ -39056,6 +39056,139 @@ export default {
 ```
 
 
+## Adding a column
+Description: The core headers, in order: name, status, schedule, entries, and releaseCondition.
+(Source: https://docs.strapi.io/cms/plugins-development/list-extensions#adding-a-column)
+
+Language: JavaScript
+File path: my-plugin/admin/src/hooks/addScopeColumn.jsx
+
+```js
+// ScopeChip is a component of your plugin
+import { ScopeChip } from '../components/ScopeChip';
+
+export const addScopeColumn = ({ displayedHeaders }) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.scope',
+      label: { id: 'my-plugin.releases.scope', defaultMessage: 'Scope' },
+      cellFormatter: (release) => <ScopeChip release={release} />,
+    },
+  ],
+});
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { addScopeColumn } from './hooks/addScopeColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-column-in-table',
+      addScopeColumn
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/hooks/addScopeColumn.tsx
+
+```ts
+import type { unstable_InjectReleasesColumnsArgs as InjectReleasesColumnsArgs } from '@strapi/content-releases/strapi-admin';
+
+// ScopeChip is a component of your plugin
+import { ScopeChip } from '../components/ScopeChip';
+
+export const addScopeColumn = ({ displayedHeaders }: InjectReleasesColumnsArgs) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.scope',
+      label: { id: 'my-plugin.releases.scope', defaultMessage: 'Scope' },
+      cellFormatter: (release) => <ScopeChip release={release} />,
+    },
+  ],
+});
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addScopeColumn } from './hooks/addScopeColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-column-in-table',
+      addScopeColumn
+    );
+  },
+};
+```
+
+
+## Adding a filter
+Description: The ContentReleases/pages/Releases/unstable_inject-in-filters hook receives { displayedFilters }, empty without a plugin, and returns it.
+(Source: https://docs.strapi.io/cms/plugins-development/list-extensions#adding-a-filter)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { ScopeFilter } from './components/ScopeFilter';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-in-filters',
+      ({ displayedFilters }) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'scope', Component: ScopeFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_InjectReleasesFiltersArgs as InjectReleasesFiltersArgs } from '@strapi/content-releases/strapi-admin';
+
+import { ScopeFilter } from './components/ScopeFilter';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-in-filters',
+      ({ displayedFilters }: InjectReleasesFiltersArgs) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'scope', Component: ScopeFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+
 
 # Admin main navigation extensions
 Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions
