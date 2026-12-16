@@ -295,7 +295,9 @@ On _Audit logs_, the export streams its rows after the controller returns, but c
 The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
 :::
 
-## Extending the Releases list <UnstableBadge /> {#extending-the-releases-list}
+## Extending the Releases list
+
+<UnstableBadge />
 
 The Releases list page (`@strapi/content-releases`) has 2 hooks of the same kind as the [Media Library](/cms/plugins-development/media-library-extensions) ones. The `content-releases` plugin creates both hooks in its own `register`, whether or not the Releases feature is enabled, so `registerHook` never throws for these hooks. Register handlers from the plugin's `bootstrap`, which runs after every plugin's `register`.
 

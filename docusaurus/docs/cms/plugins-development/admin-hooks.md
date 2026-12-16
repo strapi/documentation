@@ -285,7 +285,9 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 </ExpandableContent>
 
-### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH` <UnstableBadge /> {#unstable_inject-column-in-bulk-publish}
+### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
+
+<UnstableBadge />
 
 
 :::caution
