@@ -290,7 +290,7 @@ The Control center sees and manages the content of every space and the central c
 - edit, publish, and delete the entries of every space,
 - upload central files and create central folders.
 
-For example, the Content Manager of the Control center lists the entries of every space, with a **Space** column and a space filter:
+The Content Manager of the Control center lists the entries of every space, with a **Space** column and a space filter:
 
 <ThemedImage
   alt="Content Manager in the Control center, listing the entries of every space"
