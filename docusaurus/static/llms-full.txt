@@ -40865,8 +40865,9 @@ An entry deleted after the release was published is displayed as *Deleted entry*
 To see why an entry was skipped:
 
 1. Click **Skipped** in the _Status_ column of the entry. A side panel displays the reasons captured when the release was published.
-2. (_optional_) Click **Previous** or **Next** to browse the other skipped entries.
-3. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
+2. (_optional_) Click **Previous** to go to the previous skipped entry.
+3. (_optional_) Click **Next** to go to the next skipped entry.
+4. (_optional_) Click **Go to entry** to open the entry in the Content Manager.
 
 When a release is published or ends as `Failed`, Strapi also sends the [`releases.publish` webhook](/cms/backend-customization/webhooks#releases-publish), which includes the release status and the number of published, unpublished, and skipped entries.
 
@@ -40885,7 +40886,7 @@ A release cannot be published twice. To publish the entries skipped by a `Partia
 
 1. Open the `Partial` or `Failed` release.
 2. Click the **Create release from skipped** button in the top right corner of the admin panel. A side panel lists the entries carried over to the new release, with their publish or unpublish action.
-3. (_optional_) Click  next to an entry to leave it out of the new release. The last remaining entry cannot be removed.
+3. (_optional_) Click  next to an entry, other than the last remaining one, to leave it out of the new release.
 4. (_optional_) Change the *Release name*. By default, the name is the name of the original release followed by "- skipped entries".
 5. Define when the release is published:
    - To schedule the release, select the date, time, and timezone for publication.
@@ -40952,6 +40953,24 @@ Each log record includes the actor (user name, or `-` for scheduled triggers), t
 
 :::note
 Deleting an entry or a locale that happens to be in a pending release does not create a "Remove entry from release" log. Only explicit removal is recorded. The delete action on the entry or locale itself is logged separately.
+:::
+
+### Extending releases with plugins {#extending-releases-with-plugins}
+
+An installed plugin can add information to a release or restrict what can be done with it and its entries. These additions only appear when a plugin adds them: without one, releases work as described in the rest of this page.
+
+A plugin can:
+
+- Make a release read-only, with a reason shown above the entries. Editing, deleting, publishing, and creating a release from the skipped entries are then unavailable, but entries can still be added, removed, or changed.
+- Make individual entries of a release read-only, with a reason shown when hovering over a lock icon next to the entry's name. A read-only entry has no **Remove from release** button, and its publish or unpublish choice cannot be changed.
+- Display information above the entries, and next to the release's status badge.
+- Add an option to the **Group by** list, with its own header above each group of entries.
+- Group the releases listed by the **Add to release** action, with a help message below the list.
+
+Plugin developers can find how to add these extensions in [Admin hooks](/cms/plugins-development/admin-hooks#unstable_inject-group-by-options), [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-releases-zones), and [Server form extensions](/cms/plugins-development/server-form-extensions#making-releases-read-only).
+
+:::caution
+Some hooks used to extend Releases, whose name is prefixed with `unstable_` are unstable and may change in a minor release.
 :::
 
 
@@ -49614,7 +49633,11 @@ For `runHookWaterfall`, each subscriber must return the transformed value so tha
 
 ## Using predefined hooks
 
-Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
+Strapi includes predefined hooks for the Content Manager's List and Edit views. 2 of the List view hooks are experimental: they add a column to the bulk publish modal and change the selection label. Experimental hooks also add columns and filters to some Settings lists, as described in [Settings list columns and filters](/cms/plugins-development/list-extensions). Others add columns and filters to the Media Library, as described in [Media Library extensions](/cms/plugins-development/media-library-extensions). The [release details page](#unstable_inject-group-by-options) and the [release select of the Content Manager](#unstable_group-releases) have their own experimental hooks too.
+
+:::caution
+Hooks marked with an  are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
+:::
 
 :::caution
 Hooks marked with an Unstable badge are experimental, hence the `unstable_` prefix on their names and on their exported types. Their shape can change in a minor release.
@@ -50016,6 +50039,161 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 The `EditLayout` and `ListLayout` shapes documented here come from the `useDocumentLayout` hook (see [source code](https://github.com/strapi/strapi/blob/develop/packages/core/content-manager/admin/src/hooks/useDocumentLayout.ts)). Internal package naming can vary, but plugin authors should rely on the `EditLayout` and `ListLayout` shapes exposed in this page.
 :::
 
+### `UNSTABLE_INJECT-GROUP-BY-OPTIONS`
+
+The `ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options` hook adds an option to the **Group by** list of the [release details page](/cms/features/releases#extending-releases-with-plugins):
+
+```tsx
+runHookWaterfall(INJECT_RELEASE_GROUP_BY_OPTIONS, {
+  options: ReleaseGroupByOption[],
+});
+```
+
+`options` starts empty: core's own options (content types, locales, and actions) are always offered first. A handler adds an option as `{ pluginId, label, GroupHeader? }`:
+
+```jsx title="my-plugin/admin/src/index.js"
+// GroupHeader is a component of your plugin
+
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }) => ({
+        options: [
+          ...options,
+          {
+            pluginId: 'my-plugin',
+            label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+            GroupHeader,
+          },
+        ],
+      })
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/index.ts"
+
+  unstable_InjectReleaseGroupByOptionsArgs as InjectReleaseGroupByOptionsArgs,
+  unstable_ReleaseGroupByOption as ReleaseGroupByOption,
+} from '@strapi/content-releases/strapi-admin';
+
+// GroupHeader is a component of your plugin
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-group-by-options',
+      ({ options }: InjectReleaseGroupByOptionsArgs) => {
+        const space: ReleaseGroupByOption = {
+          pluginId: 'my-plugin',
+          label: { id: 'my-plugin.group-by.space', defaultMessage: 'Space' },
+          GroupHeader,
+        };
+
+        return { options: [...options, space] };
+      }
+    );
+  },
+};
+```
+
+An option without a `pluginId` or a `label`, or a second option with the same `pluginId`, is left out. The option is sent to the server as `groupBy=plugin::<pluginId>`, and the server groups the entries with the matching [`unstable_addGroupBy`](#grouping-release-entries-on-the-server) option. `GroupHeader` replaces the default badge shown above each group, and receives `{ groupName, actions, release }`, with `actions` holding the entries of that group on the current page. Without `GroupHeader`, the group's name shows in a badge. If a `groupBy` from the URL points to a plugin that is no longer registered, the page falls back to grouping by content type.
+
+#### Grouping release entries on the server
+
+The admin hook only adds the option: a plugin also registers the matching group on the server, with `unstable_addGroupBy()` on the `release-action` service of the `content-releases` plugin, from `register()` or `bootstrap()`:
+
+```js title="my-plugin/server/src/bootstrap.js"
+// getSpaceOf is a function of your plugin
+const { getSpaceOf } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+```ts title="my-plugin/server/src/bootstrap.ts"
+
+// getSpaceOf is a function of your plugin
+
+  strapi
+    .plugin('content-releases')
+    .service('release-action')
+    // The service only exists when the Releases feature is enabled
+    ?.unstable_addGroupBy({
+      'my-plugin': {
+        sort: 'space',
+        getGroupName: async (action) => (await getSpaceOf(action)).name,
+      },
+    });
+};
+```
+
+`getGroupName` receives each entry of the page, with its content unsanitized, and returns the name of its group: it must not read from fields the requesting user cannot access. `sort` is optional and is sanitized the same way as core's own sort values. A plugin adds one group by; adding a second one, or an option without `getGroupName`, throws.
+
+### `UNSTABLE_GROUP-RELEASES`
+
+The `ContentReleases/components/ReleaseSelect/unstable_group-releases` hook groups the releases listed by the Content Manager's **Add to release** action, in the edit view and as a bulk action:
+
+```tsx
+runHookWaterfall(GROUP_RELEASES_IN_SELECT, {
+  releases: SelectRelease[],
+  groups: ReleaseSelectGroup[],
+});
+```
+
+`groups` starts as a single group with every release and no label. A handler returns its own groups, each shaped as `{ label?, releases }`, and an optional `help` line shown under the select:
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/components/ReleaseSelect/unstable_group-releases',
+      ({ releases }: GroupReleasesInSelectArgs) => ({
+        releases,
+        groups: [
+          { label: 'France', releases: releases.filter((release) => release.space === 'fr') },
+          {
+            label: { id: 'my-plugin.project-wide', defaultMessage: 'Project-wide' },
+            releases: releases.filter((release) => release.space === null),
+          },
+        ],
+        help: 'Releases of France and project-wide releases.',
+      })
+    );
+  },
+};
+```
+
+A group without releases shows no label. A release left out of every group is not offered by the select. If a handler returns anything other than an array of groups, the select keeps core's list of releases instead, with a warning in the console.
+
 
 
 # Admin injection zones
@@ -50093,7 +50271,7 @@ app.getPlugin('content-manager').injectComponent('editView', 'right-links', {
 
 ## Predefined injection zones
 
-Strapi's Content Manager provides predefined injection zones that plugins can use:
+Strapi's Content Manager and some other built-in plugins provide predefined injection zones that plugins can use:
 
 | View | Injection zone | Location |
 |---|---|---|
@@ -50104,6 +50282,8 @@ Strapi's Content Manager provides predefined injection zones that plugins can us
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.informations` | Above the tabs, also shown on an empty release |
+| [Releases](/cms/features/releases), release details page | `releaseDetailsView.status` | Next to the release's status badge |
 
 The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
 
@@ -50223,6 +50403,42 @@ To inject a component into a Content Manager injection zone, use `getPlugin('con
   },
 };
 ```
+
+### Injecting into Releases zones
+
+The `content-releases` plugin provides the `releaseDetailsView.informations` and `releaseDetailsView.status` zones of the release details page. The plugin is registered only when the [Releases](/cms/features/releases) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the release as a `release` prop, in both zones.
+
+```jsx title="admin/src/index.js"
+// ScopeBadge is a component of your plugin
+
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+```tsx title="admin/src/index.ts"
+
+// ScopeBadge is a component of your plugin
+
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('content-releases')?.injectComponent('releaseDetailsView', 'status', {
+      name: 'my-plugin-scope-badge',
+      Component: ScopeBadge,
+    });
+    // highlight-end
+  },
+};
+```
+
+A component injected into one of these zones returns `null` to show nothing for a given release.
 
 ## Custom injection zones
 
@@ -56093,7 +56309,7 @@ Source: https://docs.strapi.io/cms/plugins-development/server-form-extensions
 
 # Server API: Form extensions
 
-The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles read-only, with a reason shown in the admin panel.
+The `admin::form-extensions` service lets a plugin accept the plugin's own values on the role, user, and content API token forms. `unstable_addInputParams()` declares, for each plugin id, a Zod schema and up to 3 steps (`validate`, `beforeSave`, `afterSave`) that check the values, adjust the values of the form's built-in fields, and store the plugin's values once Strapi has saved the entity. `unstable_addReadOnlyReasons()` makes some roles or releases read-only, with a reason shown in the admin panel.
 
 :::prerequisites
 Before diving deeper into the concepts on this page, please ensure you have:
@@ -56101,7 +56317,7 @@ Before diving deeper into the concepts on this page, please ensure you have:
 - read and understood the basics of the [Server API](/cms/plugins-development/server-api)
 :::
 
-A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also [make some roles read-only](#making-roles-read-only), with a reason shown in the admin panel.
+A plugin can [add fields to 3 admin forms](/cms/plugins-development/admin-form-extensions): roles, users, and content API tokens. The admin panel sends the values of these fields under `plugins.<pluginId>` in the request body. Strapi passes these values to the plugin without storing the values. The plugin's server part declares which values the plugin accepts, checks these values, and stores these values. The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts the admin panel and server API parts together. The same service can also make some roles or releases read-only, with a reason shown in the admin panel (see [Making roles read-only](#making-roles-read-only) and [Making releases read-only](#making-releases-read-only)).
 
 :::caution
 The form extensions API and the types of the API are unstable: the API and the types can change in a minor release.
@@ -56218,10 +56434,12 @@ The steps are the following:
 
 1. On update, checks that the entity exists and, for roles, that the role is not the Super Admin role or a [read-only role](#making-roles-read-only).
 2. Refuses with a 400 response a `plugins` value that is not an object, a key that no plugin added to the form, and values for a plugin that added no schema. `plugins: {}` and `plugins: null` mean no values.
-3. For each plugin, in the order the plugins were added, runs `schema`, then `validate`.
-4. Runs every `beforeSave`.
-5. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
-6. Saves the entity, then runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
+3. For each plugin, in the order the plugins were added, runs `schema`.
+4. For each plugin, in the order the plugins were added, runs `validate`.
+5. Runs every `beforeSave`.
+6. Runs Strapi's own checks on the values `beforeSave` returned: validation, unique names and emails, and on Enterprise Edition the seat limit.
+7. Saves the entity.
+8. Runs every `afterSave`. On create, deletes the new entity when an `afterSave` fails.
 
 The save and the `afterSave` steps are not one transaction. When Strapi deletes a new entity after a failed `afterSave`, Strapi emits the usual delete event (`role.delete`, `admin-user.delete`, or `token.delete`). A plugin can listen to this event to clean up. Values that an `afterSave` stored before the failure stay.
 
@@ -56269,8 +56487,8 @@ The reason function receives the id of the role as `entityId`, and the same `use
 
 ### Restrictions
 
-- `unstable_addReadOnlyReasons()` only accepts `'role'` as the first argument. Any other value throws.
-- Each plugin registers at most one reason function. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id throws.
+- `unstable_addReadOnlyReasons()` only accepts `'role'` and `'release'` as the first argument. Any other value throws.
+- Each plugin registers at most one reason function per form. Calling `unstable_addReadOnlyReasons()` twice with the same plugin id on the same form throws.
 - Each reason must be a function. Any other value throws, and Strapi registers none of the reasons passed in the same call.
 - The reason function can return a plain value or a `Promise`, but the resolved value must be a string, `null`, or `undefined`. Any other resolved value makes the request fail with a 500 response. An error thrown inside the reason function fails the request as an error thrown in any controller does.
 - When several plugins register a reason for the same role, Strapi uses the first non-empty reason, in the order the plugins were added.
@@ -56289,6 +56507,44 @@ A plugin that needs database data for the check should query the database once p
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
+
+## Making releases read-only
+
+A plugin can make some [releases](/cms/features/releases) read-only too, with a reason the admin user sees, for example a release managed from somewhere else. Call `unstable_addReadOnlyReasons('release', ...)` the same way as for roles:
+
+```js title="my-plugin/server/src/bootstrap.js"
+// isManagedElsewhere is a function of your plugin
+const { isManagedElsewhere } = require('./utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+```ts title="my-plugin/server/src/bootstrap.ts"
+
+// isManagedElsewhere is a function of your plugin
+
+  strapi.service('admin::form-extensions').unstable_addReadOnlyReasons('release', {
+    'my-plugin': async ({ entityId, user }) =>
+      (await isManagedElsewhere(entityId, user)) ? 'Managed from the Control center.' : null,
+  });
+};
+```
+
+The reason function receives the id of the release as `entityId`, and follows the same rules as for [read-only roles](#making-roles-read-only): it returns a trimmed string, `null`, or `undefined`, the first plugin to return a reason wins, and any other resolved value answers with a 500 response.
+
+### Effect on the releases API and admin panel
+
+- `GET /content-releases` and `GET /content-releases/:id` add `readOnly: true` and `readOnlyReason` to the releases that have a reason. Releases without a reason are returned unchanged.
+- Strapi refuses `PUT /content-releases/:id`, `DELETE /content-releases/:id`, `POST /content-releases/:id/publish`, and `POST /content-releases/:id/create-from-skipped-entries` for a read-only release, with a 400 response whose error message is the reason.
+- The read-only check runs after Strapi checks that the release exists, so a bad id or a missing release still answers with a 404 response. On update and on create from skipped entries, the read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only release.
+- Creating a release from the skipped entries of a read-only release is refused too: the new release carries the entries over without going through the action routes a plugin uses to guard them.
+- This API does not restrict adding, removing, or changing the entries of a read-only release. A plugin that wants to limit this flags the entries themselves and refuses the changes on its own (see [Extending releases with plugins](/cms/features/releases#extending-releases-with-plugins)).
+- A scheduled release still publishes at its scheduled time: the scheduler does not ask plugins for a reason.
+- In the admin panel, a read-only release has no **Edit**, **Delete**, **Publish**, or **Create release from skipped entries** button, and shows the reason above its entries.
 
 
 
