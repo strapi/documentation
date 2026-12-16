@@ -1,6 +1,6 @@
 ---
 title: Settings list columns and filters
-description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages.
+description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages, and to the Releases list.
 pagination_prev: cms/plugins-development/admin-hooks
 pagination_next: cms/plugins-development/admin-form-extensions
 displayed_sidebar: cmsSidebar
@@ -18,17 +18,17 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#extending-the-releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
 
 </Tldr>
 
 <Prerequisite />
 
 :::caution
-Both hooks are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
+The hooks on this page are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions).
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Releases list](#extending-the-releases-list).
 
 ## Adding columns
 
@@ -297,4 +297,157 @@ On _Audit logs_, the export streams its rows after the controller returns, but c
 
 :::caution
 The export's continuation token and audit event only cover `filters`, not `plugins`. Enforce the plugin's own scope on the server, and never trust the `plugins` value for access control.
+:::
+
+## Extending the Releases list
+
+<UnstableBadge />
+
+The Releases list page (`@strapi/content-releases`) has 2 hooks of the same kind as the [Media Library](/cms/plugins-development/media-library-extensions) ones. The `content-releases` plugin creates both hooks in its own `register`, whether or not the Releases feature is enabled, so `registerHook` never throws for these hooks. Register handlers from the plugin's `bootstrap`, which runs after every plugin's `register`.
+
+`@strapi/content-releases/strapi-admin` exports 3 TypeScript types for these 2 hooks:
+
+* `unstable_InjectReleasesColumnsArgs`: the argument of the column hook
+* `unstable_InjectReleasesFiltersArgs`: the argument of the filter hook
+* `unstable_ReleasesTableHeader`: an entry of the `displayedHeaders` array of the column hook
+
+### Adding a column
+
+The `ContentReleases/pages/Releases/unstable_inject-column-in-table` hook receives `{ displayedHeaders }` and returns it, like the [Media Library's column hook](/cms/plugins-development/media-library-extensions#adding-a-column).
+
+The core headers, in order: `name`, `status`, `schedule`, `entries`, and `releaseCondition`. `name` stays first; other headers render after it, in the order the handler returns.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/hooks/addScopeColumn.jsx"
+// ScopeChip is a component of your plugin
+import { ScopeChip } from '../components/ScopeChip';
+
+export const addScopeColumn = ({ displayedHeaders }) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.scope',
+      label: { id: 'my-plugin.releases.scope', defaultMessage: 'Scope' },
+      cellFormatter: (release) => <ScopeChip release={release} />,
+    },
+  ],
+});
+```
+
+```js title="my-plugin/admin/src/index.js"
+import { addScopeColumn } from './hooks/addScopeColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-column-in-table',
+      addScopeColumn
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/hooks/addScopeColumn.tsx"
+import type { unstable_InjectReleasesColumnsArgs as InjectReleasesColumnsArgs } from '@strapi/content-releases/strapi-admin';
+
+// ScopeChip is a component of your plugin
+import { ScopeChip } from '../components/ScopeChip';
+
+export const addScopeColumn = ({ displayedHeaders }: InjectReleasesColumnsArgs) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.scope',
+      label: { id: 'my-plugin.releases.scope', defaultMessage: 'Scope' },
+      cellFormatter: (release) => <ScopeChip release={release} />,
+    },
+  ],
+});
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addScopeColumn } from './hooks/addScopeColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-column-in-table',
+      addScopeColumn
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+A header named like a core column renders the core cell instead of the handler's. A header with no `name` or no `label`, or whose `name` is already shown, is skipped, and a `cellFormatter` that is not a function leaves the cell empty. Plugin columns are never sortable: the Sort menu only lists the server's own fields. `cellFormatter` receives the release as the list returns it, and a click on a link or a control inside a plugin cell does not open the release.
+
+### Adding a filter
+
+The `ContentReleases/pages/Releases/unstable_inject-in-filters` hook receives `{ displayedFilters }`, empty without a plugin, and returns it. Like the Media Library, the Releases list has no filters popover, so it only accepts the toolbar shape, `{ placement: 'toolbar', pluginId, name, Component }`. The same `Component` registered for the [Settings lists](#toolbar-filter-on-a-plugin-defined-value) or the [Media Library](/cms/plugins-development/media-library-extensions#adding-a-filter) works here too, since core passes it the same `value` and `onChange` props.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```js title="my-plugin/admin/src/index.js"
+import { ScopeFilter } from './components/ScopeFilter';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-in-filters',
+      ({ displayedFilters }) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'scope', Component: ScopeFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type { unstable_InjectReleasesFiltersArgs as InjectReleasesFiltersArgs } from '@strapi/content-releases/strapi-admin';
+
+import { ScopeFilter } from './components/ScopeFilter';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/Releases/unstable_inject-in-filters',
+      ({ displayedFilters }: InjectReleasesFiltersArgs) => ({
+        displayedFilters: [
+          ...displayedFilters,
+          { placement: 'toolbar', pluginId: 'my-plugin', name: 'scope', Component: ScopeFilter },
+        ],
+      })
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+The filter sits on the right of the filter bar, before Sort, and on a row of its own on small screens. The core filters stay in the filters popover. The page sends its value with `GET /content-releases`, under `plugins[<pluginId>][<name>]`, and keeps it in the URL across sort, pagination, and the core filters. A toolbar filter counts as a filter: "Clear all" shows, the empty state says that no release matches the filters, and both clear it together with the core filters.
+
+### Applying a filter on the server
+
+`GET /content-releases` drops `plugins` from the query before it validates and queries, the same as the Settings lists and Media Library routes. The route belongs to `plugin::content-releases`, not to `@strapi/admin`: find it in `strapi.plugin('content-releases').routes.release.routes` by its handler, `release.findPage`, add a middleware to it, and apply the value with a query scope on `plugin::content-releases.release`, as described for the [Settings lists](#applying-a-toolbar-filter-on-the-server).
+
+:::caution
+The core filters leave the pending releases count and the status counts alone, but a query scope also narrows them. The license limit reads the pending releases count, so a scope that narrows it must keep that limit counting every pending release.
 :::
