@@ -59,7 +59,7 @@ Menus show in the order the plugins add the menus:
     width="60%"
   />
 
-A menu is a component that renders `unstable_MainNavMenu`. The following component shows the current context and lists the other contexts. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts:
+A menu is a component that renders `unstable_MainNavMenu`. `useContexts` stands for a hook of your plugin that returns the contexts and a function to switch between the contexts. When the function switches the context, the cached data of the previous context must clear (see [Clear cached data when the context changes](/cms/plugins-development/admin-request-headers#clear-cached-data-when-the-context-changes)). The following component shows the current context and lists the other contexts:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>

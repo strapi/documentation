@@ -234,6 +234,7 @@ Use the following table to find which function to use and where to declare it. C
 | Provide translations for the plugin admin interface | [`registerTrads()`](/cms/plugins-development/admin-localization#registertrads) | `registerTrads()` |
 | Make authenticated HTTP requests | [`useFetchClient()`](/cms/plugins-development/admin-fetch-client) / [`getFetchClient()`](/cms/plugins-development/admin-fetch-client#outside-a-react-component) | Any |
 | Add headers to requests sent to the Strapi server | [`unstable_addRequestHeaders()`](/cms/plugins-development/admin-request-headers) | [`register()`](#register) |
+| Clear cached admin panel data when the context changes | [`unstable_useClearAdminCache()`](/cms/plugins-development/admin-request-headers#clear-cached-data-when-the-context-changes) | Any (React hook) |
 | Add columns and filters to the Media Library | [`registerHook()`](/cms/plugins-development/media-library-extensions) | [`bootstrap()`](#bootstrap) |
 | Access Content Manager Edit View context from React | [`unstable_useContentManagerContext`](/cms/migration/v4-to-v5/additional-resources/helper-plugin#usecmeditviewdatamanager) | Any |
 
@@ -251,7 +252,7 @@ Click on any of the following cards to get more details about a specific topic:
 <CustomDocCard icon="note-pencil" title="Form extensions" description="Add fields to the role, user, and content API token forms, and replace the roles field on user forms." link="/cms/plugins-development/admin-form-extensions" />
 <CustomDocCard icon="globe" title="Localization" description="Provide translations for your plugin's admin interface using registerTrads and react-intl." link="/cms/plugins-development/admin-localization" />
 <CustomDocCard icon="cloud-arrow-down" title="Fetch client" description="Make authenticated HTTP requests from the admin panel using useFetchClient and getFetchClient." link="/cms/plugins-development/admin-fetch-client" />
-<CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server." link="/cms/plugins-development/admin-request-headers" />
+<CustomDocCard icon="list-plus" title="Request headers" description="Add headers to the requests that the admin panel sends to the Strapi server, and clear cached data when the context changes." link="/cms/plugins-development/admin-request-headers" />
 <CustomDocCard icon="images" title="Media Library extensions" description="Add columns and filters to the Media Library, and mark files and folders as read-only." link="/cms/plugins-development/media-library-extensions" />
 </CustomDocCardsWrapper>
 

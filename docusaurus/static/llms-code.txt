@@ -22538,7 +22538,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
 Source: https://docs.strapi.io/cms/configurations/middlewares
 
 ## Loading order
-Description: The ./config/middlewares.js file exports an array, where order matters and controls the execution order of the middleware stack:
+Description: Each entry can be a middleware name (e.g.
 (Source: https://docs.strapi.io/cms/configurations/middlewares#loading-order)
 
 Language: JavaScript
@@ -22570,6 +22570,11 @@ module.exports = [
     config: {
       foo: 'bar',
     },
+  },
+
+  // inline middleware function, added to the stack as is, not called as a factory
+  async (ctx, next) => {
+    await next();
   },
 
   // custom configuration for internal middleware
@@ -22616,6 +22621,10 @@ export default [
     config: {
       foo: 'bar',
     },
+  },
+  // inline middleware function, added to the stack as is, not called as a factory
+  async (ctx, next) => {
+    await next();
   },
 ];
 ```
@@ -36494,7 +36503,7 @@ export { HomePage };
 Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers
 
 ## Admin Panel API: Request headers
-Description: :::caution This API is unstable: it can change in a minor release.
+Description: :::caution The APIs on this page are unstable: they can change in a minor release.
 (Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers#admin-panel-api-request-headers)
 
 Language: JavaScript
@@ -36568,6 +36577,116 @@ export default [
   },
   // ...
 ];
+```
+
+
+## Clear cached data when the context changes
+Description: In the following example, the provider's getCurrentContext() reads the context from sessionStorage.getItem('my-plugin:context'):
+(Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers#clear-cached-data-when-the-context-changes)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextSwitcher.jsx
+
+```js
+import { unstable_useClearAdminCache } from '@strapi/strapi/admin';
+
+const ContextSwitcher = () => {
+  const clearAdminCache = unstable_useClearAdminCache();
+
+  const onContextChange = (context) => {
+    // Store the new context so the provider picks it up on its next call
+    sessionStorage.setItem('my-plugin:context', context);
+    clearAdminCache();
+  };
+
+  // ...
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextSwitcher.tsx
+
+```ts
+import { unstable_useClearAdminCache } from '@strapi/strapi/admin';
+
+const ContextSwitcher = () => {
+  const clearAdminCache = unstable_useClearAdminCache();
+
+  const onContextChange = (context: string) => {
+    // Store the new context so the provider picks it up on its next call
+    sessionStorage.setItem('my-plugin:context', context);
+    clearAdminCache();
+  };
+
+  // ...
+};
+```
+
+
+## Warn about unsaved changes
+Description: In the following example, the confirmation dialog calls switchContext() directly, because unstable_hasUnsavedChanges() keeps returning true until the edits are saved:
+(Source: https://docs.strapi.io/cms/plugins-development/admin-request-headers#warn-about-unsaved-changes)
+
+Language: JavaScript
+File path: my-plugin/admin/src/components/ContextSwitcher.jsx
+
+```js
+import {
+  unstable_hasUnsavedChanges,
+  unstable_useClearAdminCache,
+} from '@strapi/strapi/admin';
+
+const ContextSwitcher = () => {
+  const clearAdminCache = unstable_useClearAdminCache();
+
+  const switchContext = (context) => {
+    sessionStorage.setItem('my-plugin:context', context);
+    clearAdminCache();
+  };
+
+  const onContextChange = (context) => {
+    if (unstable_hasUnsavedChanges()) {
+      // Show a confirmation dialog whose confirm button calls switchContext(context)
+      return;
+    }
+
+    switchContext(context);
+  };
+
+  // ...
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/components/ContextSwitcher.tsx
+
+```ts
+import {
+  unstable_hasUnsavedChanges,
+  unstable_useClearAdminCache,
+} from '@strapi/strapi/admin';
+
+const ContextSwitcher = () => {
+  const clearAdminCache = unstable_useClearAdminCache();
+
+  const switchContext = (context: string) => {
+    sessionStorage.setItem('my-plugin:context', context);
+    clearAdminCache();
+  };
+
+  const onContextChange = (context: string) => {
+    if (unstable_hasUnsavedChanges()) {
+      // Show a confirmation dialog whose confirm button calls switchContext(context)
+      return;
+    }
+
+    switchContext(context);
+  };
+
+  // ...
+};
 ```
 
 
