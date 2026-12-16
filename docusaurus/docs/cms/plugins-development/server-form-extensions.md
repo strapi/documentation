@@ -33,6 +33,8 @@ The form extensions API and the types of the API are unstable: the API and the t
 
 ## Adding input parameters
 
+<UnstableBadge />
+
 A plugin declares the plugin's values with `unstable_addInputParams(form, params)` on the `admin::form-extensions` service, from the plugin's `register()` or `bootstrap()` function:
 
 - `form` is the form to extend: `role`, `user`, or `content-api-token`.
@@ -136,6 +138,8 @@ Each step receives an object with the following properties:
 
 ## Returning errors
 
+<UnstableBadge />
+
 Schema errors, and a `ValidationError` thrown in `validate` or `beforeSave`, answer with a 400 response. Strapi puts these errors under `plugins.<pluginId>`.
 
 For instance, for a `ValidationError`:
@@ -148,6 +152,8 @@ The admin panel shows these errors on the plugin's field, as the `error` prop of
 Other Strapi errors answer as errors do in any controller, not under `plugins.<pluginId>`, so the admin panel does not show these errors on the plugin's field. When a body has errors on both plugin fields and built-in fields, the response contains the plugin errors.
 
 ## Handling a save
+
+<UnstableBadge />
 
 On the create and update routes of the 3 forms, Strapi handles a save as shown in the following diagram. Each refusal stops the save, and only a failure in `afterSave` happens after Strapi has saved the entity:
 
@@ -171,6 +177,8 @@ The save and the `afterSave` steps are not one transaction. When Strapi deletes 
 
 ## Running input parameters on form saves only
 
+<UnstableBadge />
+
 Input parameters are not an access-control hook: only the create and update routes of the role, user, and content API token forms run the input parameter steps. Everything else skips the input parameter steps, for example:
 
 - users created or changed elsewhere: the first admin registration, accepting an invite, forgot and reset password, the `admin:create-user` CLI command, and SSO auto-registration,
@@ -184,6 +192,8 @@ A plugin that needs values for every user must handle the users created elsewher
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
 ## Making roles read-only
+
+<UnstableBadge />
 
 A plugin can make some roles read-only, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service in the plugin's `register()` or `bootstrap()` function:
 

@@ -421,6 +421,8 @@ The `injectComponent()` method accepts the following parameters:
 
 ## Content Manager data access
 
+<UnstableBadge />
+
 When injecting components into Content Manager injection zones, you can access the Edit View data using the `useContentManagerContext` hook:
 
 <Tabs groupId="js-ts">
