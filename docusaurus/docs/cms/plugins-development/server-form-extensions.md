@@ -318,7 +318,7 @@ The reason function receives the id of the release as `entityId`, and follows th
 
 <UnstableBadge />
 
-`release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Release forms](/cms/plugins-development/admin-form-extensions#release-forms) in the admin panel API). The following routes run the input parameter steps like the other forms:
+`release` is the form behind the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature (see [Release forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-release-forms) in the admin panel API). The following routes run the input parameter steps like the other forms:
 
 | Route | Drawer | `entityId` | `copyOf` |
 |---|---|---|---|

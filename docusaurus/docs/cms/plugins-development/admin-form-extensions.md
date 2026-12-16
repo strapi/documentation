@@ -24,7 +24,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Prerequisite />
 
-A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), and releases (create, edit, create from skipped entries; see [Release forms](#release-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
+A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), and releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
 
 This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
 
@@ -36,7 +36,7 @@ The form fields API and the types of the API are unstable: the API and the types
 
 <UnstableBadge />
 
-A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, or `release` (see [Release forms](#release-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, or `release` (see [Release forms](#adding-fields-to-release-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -83,7 +83,7 @@ export default {
 
 Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
 
-Registering the same plugin id twice on a form throws. `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card, and in a section of its own below the release mode in the release drawers (see [Release forms](#release-forms)). `Component` receives the following props:
+Registering the same plugin id twice on a form throws. `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card, and in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). `Component` receives the following props:
 
 | Prop | Description |
 |------|--------------|
