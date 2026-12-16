@@ -336,7 +336,7 @@ The reason function receives the id of the release as `entityId`, and follows th
 
 <UnstableBadge />
 
-`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
+`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other forms, with a few differences:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
