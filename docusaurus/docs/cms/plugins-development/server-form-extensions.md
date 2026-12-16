@@ -187,67 +187,6 @@ A plugin that needs values for every user must handle the users created elsewher
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
-## Handling Media Library folder forms <UnstableBadge /> {#handling-media-library-folder-forms}
-
-`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Adding fields to Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
-
-<Tabs groupId="js-ts">
-<TabItem value="js" label="JavaScript" default>
-
-```js title="my-plugin/server/src/register.js"
-const { errors, z } = require('@strapi/utils');
-
-module.exports = ({ strapi }) => {
-  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
-    'my-plugin': {
-      schema: z.object({ space: z.string().min(1) }),
-      validate: async ({ values, ability }) => {
-        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
-          throw new errors.ValidationError('You cannot assign a space');
-        }
-      },
-      afterSave: async ({ values, entityId }) => {
-        // Store the value in the plugin's own tables
-      },
-    },
-  });
-};
-```
-
-</TabItem>
-<TabItem value="ts" label="TypeScript">
-
-```ts title="my-plugin/server/src/register.ts"
-import type { Core } from '@strapi/strapi';
-import { errors, z } from '@strapi/utils';
-
-export default ({ strapi }: { strapi: Core.Strapi }) => {
-  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
-    'my-plugin': {
-      schema: z.object({ space: z.string().min(1) }),
-      validate: async ({ values, ability }) => {
-        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
-          throw new errors.ValidationError('You cannot assign a space');
-        }
-      },
-      afterSave: async ({ values, entityId }) => {
-        // Store the value in the plugin's own tables
-      },
-    },
-  });
-};
-```
-
-</TabItem>
-</Tabs>
-
-- On update, Strapi checks that the folder exists, and that its id is a plain integer, before running any input parameter step. A folder that does not exist, or an id that is not a plain integer, answers with a 404 response, `folder not found`, even with a body that `validate` or `schema` would otherwise refuse.
-- `data` in `beforeSave` only holds `name` and `parent`. `beforeSave` can only change `name` and `parent`: returning any other key answers with a 500 response. A plugin that needs the parent folder, for instance to refuse a value that a subfolder must inherit from its top-level folder, reads `data.parent` in `beforeSave`, because `validate` runs before `data` exists.
-- To save a value as part of the same insert as the folder, instead of in `afterSave`, a plugin can use a `beforeCreate` [lifecycle](/cms/backend-customization/models#lifecycle-hooks) on `plugin::upload.folder`, which Strapi runs after every `beforeSave`. The lifecycle reads the plugin's checked values from the request body, for example with [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
-- On create, when an `afterSave` fails, Strapi deletes the new folder and emits `media-folder.delete`, as for a folder deleted normally.
-
-`upload-folder` does not take part in [Save as copy](/cms/features/media-library#cropping-images), which creates a new asset through a plain `POST /upload/files` request and runs no input parameter step.
-
 ## Making roles read-only
 
 A plugin can make some roles read-only, with a reason the admin user sees. Call `unstable_addReadOnlyReasons()` on the `admin::form-extensions` service in the plugin's `register()` or `bootstrap()` function:
@@ -311,3 +250,64 @@ A plugin that needs database data for the check should query the database once p
 - The read-only check runs before the input parameter steps, so `validate` and `beforeSave` never run for a read-only role.
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
+
+## Handling Media Library folder forms <UnstableBadge /> {#handling-media-library-folder-forms}
+
+`upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript" default>
+
+```js title="my-plugin/server/src/register.js"
+const { errors, z } = require('@strapi/utils');
+
+module.exports = ({ strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
+    'my-plugin': {
+      schema: z.object({ space: z.string().min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
+          throw new errors.ValidationError('You cannot assign a space');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the value in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts title="my-plugin/server/src/register.ts"
+import type { Core } from '@strapi/strapi';
+import { errors, z } from '@strapi/utils';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => {
+  strapi.service('admin::form-extensions').unstable_addInputParams('upload-folder', {
+    'my-plugin': {
+      schema: z.object({ space: z.string().min(1) }),
+      validate: async ({ values, ability }) => {
+        if (values && !ability.can('plugin::my-plugin.spaces.assign')) {
+          throw new errors.ValidationError('You cannot assign a space');
+        }
+      },
+      afterSave: async ({ values, entityId }) => {
+        // Store the value in the plugin's own tables
+      },
+    },
+  });
+};
+```
+
+</TabItem>
+</Tabs>
+
+- On update, Strapi checks that the folder exists, and that its id is a plain integer, before running any input parameter step. A folder that does not exist, or an id that is not a plain integer, answers with a 404 response, `folder not found`, even with a body that `validate` or `schema` would otherwise refuse.
+- `data` in `beforeSave` only holds `name` and `parent`. `beforeSave` can only change `name` and `parent`: returning any other key answers with a 500 response. A plugin that needs the parent folder, for instance to refuse a value that a subfolder must inherit from its top-level folder, reads `data.parent` in `beforeSave`, because `validate` runs before `data` exists.
+- To save a value as part of the same insert as the folder, instead of in `afterSave`, a plugin can use a `beforeCreate` [lifecycle](/cms/backend-customization/models#lifecycle-hooks) on `plugin::upload.folder`, which Strapi runs after every `beforeSave`. The lifecycle reads the plugin's checked values from the request body, for example with [`strapi.requestContext.get()`](/cms/backend-customization/requests-responses#accessing-the-request-context-anywhere).
+- On create, when an `afterSave` fails, Strapi deletes the new folder and emits `media-folder.delete`, as for a folder deleted normally.
+
+`upload-folder` does not take part in [Save as copy](/cms/features/media-library#cropping-images), which creates a new asset through a plain `POST /upload/files` request and runs no input parameter step.
