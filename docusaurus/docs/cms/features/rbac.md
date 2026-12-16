@@ -331,11 +331,7 @@ It is possible to delete one or several administrator accounts at the same time.
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the project and made available in one or more places: spaces, the Control center, or both. A user holds roles in places, for example *Editor* in one space and *Author* in another, and each request only uses the roles that the user holds in the current place.
-
-- From the Control center, you can make a role available in any place, and give a user roles in several places.
-- From a space, you can create roles available in that space only, and give users the roles available in the space. A role available in several places cannot be edited from a space.
-- Super Admin is available in every place.
+With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the project and made available in one or more places: spaces, the Control center, or both. A user holds roles in places, for example *Editor* in one space and *Author* in another, and each request only uses the roles that the user holds in the current place. Super Admin is available in every place, including spaces created later.
 
 Role names are unique across the project: a space cannot create a role with the name of a role of another space.
 
@@ -383,7 +379,7 @@ The *Users* interface has a **Spaces** column that lists the places where each u
 
 In the invite and edit forms of a user, the roles field is replaced by:
 
-- a **Super Admin** checkbox: a super admin holds Super Admin in every place, including spaces created later.
+- a **Super Admin** checkbox,
 - one row per role: select a role, then the places where the user holds the role. A row only offers the places where the role is available.
 - an **Add a role** button, to add a row. To remove a row, click on the delete button <Icon name="trash" /> of the row.
 
@@ -401,6 +397,7 @@ If you edit your own account and keep no role in the Control center, the form di
 
 In a space:
 
+- Roles created in the space are available in that space only.
 - The *Roles* interface lists the roles available in the space, and Super Admin. The number of users of each role, except Super Admin, only counts the users who hold the role in the space.
 - A role that is also available in another place opens read-only. Edit the role from the Control center.
 - The *Users* interface lists the users who hold a role in the space, and super admins. Each user only shows the roles held in the space.
