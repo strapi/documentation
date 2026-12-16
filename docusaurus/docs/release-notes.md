@@ -29,7 +29,82 @@ New versions (minor or patch) are generally released weekly, on Wednesdays.
 
 
 
-_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.66.0](https://github.com/strapi/strapi/releases/tag/v5.66.0)._
+_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.67.0](https://github.com/strapi/strapi/releases/tag/v5.67.0)._
+
+## 7.11.0
+
+<br />
+### <Icon name='sparkle' /> New content
+
+<br />
+
+#### CMS
+- [Add a page on how Strapi uses an Amazon S3 bucket](https://github.com/strapi/documentation/pull/3786)
+
+### <Icon name='pen-nib' /> Updated content
+
+<br />
+
+#### CMS
+- [Add the Unstable badge to sections that document unstable_ APIs](https://github.com/strapi/documentation/pull/3804)
+- [Document Releases list column and filter extension hooks](https://github.com/strapi/documentation/pull/3798)
+- [Document release form field extensions and the copyOf prop](https://github.com/strapi/documentation/pull/3797)
+- [Document plugin extensions for releases: read-only, groups, and injection zones](https://github.com/strapi/documentation/pull/3795)
+- [Document plugin injection zones on Review Workflows settings pages](https://github.com/strapi/documentation/pull/3794)
+- [Document GraphQL enum value renaming for reserved words](https://github.com/strapi/documentation/pull/3789)
+- [Add upload-folder form extensions and Save as copy details](https://github.com/strapi/documentation/pull/3788)
+- [Document file replacement and upload permission scope in REST upload docs](https://github.com/strapi/documentation/pull/3782)
+- [Document replace options for Media Library upload providers](https://github.com/strapi/documentation/pull/3781)
+- [Document clearing the admin panel's cached data on context change](https://github.com/strapi/documentation/pull/3780)
+- [Add defineApp for the src/index app entry](https://github.com/strapi/documentation/pull/3759)
+- [Document the Media Library Usage status filter (future flag)](https://github.com/strapi/documentation/pull/3737)
+
+#### Repository
+- [Add an UnstableBadge for experimental unstable_ APIs](https://github.com/strapi/documentation/pull/3802)
+
+### <Icon name='broom' /> Chore, fixes, typos, and other improvements
+
+<br />
+
+#### CMS
+- [Rename the Media Library folder forms heading in admin form extensions](https://github.com/strapi/documentation/pull/3806)
+- [Clarify server entry file extensions and export resolution](https://github.com/strapi/documentation/pull/3800)
+- [Update review workflows stage permissions and workflow settings](https://github.com/strapi/documentation/pull/3799)
+- [Clarify how relations given by id map to draft or published status](https://github.com/strapi/documentation/pull/3796)
+- [Document inline middleware function entries in the loading order](https://github.com/strapi/documentation/pull/3772)
+- [Clarify multipart file order in the Upload files endpoint](https://github.com/strapi/documentation/pull/3771)
+
+#### Cloud
+- [Add replace options to actionOptions examples on the Cloud upload page](https://github.com/strapi/documentation/pull/3785)
+
+#### Repository
+- [Update the Review Workflows panel screenshots for Strapi 5.67](https://github.com/strapi/documentation/pull/3807)
+- [Place UnstableBadge below headings in the Inki badge guidance](https://github.com/strapi/documentation/pull/3805)
+- [Flag broken parallel headings as warnings in the Inki outline check](https://github.com/strapi/documentation/pull/3801)
+- [Make Inki mandatory for agents working on the documentation](https://github.com/strapi/documentation/pull/3790)
+- [Add a generic AddonBadge component](https://github.com/strapi/documentation/pull/3787)
+- [Add the Inki official logo to the Inki README](https://github.com/strapi/documentation/pull/3784)
+- [Keep the New badge on pages added by sweep and chore pull requests](https://github.com/strapi/documentation/pull/3783)
+- [Ignore local .worktrees folder](https://github.com/strapi/documentation/pull/3778)
+
+***
+This release was made possible thanks to the following contributors. Thank you! 🫶
+<div>
+<a href="https://github.com/mathildeleg" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/82765709?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="mathildeleg"/>
+</a>
+<a href="https://github.com/nclsndr" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/5462986?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="nclsndr"/>
+</a>
+<a href="https://github.com/pwizla" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/4233866?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="pwizla"/>
+</a>
+</div>
+<br/>
+<br/>
+
+
+
 
 ## 7.10.0
 
