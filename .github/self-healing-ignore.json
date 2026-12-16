@@ -3274,6 +3274,16 @@
       "number": 29158,
       "reason": "Router: Docs already correctly state /files ignores pagination. This PR corrects the OpenAPI schema to match the documented behavior. No public API change.",
       "added": "2026-12-16"
+    },
+    {
+      "number": 29151,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3799",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28280,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3800",
+      "added": "2026-12-16"
     }
   ]
 }
