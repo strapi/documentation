@@ -43,13 +43,20 @@ function qualityOf(accept, type) {
 
 /**
  * Whether the client asks for `text/markdown` explicitly and ranks it above
- * `text/html`. Wildcards alone never select Markdown, so browsers and
+ * `text/html`. On equal quality, Markdown wins unless `text/html` is listed
+ * before it, so `text/markdown, text/html, *\/*` (sent by coding agents) gets
+ * Markdown. Wildcards alone never select Markdown, so browsers and
  * `Accept: *\/*` clients keep getting HTML.
  */
 export function prefersMarkdown(accept) {
   if (!accept || !/text\/markdown/i.test(accept)) return false;
   const markdown = qualityOf(accept, 'text/markdown');
-  return markdown > 0 && markdown > qualityOf(accept, 'text/html');
+  const html = qualityOf(accept, 'text/html');
+  if (markdown <= 0 || markdown < html) return false;
+  if (markdown > html) return true;
+  const lower = accept.toLowerCase();
+  const htmlIndex = lower.indexOf('text/html');
+  return htmlIndex === -1 || lower.indexOf('text/markdown') < htmlIndex;
 }
 
 /**
@@ -84,6 +91,10 @@ export function notFoundMarkdown(pathname, origin) {
   ].join('\n');
 }
 
+// Public host for the links shown to agents. Behind CloudFront, the request
+// URL carries the Vercel origin host, which agents must not follow.
+const PUBLIC_ORIGIN = 'https://docs.strapi.io';
+
 // Markdown answers share their URL with the HTML page. CloudFront keys its
 // cache on Accept, but a single cache misconfigured upstream would serve them
 // to browsers, so they are never stored by a shared cache.
@@ -99,7 +110,10 @@ const MARKDOWN_HEADERS = {
  */
 export async function negotiateMarkdown(request, fetchImpl = fetch) {
   try {
-    if (request.method !== 'GET') return undefined;
+    // HEAD gets the same response as GET, so `curl -I` and link checkers see
+    // what an agent would receive. The platform drops the body of a HEAD
+    // response; a response built without one loses its Content-Type on Vercel.
+    if (request.method !== 'GET' && request.method !== 'HEAD') return undefined;
     if (!prefersMarkdown(request.headers.get('accept'))) return undefined;
 
     const url = new URL(request.url);
@@ -115,7 +129,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
         headers: { accept: 'text/html' },
       });
       if (file.status !== 404) return undefined;
-      return new Response(notFoundMarkdown(url.pathname, url.origin), {
+      return new Response(notFoundMarkdown(url.pathname, PUBLIC_ORIGIN), {
         status: 404,
         headers: MARKDOWN_HEADERS,
       });
@@ -126,7 +140,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
     });
     if (twin.ok) {
       const headers = new Headers(MARKDOWN_HEADERS);
-      headers.set('link', `<${url.origin}${url.pathname}>; rel="alternate"; type="text/html"`);
+      headers.set('link', `<${PUBLIC_ORIGIN}${url.pathname}>; rel="alternate"; type="text/html"`);
       return new Response(twin.body, { status: 200, headers });
     }
     if (twin.status !== 404) return undefined;
@@ -139,7 +153,7 @@ export async function negotiateMarkdown(request, fetchImpl = fetch) {
     });
     if (page.status !== 404) return undefined;
 
-    return new Response(notFoundMarkdown(url.pathname, url.origin), {
+    return new Response(notFoundMarkdown(url.pathname, PUBLIC_ORIGIN), {
       status: 404,
       headers: MARKDOWN_HEADERS,
     });

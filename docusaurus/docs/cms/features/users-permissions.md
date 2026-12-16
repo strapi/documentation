@@ -66,6 +66,10 @@ By default, 2 end-user roles are defined for any Strapi application:
 
 More roles can however be created (see [Creating a new role](#creating-a-new-role)), and all can be edited through the role edition interface.
 
+:::caution Upload permissions cover every Media Library file
+The `upload` action of the *Upload* permissions does not only allow uploading new files. The Content API does not check who uploaded a file. A role with the `upload` action can also update and replace any existing file, including files uploaded by other users or by administrators. Only grant the `upload` action to roles trusted with the whole Media Library (see [Update or replace a file](/cms/api/rest/upload#update-fileinfo)).
+:::
+
 1. Click on the edit button <Icon name="pencil-simple" /> of the role to edit. Skip this step if you directly landed on the role edition interface from creating a new role.
 2. Fill in the *Role details*, following the instructions from the table below:
 

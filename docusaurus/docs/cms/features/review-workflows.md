@@ -46,7 +46,7 @@ The default workflow is configured to have 4 stages, in this order: To do, Ready
     | Setting name   | Instructions                                                             |
     | -------------- | ------------------------------------------------------------------------ |
     | Workflow name  | Write a unique name for the workflow.                                    |
-    | Associated to  | (optional) Assign this workflow to one or more existing content-types.   |
+    | Applies to     | (optional) Assign this workflow to one or more existing content-types. Selected content-types appear as tags. |
     | Stages         | Add review stages (see [Adding a new stage](#adding-a-new-stage)).       |
     | Required stage for publishing | (optional) Select the stage entries must be at to be published (see [Requiring a stage for publishing](#requiring-a-stage-for-publishing)). |
 3. Click on the **Save** button. The new workflow will be displayed in the list view and for every content-type assigned.
@@ -68,14 +68,13 @@ Your license sets how many workflows a Strapi project can have and how many stag
 
 ##### Adding a new stage
 
-1. Click on the **Add new stage** button.
+1. Click on the **Add stage** button.
 2. Write the *Stage name*.
-3. Select a *Color*.
-4. Select *Roles that can change from this stage*, to define which roles can move content out of this stage.
-5. Select *Roles that can move content to this stage*, to define which roles can transition content into this stage.
-6. Click on the **Save** button.
+3. Select a *Color* from the row of color swatches.
+4. In the *Permissions* section, select the roles allowed to move entries *To this stage* and *Out of this stage*. Leave a field empty to allow only Super Admins.
+5. Click on the **Save** button.
 
-By default new stages are appended, but they can be reordered anytime using the <Icon name="dots-six-vertical" classes="ph-bold" /> button.
+By default new stages are appended, but they can be reordered anytime using the <Icon name="dots-six-vertical" classes="ph-bold" /> button. Each stage also shows its color as a dot next to its name in the stage header.
 
 :::tip
 Each permission field has its own "Apply to all stages" option, which copies that field's role selection to every other stage in the workflow. Alternatively, use "Duplicate stage" from the stage context menu to copy the entire stage configuration including both permission types.
@@ -180,6 +179,17 @@ To view these log entries, go to <Icon name="gear-six" /> **Settings > Audit Log
 :::note
 The audit log entry for a stage change shares its name with the [`review-workflows.updateEntryStage` webhook event](/cms/backend-customization/webhooks). Their payloads are different.
 :::
+
+### Extending review workflows with plugins {#extending-review-workflows-with-plugins}
+
+An installed plugin can display its own information on the Review Workflows settings pages. This information only appears when a plugin adds it: without one, the settings pages work as described in the rest of this page.
+
+A plugin can display information:
+
+- Above the list of workflows.
+- Between the workflow settings and the stages, when creating or editing a workflow.
+
+Plugin developers can find how to add this information in [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones).
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 

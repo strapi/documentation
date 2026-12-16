@@ -33,9 +33,6 @@ const sidebars = {
           type: 'doc',
           id: 'cms/features/admin-panel',
           label: 'Admin panel',
-          customProps: {
-            updated: true
-          }
         },
         {
           type: 'doc',
@@ -260,7 +257,13 @@ const sidebars = {
             'cms/api/rest/populate-select',
             'cms/api/rest/relations',
             'cms/api/rest/sort-pagination',
-            'cms/api/rest/upload',
+            {
+              type: 'doc',
+              id: 'cms/api/rest/upload',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/api/rest/interactive-query-builder',
             'cms/api/rest/guides/intro',
           ],
@@ -271,7 +274,13 @@ const sidebars = {
           id: 'cms/api/client',
         },
         'cms/api/openapi',
-        'cms/api/graphql',
+        {
+          type: 'doc',
+          id: 'cms/api/graphql',
+          customProps: {
+            updated: true
+          }
+        },
         {
           type: 'category',
           label: 'Document Service API',
@@ -286,13 +295,7 @@ const sidebars = {
             'cms/api/document-service/filters',
             'cms/api/document-service/locale',
             'cms/api/document-service/middlewares',
-            {
-              type: 'doc',
-              id: 'cms/api/document-service/populate',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/api/document-service/populate',
             'cms/api/document-service/sort-pagination',
             'cms/api/document-service/status',
             'cms/api/document-service/publication-filter',
@@ -431,7 +434,13 @@ const sidebars = {
           id: 'cms/customization', // TODO: rename to Introduction
           label: 'Introduction',
         },
-        'cms/configurations/functions',
+        {
+          type: 'doc',
+          id: 'cms/configurations/functions',
+          customProps: {
+            updated: true
+          }
+        },
         {
           // Backend customization
           type: 'category',
@@ -445,13 +454,7 @@ const sidebars = {
               label: 'Overview',
             },
             'cms/backend-customization/requests-responses',
-            {
-              type: 'doc',
-              id: 'cms/backend-customization/routes',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/backend-customization/routes',
             'cms/backend-customization/policies',
             'cms/backend-customization/middlewares',
             'cms/backend-customization/controllers',
@@ -543,6 +546,9 @@ const sidebars = {
           type: 'doc',
           id: 'cms/typescript/development',
           label: 'Development',
+          customProps: {
+            updated: true
+          }
         },
         {
           type: 'doc',
@@ -583,15 +589,15 @@ const sidebars = {
           items: [
             'cms/plugins-development/admin-panel-api',
             'cms/plugins-development/admin-navigation-settings',
+            'cms/plugins-development/main-nav-extensions',
+            'cms/plugins-development/content-manager-apis',
             {
               type: 'doc',
-              id: 'cms/plugins-development/main-nav-extensions',
+              id: 'cms/plugins-development/admin-injection-zones',
               customProps: {
-                new: true
+                updated: true
               }
             },
-            'cms/plugins-development/content-manager-apis',
-            'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
             {
               type: 'doc',
@@ -600,12 +606,18 @@ const sidebars = {
                 updated: true
               }
             },
-            'cms/plugins-development/list-extensions',
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/list-extensions',
+              customProps: {
+                updated: true
+              }
+            },
             {
               type: 'doc',
               id: 'cms/plugins-development/admin-form-extensions',
               customProps: {
-                new: true
+                updated: true
               }
             },
             'cms/plugins-development/admin-localization',
@@ -618,14 +630,11 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/admin-request-headers',
               label: 'Request headers',
-            },
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/media-library-extensions',
               customProps: {
-                new: true
+                updated: true
               }
             },
+            'cms/plugins-development/media-library-extensions',
           ],
         },
         {
@@ -646,7 +655,7 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/server-form-extensions',
               customProps: {
-                new: true
+                updated: true
               }
             },
           ],
@@ -661,13 +670,7 @@ const sidebars = {
             'cms/plugins-development/guides/store-and-access-data',
             'cms/plugins-development/guides/create-components-for-plugins',
             'cms/plugins-development/guides/reuse-admin-panel-components',
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/guides/add-fields-to-admin-forms',
-              customProps: {
-                new: true
-              }
-            },
+            'cms/plugins-development/guides/add-fields-to-admin-forms',
           ],
         },
         'cms/plugins-development/plugins-extension',

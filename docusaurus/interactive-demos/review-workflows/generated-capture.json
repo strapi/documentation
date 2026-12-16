@@ -4,8 +4,8 @@
   "width": 1280,
   "height": 800,
   "bytes": {
-    "light": 912022,
-    "dark": 880282
+    "light": 901788,
+    "dark": 877548
   },
   "intro": {
     "text": "Welcome to the guided tour of the Review Workflows feature!",
@@ -21,7 +21,7 @@
         "x": 4.53,
         "y": 1.38,
         "w": 17.73,
-        "h": 53.74
+        "h": 57.99
       }
     },
     {
@@ -62,9 +62,9 @@
       "image": "/img/assets/interactive-demos/review-workflows/02",
       "text": "Let's enable the review workflow for the Article content type.",
       "rect": {
-        "x": 62.27,
-        "y": 37.88,
-        "w": 31.09,
+        "x": 29.14,
+        "y": 49.88,
+        "w": 64.22,
         "h": 4.5
       }
     },
@@ -78,8 +78,8 @@
       "image": "/img/assets/interactive-demos/review-workflows/04",
       "text": "Now let's define a required stage before an article can be published.",
       "rect": {
-        "x": 29.14,
-        "y": 65.5,
+        "x": 62.27,
+        "y": 47.63,
         "w": 31.09,
         "h": 4.5
       }
@@ -90,7 +90,7 @@
       "text": "Other configurations are also available per review stage. Let's discover them!",
       "rect": {
         "x": 26.95,
-        "y": 70.98,
+        "y": 60.61,
         "w": 62.5,
         "h": 6
       }
@@ -100,8 +100,8 @@
       "image": "/img/assets/interactive-demos/review-workflows/06",
       "text": "Other than editing the stage name or colour, we can assign a specific role that can change the stage.",
       "rect": {
-        "x": 28.83,
-        "y": 91.96,
+        "x": 61.88,
+        "y": 57.08,
         "w": 27.73,
         "h": 5
       }
@@ -111,8 +111,8 @@
       "image": "/img/assets/interactive-demos/review-workflows/07",
       "text": "For instance, let's decide that only Authors can change the \"Ready to review\" stage.",
       "rect": {
-        "x": 29.22,
-        "y": 86.21,
+        "x": 62.27,
+        "y": 72.21,
         "w": 26.95,
         "h": 4.5
       }
@@ -174,7 +174,7 @@
         "x": 78.91,
         "y": 59.36,
         "w": 17.19,
-        "h": 38.47
+        "h": 29.97
       }
     },
     {
@@ -218,7 +218,7 @@
         "x": 78.91,
         "y": 59.36,
         "w": 17.19,
-        "h": 25.23
+        "h": 29.47
       }
     },
     {

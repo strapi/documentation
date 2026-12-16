@@ -3124,6 +3124,166 @@
       "number": 28105,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3781",
       "added": "2026-12-11"
+    },
+    {
+      "number": 29134,
+      "reason": "Triage: dependency security update",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 29125,
+      "reason": "Triage: admin UI polish with no behavior change",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 28759,
+      "reason": "Triage: bug fix restoring correct preview behavior",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 29109,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3788",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 27596,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3789",
+      "added": "2026-12-12"
+    },
+    {
+      "number": 29146,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29116,
+      "reason": "Triage: bug fix restoring functionality",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 28853,
+      "reason": "Triage: OpenAPI schema generation fix without runtime behavior change",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 27967,
+      "reason": "Triage: documentation update only",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29139,
+      "reason": "Router: Internal implementation fix for isUrlSigned flag behavior with private providers and CDNs. Changes error from browser cache behavior but does not add new user-facing features requiring documentation updates.",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29130,
+      "reason": "Router: Internal validation improvement: changes error responses from 500 to 400 for invalid query filters. Improves error handling but does not require user-facing documentation changes.",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 28568,
+      "reason": "Router: Example template fix: corrects seed script to publish articles. This is an internal example/template fix, not a documentation change.",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29141,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3794",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29132,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3795",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29129,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3796",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29127,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3797",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29126,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3798",
+      "added": "2026-12-15"
+    },
+    {
+      "number": 29143,
+      "reason": "Triage: UI keyboard input bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 29079,
+      "reason": "Triage: internal concurrency fix for transaction handling",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28959,
+      "reason": "Triage: UI display bug fix for token data",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28887,
+      "reason": "Triage: bug fix preventing unwanted permission errors",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28794,
+      "reason": "Triage: internal plugin resolution fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28779,
+      "reason": "Triage: internal database transaction handling fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28746,
+      "reason": "Triage: UI layout fix for visibility",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28619,
+      "reason": "Triage: form state management bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28353,
+      "reason": "Triage: UI navigation bug fix",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28131,
+      "reason": "Triage: internal query optimization",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 27762,
+      "reason": "Triage: internal form handling fix for relation creation",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 27481,
+      "reason": "Triage: dependency resolution fix for installation compatibility",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 29158,
+      "reason": "Router: Docs already correctly state /files ignores pagination. This PR corrects the OpenAPI schema to match the documented behavior. No public API change.",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 29151,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3799",
+      "added": "2026-12-16"
+    },
+    {
+      "number": 28280,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3800",
+      "added": "2026-12-16"
     }
   ]
 }
