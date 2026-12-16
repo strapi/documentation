@@ -1030,11 +1030,3 @@ When you edit a saved content-type, the Content-type Builder shows what the chan
 :::caution
 Removing a space from a per-space collection type deletes the entries of that space at the next start of every environment. When you remove a space from the **Available in** field of a saved collection type, the Content-type Builder shows a warning and applies the change only after you click **Remove and delete**. **Cancel** keeps the space. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) for what happens to existing entries.
 :::
-
-<ThemedImage
-  alt="Confirmation shown when a space is removed from a per-space collection type"
-  sources={{
-    light: '/img/assets/spaces/ctb-remove-space-confirm.png',
-    dark: '/img/assets/spaces/ctb-remove-space-confirm_DARK.png',
-  }}
-/>
