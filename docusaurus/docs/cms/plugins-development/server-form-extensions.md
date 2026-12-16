@@ -251,7 +251,9 @@ A plugin that needs database data for the check should query the database once p
 - A batch delete that includes a read-only role deletes none of the roles in the batch.
 - In the admin panel, a read-only role shows a view button instead of an edit button in the roles list, and has no delete button. Opening the role shows the reason above a disabled form. Users who can create roles can still duplicate the role. Opening a read-only role still requires the `admin::roles.update` permission, as editing any other role does.
 
-## Handling Media Library folder forms <UnstableBadge /> {#handling-media-library-folder-forms}
+## Handling Media Library folder forms
+
+<UnstableBadge />
 
 `upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Media Library folder forms](/cms/plugins-development/admin-form-extensions#media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
 
