@@ -97,7 +97,7 @@ Registering the same plugin id twice on a form throws. `Component` renders on a 
 
 Load saved values in the component, not through `onChange`: calling `onChange` marks the form as changed.
 
-### After a save
+### Adding fields after a save
 
 What happens to the field after a successful save depends on the form:
 
@@ -107,7 +107,7 @@ What happens to the field after a successful save depends on the form:
 
 On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as when the server refuses the name.
 
-### Release forms
+### Adding fields to Release forms
 
 The `release` form is the New release, Edit release, and Create release from skipped entries drawers of the [Releases](/cms/features/releases) feature. Registering fields on `release` works like the other forms, with a few differences specific to these drawers. `Component` renders below the release mode, in a section of its own that only shows once a plugin registers a field:
 
