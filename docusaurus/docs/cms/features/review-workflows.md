@@ -157,6 +157,17 @@ Entries of a review workflow content type can be assigned to any admin user in S
 You can filter entries in the Content Manager list view by **Assignee** and **Review Stage** to quickly find entries assigned to specific users or in specific review stages. Open the filters menu in the list view to access these filtering options.
 :::
 
+### Extending review workflows with plugins {#extending-review-workflows-with-plugins}
+
+An installed plugin can display its own information on the Review Workflows settings pages. This information only appears when a plugin adds it: without one, the settings pages work as described in the rest of this page.
+
+A plugin can display information:
+
+- Above the list of workflows.
+- Between the workflow settings and the stages, when creating or editing a workflow.
+
+Plugin developers can find how to add this information in [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones).
+
 ### Audit logging of review workflow actions
 
 <VersionBadge version="5.56.1" />
@@ -180,47 +191,3 @@ To view these log entries, go to <Icon name="gear-six" /> **Settings > Audit Log
 :::note
 The audit log entry for a stage change shares its name with the [`review-workflows.updateEntryStage` webhook event](/cms/backend-customization/webhooks). Their payloads are different.
 :::
-
-## Extending the Review Workflows settings pages
-
-Plugins can show their own components on the Review Workflows settings pages, using the same injection zone mechanism as the [Content Manager](/cms/plugins-development/admin-injection-zones). Without a plugin, the pages are unchanged.
-
-| Injection zone | Location | Props |
-| --- | --- | --- |
-| `listView.informations` | Above the workflow list | `workflows`: the workflows displayed in the list |
-| `editView.informations` | Between the workflow settings and the stages, on the edit and create pages | `values`: the workflow as currently edited, whether saved or not |
-
-To inject a component into one of these zones, call `injectComponent()` on the `review-workflows` plugin in the `bootstrap` lifecycle function:
-
-<Tabs groupId="js-ts">
-<TabItem value="js" label="JavaScript">
-
-```jsx title="admin/src/index.js"
-bootstrap(app) {
-  app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
-    name: 'my-plugin',
-    Component: StageWarnings,
-  });
-}
-```
-
-</TabItem>
-<TabItem value="ts" label="TypeScript">
-
-```tsx title="admin/src/index.ts"
-bootstrap(app: StrapiApp) {
-  app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
-    name: 'my-plugin',
-    Component: StageWarnings,
-  });
-}
-```
-
-</TabItem>
-</Tabs>
-
-:::caution
-The `review-workflows` plugin and its injection zones are only registered when the Review Workflows feature is enabled. They are a recent addition, so their names and props may still change.
-:::
-
-For details on `injectComponent()`, `useStrapiApp()`, and the injection zone pattern in general, see [Admin injection zones](/cms/plugins-development/admin-injection-zones).

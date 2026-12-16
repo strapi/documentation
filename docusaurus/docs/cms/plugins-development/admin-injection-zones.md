@@ -40,7 +40,7 @@ Injection zones are defined in the [`register`](/cms/plugins-development/admin-p
 
 ## Predefined injection zones
 
-Strapi's Content Manager provides predefined injection zones that plugins can use:
+Strapi's Content Manager and some other built-in plugins provide predefined injection zones that plugins can use:
 
 | View | Injection zone | Location |
 |---|---|---|
@@ -51,6 +51,8 @@ Strapi's Content Manager provides predefined injection zones that plugins can us
 | Edit view | `editView.right-links` | Between the "Configure the view" and "Edit" buttons |
 | Edit view | `editView.informations` | In the informations box of the Edit view (internal, see note below) |
 | Preview | `preview.actions` | In the preview view action area |
+| [Review Workflows](/cms/features/review-workflows) settings, list page | `listView.informations` | Above the workflow list |
+| [Review Workflows](/cms/features/review-workflows) settings, edit page | `editView.informations` | Between the workflow settings and the stages, when creating or editing a workflow |
 
 The `listView.*ModalAdditionalInfos` zones are intended to enrich the informational content displayed in publish, unpublish, and delete confirmation modals.
 
@@ -183,6 +185,62 @@ export default {
 
 </TabItem>
 </Tabs>
+
+### Injecting into review-workflows zones
+
+The `review-workflows` plugin provides the `listView.informations` and `editView.informations` zones of the Review Workflows settings pages. These zones are not the Content Manager zones with the same names: get them with `getPlugin('review-workflows')`. The plugin is registered only when the [Review Workflows](/cms/features/review-workflows) feature is enabled, so check that it exists before injecting a component.
+
+The injected component receives the following props:
+
+| Injection zone | Prop | Description |
+|---|---|---|
+| `listView.informations` | `workflows` | The workflows displayed in the list |
+| `editView.informations` | `values` | The workflow as currently edited, whether saved or not |
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="admin/src/index.js"
+// StageWarnings is a component of your plugin
+import { StageWarnings } from './components/StageWarnings';
+
+export default {
+  bootstrap(app) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+// StageWarnings is a component of your plugin
+import { StageWarnings } from './components/StageWarnings';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // highlight-start
+    app.getPlugin('review-workflows')?.injectComponent('editView', 'informations', {
+      name: 'my-plugin-stage-warnings',
+      Component: StageWarnings,
+    });
+    // highlight-end
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+A component injected into one of these zones returns `null` to show nothing. When every injected component returns `null`, the page looks the same as without a plugin.
 
 ## Custom injection zones
 
