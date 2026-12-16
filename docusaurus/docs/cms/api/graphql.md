@@ -751,7 +751,7 @@ mutation Mutation($updateUploadFileId: ID!, $info: FileInfoInput) {
 ```
 
 :::tip
-If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)).
+If upload mutations return a forbidden access error, ensure proper permissions are set for the Upload plugin (see [User Guide](/cms/features/users-permissions#editing-a-role)). `updateUploadFile` requires the `upload` action, which also covers uploading and replacing files through the REST API (see [Update or replace a file](/cms/api/rest/upload#update-fileinfo)).
 :::
 
 #### Delete an uploaded media file
