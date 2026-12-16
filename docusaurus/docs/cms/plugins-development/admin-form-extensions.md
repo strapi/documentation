@@ -32,7 +32,9 @@ This page covers the admin part. The server refuses values that no plugin declar
 The form fields API and the types of the API are unstable: the API and the types can change in a minor release.
 :::
 
-## Adding fields <UnstableBadge /> {#adding-fields}
+## Adding fields
+
+<UnstableBadge />
 
 A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, or `release` (see [Release forms](#release-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
