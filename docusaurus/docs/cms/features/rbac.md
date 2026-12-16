@@ -399,11 +399,19 @@ In a space:
 
 - Roles created in the space are available in that space only.
 - The *Roles* interface lists the roles available in the space, and Super Admin. The number of users of each role, except Super Admin, only counts the users who hold the role in the space.
-- A role that is also available in another place opens read-only. Edit the role from the Control center.
+- A role that is also available in another place opens read-only, as *View a role*, with the notice "This role is also available outside [space name]. You can change it only from the Control center."
 - The *Users* interface lists the users who hold a role in the space, and super admins. Each user only shows the roles held in the space.
 - The invite and edit forms have a single **User's roles** field, which lists the roles available in the space. Saving keeps the roles that the user holds in other places.
 - Deleting a user only removes the roles of the user in the space.
 - The permissions of the Settings tab that a space cannot use are refused, even for a Super Admin.
+
+<ThemedImage
+  alt="Role also available outside the space, opened read-only from the space"
+  sources={{
+    light: '/img/assets/spaces/rbac-shared-role-in-space.png',
+    dark: '/img/assets/spaces/rbac-shared-role-in-space_DARK.png',
+  }}
+/>
 
 Only the Control center can change a super admin, or the first name, last name, email, username, password, or active status of a user who also holds a role in another place. From a space, Strapi refuses these changes with one of the following messages:
 
