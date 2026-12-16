@@ -114,7 +114,9 @@ export default [
 
 This option replaces the default list instead of adding to it. Keep the default headers (`Content-Type`, `Authorization`, `Origin`, `Accept`) in the list.
 
-## Affected requests <UnstableBadge /> {#affected-requests}
+## Affected requests
+
+<UnstableBadge />
 
 The headers are added to:
 
@@ -126,7 +128,9 @@ The headers are not added to:
 * Login, logout, and other pre-login requests, for example `/admin/login` or `/admin/register`. These requests carry no context, so a failing provider can't block a login or a logout.
 * Requests sent with a plain `fetch()` or `XMLHttpRequest`, including the plugin's own requests. To add the headers to such a request, call `unstable_getRequestHeaders()` and pass the returned `Headers` object to the request.
 
-## Header merging <UnstableBadge /> {#header-merging}
+## Header merging
+
+<UnstableBadge />
 
 The fetch client starts from the default headers: `Authorization`, plus `Accept` and `Content-Type`, except for a `get()` with a `responseType` other than `json`. It then adds the provider headers, in the order the providers were registered, and finally the `headers` option of the call. A later source replaces an earlier one with the same name, and header names are case-insensitive.
 
@@ -134,7 +138,9 @@ A provider can't replace `Authorization`, `Content-Type`, or `Accept`. A value o
 
 The provider is read once per call, before any retry. A retry after a 401 response therefore sends the same values as the first attempt, so a request can't switch context while the token refreshes.
 
-## Error handling <UnstableBadge /> {#error-handling}
+## Error handling
+
+<UnstableBadge />
 
 The request fails with a `RequestHeadersError` and is not sent when a provider:
 
@@ -148,7 +154,9 @@ A forbidden header name, such as `Cookie` or `Origin`, does not cause an error: 
 
 `isFetchError()` returns `false` for a `RequestHeadersError`. With RTK Query endpoints, the error is serialized, so check its `name` property (`'RequestHeadersError'`) instead of using `instanceof`.
 
-## Clear cached data when the context changes <UnstableBadge /> {#clear-cached-data-when-the-context-changes}
+## Clear cached data when the context changes
+
+<UnstableBadge />
 
 A plugin can change the context that its provider returns. For example, the current browser tab switches to another section of the plugin's data, from a [main navigation menu](/cms/plugins-development/main-nav-extensions#adding-a-menu). When the context changes, the data the admin panel already cached for the previous context must clear, without a page reload.
 

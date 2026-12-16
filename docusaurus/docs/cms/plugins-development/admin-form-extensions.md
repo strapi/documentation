@@ -32,7 +32,9 @@ This page covers the admin part. The server refuses values that no plugin declar
 The form fields API and the types of the API are unstable: the API and the types can change in a minor release.
 :::
 
-## Adding fields <UnstableBadge /> {#adding-fields}
+## Adding fields
+
+<UnstableBadge />
 
 A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, or `content-api-token`, and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
@@ -104,7 +106,9 @@ What happens to the field after a successful save depends on the form:
 
 On role edit, the page saves the permissions before the name, the description, and the plugin values. When the server refuses the plugin values, the new permissions stay saved, as when the server refuses the name.
 
-## Replacing a built-in field <UnstableBadge /> {#replacing-a-built-in-field}
+## Replacing a built-in field
+
+<UnstableBadge />
 
 On user forms only, a plugin field can hide the built-in roles field, which Strapi provides on the form, and take over the roles with the `replaces` option. Registering `replaces` on another form throws, and only one plugin can replace a given field: registering a second plugin for the same field throws too.
 
@@ -155,7 +159,9 @@ export default {
 
 The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin panel then sends the roles as the component sets the roles, even when the component sets no role. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that Strapi checks and saves.
 
-## Showing server errors <UnstableBadge /> {#showing-server-errors}
+## Showing server errors
+
+<UnstableBadge />
 
 The plugin's server part refuses a value by throwing a validation error (see [Server API: Form extensions](/cms/plugins-development/server-form-extensions#returning-errors)). The error comes back as `error`, or as `replacedFields.<field>.error` for a replaced field. The component should render the error, because where else the error shows depends on the form:
 

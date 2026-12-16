@@ -33,7 +33,9 @@ This guide adds a _Team_ text field to the user form of a `my-plugin` plugin. Th
 - An admin user who can read and update users.
 :::
 
-## Accept the value on the server <UnstableBadge /> {#accept-the-value-on-the-server}
+## Accept the value on the server
+
+<UnstableBadge />
 
 The server refuses values that no plugin declared, so start with the server part (see [Form extensions (server)](/cms/plugins-development/server-form-extensions) for more details). In the plugin's `register()` function, declare a `my-plugin` parameter on the `user` form. The schema accepts a `team` string. `afterSave` stores the team in the plugin store once Strapi has saved the user:
 
@@ -174,7 +176,9 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
 
 Export the `team` controller from `server/src/controllers/index`, as described in [Controllers & services](/cms/plugins-development/server-controllers-services#controllers). The route answers on `/my-plugin/users/:id/team`.
 
-## Render the field in the admin panel <UnstableBadge /> {#render-the-field-in-the-admin-panel}
+## Render the field in the admin panel
+
+<UnstableBadge />
 
 The field component receives the plugin's value as `value`, which stays `undefined` until the admin user changes the field. On edit, the component loads the saved team from the plugin route with `entityId`, and shows the saved team until the user types. On invite, `entityId` is `undefined`, so there is nothing to load:
 

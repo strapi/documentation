@@ -40,7 +40,9 @@ The column and filter hooks work like the [Settings list hooks](/cms/plugins-dev
 The 2 hooks and their 4 types are experimental, hence the `unstable_` prefix on their names. Their shape can change in a minor release.
 :::
 
-## Adding a column <UnstableBadge /> {#adding-a-column}
+## Adding a column
+
+<UnstableBadge />
 
 The `Admin/MediaLibrary/pages/Assets/unstable_inject-column-in-table` hook receives `{ displayedHeaders }` and returns it. Unlike the [Settings list hook](/cms/plugins-development/list-extensions#adding-columns), it takes no `list` argument: the Media Library has a single list.
 
@@ -133,7 +135,9 @@ export default {
 
 Plugin columns show in the table view from the desktop breakpoint, like the dates. The grid view and the Content Manager's media field picker don't show them.
 
-## Adding a filter <UnstableBadge /> {#adding-a-filter}
+## Adding a filter
+
+<UnstableBadge />
 
 The `Admin/MediaLibrary/pages/Assets/unstable_inject-in-filters` hook receives `{ displayedFilters }`, empty without a plugin, and returns it. The Media Library has no filters popover, so it only accepts the toolbar shape, `{ placement: 'toolbar', pluginId, name, Component }`, and skips any other entry. The same `Component` registered for the [Settings lists](/cms/plugins-development/list-extensions#toolbar-filter-on-a-plugin-defined-value) works here too, since core passes it the same `value` and `onChange` props. If 2 entries share the same `pluginId` and `name`, the page keeps the first one and logs a console warning for each entry it skips.
 

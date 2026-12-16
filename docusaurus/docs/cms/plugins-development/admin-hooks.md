@@ -289,7 +289,9 @@ interface LayoutSettings extends Contracts.ContentTypes.Settings {
 
 </ExpandableContent>
 
-### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH` <UnstableBadge /> {#unstable_inject-column-in-bulk-publish}
+### `UNSTABLE_INJECT-COLUMN-IN-BULK-PUBLISH`
+
+<UnstableBadge />
 
 The `Admin/CM/pages/ListView/unstable_inject-column-in-bulk-publish` hook can add or mutate columns in the bulk publish modal. This modal opens when you [publish several entries at once](/cms/features/draft-and-publish#bulk-publishing-drafts) from the List view:
 
@@ -417,7 +419,9 @@ interface ListCellMeta {
 
 </ExpandableContent>
 
-### `UNSTABLE_MUTATE-SELECTION-LABEL` <UnstableBadge /> {#unstable_mutate-selection-label}
+### `UNSTABLE_MUTATE-SELECTION-LABEL`
+
+<UnstableBadge />
 
 The `Admin/CM/pages/ListView/unstable_mutate-selection-label` hook can change the label shown next to the bulk actions when entries are selected in the List view:
 
