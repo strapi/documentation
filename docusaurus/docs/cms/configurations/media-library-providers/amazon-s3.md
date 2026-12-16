@@ -1,6 +1,6 @@
 ---
 title: Amazon S3 provider
-description: Learn how to configure the Amazon S3 provider for the Media Library 
+description: Learn how to configure the Amazon S3 provider for the Media Library.
 displayed_sidebar: cmsSidebar
 tags:
 - media library
@@ -16,7 +16,7 @@ The `@strapi/provider-upload-aws-s3` package lets you store Media Library assets
 
 </Tldr>
 
-The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload which leverages the use of providers.
+The [Media Library](/cms/features/media-library) feature is powered by a back-end server package called Upload, which uses providers.
 
 Strapi maintains 3 providers for the Media Library. The present page is about the Amazon S3 provider installation and configuration. For other providers, please refer to the list in the [Media Library page](/cms/features/media-library#providers).
 
@@ -46,19 +46,22 @@ npm install @strapi/provider-upload-aws-s3 --save
 
 ## Configuration
 
-Providers configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
+Provider configuration is defined in [the `/config/plugins` file](/cms/configurations/plugins). If this file does not exist, create it first. When using a different provider per environment, specify the correct configuration in `/config/env/${yourEnvironment}/plugins.js|ts` (see [environments](/cms/configurations/environment)).
 
 The provider configuration accepts the following entries:
 
-* `provider` to define the provider name (i.e., `amazon-s3`)
-* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
-* `actionOptions` to define options that are passed directly to the parameters to each method respectively. The official AWS documentation lists available options for <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#upload-property" text="upload/uploadStream"/> and <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property" text="delete"/>.
+* `provider` to define the provider name (i.e., `aws-s3`)
+* `providerOptions` to define options that are passed down during the construction of the provider (see <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/" text="AWS documentation"/> for the full list of options; some examples are given in the dedicated [extended provider options section](#extended-provider-options))
+* `actionOptions` to define options that Strapi passes to each provider method:
+  * `upload` and `uploadStream`: options for uploading a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/PutObjectCommand/" text="PutObjectCommand AWS documentation"/>).
+  * `delete`: options for deleting a file (see the <ExternalLink to="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/s3/command/DeleteObjectCommand/" text="DeleteObjectCommand AWS documentation"/>).
+  * `replace` and `replaceStream`: options for replacing a file. These options apply to the upload of the new file and, when the file's key changes, to the `DeleteObject` call for the old file. A missing or `null` entry is treated as no options. The Amazon S3 provider implements both methods, so Media Library replacements use `actionOptions.replaceStream` and never read `actionOptions.replace`.
 
 ### Basic example
 
 <Tabs groupId="js-ts">
 
-<TabItem value="javascript" label="JavaScript">
+<TabItem value="js" label="JavaScript">
 
 ```js title="/config/plugins.js"
 module.exports = ({ env }) => ({
@@ -85,6 +88,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -95,7 +100,7 @@ module.exports = ({ env }) => ({
 
 </TabItem>
 
-<TabItem value="typescript" label="TypeScript">
+<TabItem value="ts" label="TypeScript">
 
 ```ts title="/config/plugins.ts"
 import type { Core } from '@strapi/strapi';
@@ -124,6 +129,8 @@ export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -218,6 +225,8 @@ module.exports = ({ env }) => ({
       actionOptions: {
         upload: {},
         uploadStream: {},
+        replace: {},
+        replaceStream: {},
         delete: {},
       },
     },
@@ -611,7 +620,7 @@ providerConfig: {
 },
 ```
 
-For KMS-managed encryption (AWS S3 only):
+For encryption managed by AWS Key Management Service (KMS), available on AWS S3 only:
 
 ```js
 providerConfig: {
@@ -624,9 +633,9 @@ providerConfig: {
 
 Available encryption types:
 
-- `AES256` - S3-managed keys (SSE-S3) — supported by most S3-compatible providers
-- `aws:kms` - AWS KMS-managed keys (SSE-KMS) — AWS S3 only
-- `aws:kms:dsse` - Dual-layer SSE with KMS — AWS S3 only
+- `AES256` - S3-managed keys (SSE-S3): supported by most S3-compatible providers
+- `aws:kms` - AWS KMS-managed keys (SSE-KMS): AWS S3 only
+- `aws:kms:dsse` - Dual-layer SSE with KMS: AWS S3 only
 
 ### Object tagging
 
