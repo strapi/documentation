@@ -187,7 +187,7 @@ A plugin that needs values for every user must handle the users created elsewher
 
 To block permission changes and deletes for a whole role, [make the role read-only](#making-roles-read-only): read-only reasons also apply to `PUT /admin/roles/:id/permissions` and to role deletes. To block other permission changes, a plugin has to guard `PUT /admin/roles/:id/permissions` with the plugin's own code.
 
-## Handling Media Library folder forms
+## Handling Media Library folder forms <UnstableBadge /> {#handling-media-library-folder-forms}
 
 `upload-folder` is the form behind the Media Library's New folder and Rename folder dialogs (see [Adding fields to Media Library folder forms](/cms/plugins-development/admin-form-extensions#adding-fields-to-media-library-folder-forms) in the admin panel API). The create and update routes (`POST /upload/folders` and `PUT /upload/folders/:id`) run the input parameter steps like the other 3 forms, with a few differences:
 

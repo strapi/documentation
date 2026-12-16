@@ -156,7 +156,7 @@ export default {
 
 The component shows and sets the roles through `replacedFields.roles`, which carries `value`, `onChange`, and `error`. The admin panel then sends the roles as the component sets the roles, even when the component sets no role. On the server, the plugin's [`beforeSave` step](/cms/plugins-development/server-form-extensions#beforesave) returns the roles that Strapi checks and saves.
 
-## Adding fields to Media Library folder forms
+## Adding fields to Media Library folder forms <UnstableBadge /> {#adding-fields-to-media-library-folder-forms}
 
 The `upload-folder` form is the New folder and Rename folder dialogs of the [Media Library](/cms/features/media-library#organizing-assets-with-folders). Registering fields on `upload-folder` works like the other forms, with a few differences specific to this dialog:
 
