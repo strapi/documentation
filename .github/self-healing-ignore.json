@@ -3354,6 +3354,26 @@
       "number": 29133,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3810",
       "added": "2026-12-17"
+    },
+    {
+      "number": 28889,
+      "reason": "Manual route: bulk publish query optimization, same count shown to users",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28578,
+      "reason": "Manual route: users-permissions sanitizer optimization, output unchanged",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28101,
+      "reason": "Manual route: mobile actions drawer display fix",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28929,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3811",
+      "added": "2026-12-17"
     }
   ]
 }
