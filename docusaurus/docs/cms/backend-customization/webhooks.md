@@ -242,6 +242,13 @@ Here are a few additional external examples:
 <br />
 </details>
 
+## Testing webhooks
+
+During development, your webhook target URL needs to be reachable from your Strapi instance. You can test webhook deliveries in two ways:
+
+- **Inspect payloads without running a server:** Use a temporary webhook inspection URL such as <ExternalLink to="https://inspect.hookdeck.com/webhooks/strapi" text="Hookdeck Inspect" /> or <ExternalLink to="https://webhook.site" text="Webhook.site" /> to capture requests, inspect headers, and view JSON payloads.
+- **Forward webhooks to localhost:** Use a tunneling tool such as <ExternalLink to="https://ngrok.com/" text="ngrok" /> (`ngrok http 3000`) or the <ExternalLink to="https://hookdeck.com/docs/cli" text="Hookdeck CLI" /> (`hookdeck listen 3000 strapi --path /webhooks/strapi`, then copy the `Requests to` HTTPS URL printed by the CLI into your Strapi webhook URL field).
+
 <!--- ### Usage
 
 To access the webhook configuration panel, go to `Settings` > `Webhooks`.
