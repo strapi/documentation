@@ -303,6 +303,10 @@ This security middleware is about cross-origin resource sharing (CORS) and is ba
 | `expose`            | Configure the `Access-Control-Expose-Headers` header      | `Array` or `String`  | -                                                          |
 | `keepHeadersOnError` | Add set headers to `err.header` if an error is thrown    | `Boolean`            | `false`                                                    |
 
+:::tip
+If you customize `headers` and enable [two-factor authentication](/cms/features/two-factor-authentication), include `X-Strapi-Reauth` in the list. The admin panel sends the confirmation of sensitive actions in this header, and Strapi logs a warning at startup when it is missing.
+:::
+
 <details>
 <summary> Example: Custom configuration for the cors middleware</summary>
 

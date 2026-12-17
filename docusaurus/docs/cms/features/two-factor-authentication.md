@@ -59,8 +59,8 @@ Two-factor authentication is enabled with a future flag in the code of your Stra
 Changing the encryption key afterwards makes every authenticator app set up with the previous key unusable. Recovery codes do not depend on the encryption key and keep working: affected administrators can log in with a recovery code, then replace their authenticator app from their profile. An administrator can also [reset their two-factor authentication](#managing-the-two-factor-authentication-of-other-users).
 :::
 
-:::note
-[Sensitive actions](#confirming-sensitive-actions) send their confirmation in the `X-Strapi-Reauth` request header. If the admin panel is served from another domain than the server and the `headers` option of the [`strapi::cors` middleware](/cms/configurations/middlewares#cors) is customized, add `X-Strapi-Reauth` to the list, or these actions fail.
+:::tip
+[Sensitive actions](#confirming-sensitive-actions) send their confirmation in the `X-Strapi-Reauth` request header. If you customize the `headers` option of the [`strapi::cors` middleware](/cms/configurations/middlewares#cors) and enable two-factor authentication, include `X-Strapi-Reauth` in the list. Otherwise these actions fail when the admin panel is served from another domain than the server. Strapi logs a warning at startup when the header is missing from a custom list.
 :::
 
 ### Enabling the future flag
