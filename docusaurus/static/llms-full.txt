@@ -17081,7 +17081,10 @@ For example, given the `Restaurant` model attributes:
 }
 ```
 
-The following is an example of a corresponding front-end code:
+The following examples show the corresponding front-end and Node.js code:
+
+<Tabs>
+<TabItem value="browser" label="Browser">
 
 ```html
 <form>
@@ -17105,6 +17108,22 @@ The following is an example of a corresponding front-end code:
     });
   });
 </script>
+```
+
+```js
+
+const file = await blobFrom('./cover.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'cover.jpg');
+form.append('ref', 'api::restaurant.restaurant');
+form.append('refId', '5c126648c7415f0c0ef1bccd');
+form.append('field', 'cover');
+
+const response = await fetch('http://localhost:1337/api/upload', {
+  method: 'post',
+  body: form,
+});
 ```
 
 :::caution

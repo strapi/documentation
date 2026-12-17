@@ -13429,25 +13429,6 @@ const response = await fetch('http://localhost:1337/api/upload', {
 Description: For example, given the Restaurant model attributes:
 (Source: https://docs.strapi.io/cms/api/rest/upload#upload-entry-files)
 
-Language: JSON
-File path: /src/api/restaurant/content-types/restaurant/schema.json
-
-```json
-{
-  // ...
-  "attributes": {
-    "name": {
-      "type": "string"
-    },
-    "cover": {
-      "type": "media",
-      "multiple": false,
-    }
-  }
-// ...
-}
-```
-
 Language: HTML
 File path: N/A
 
@@ -13473,6 +13454,47 @@ File path: N/A
     });
   });
 </script>
+```
+
+---
+Language: JavaScript
+File path: N/A
+
+```js
+import { FormData } from 'formdata-node';
+import fetch, { blobFrom } from 'node-fetch';
+
+const file = await blobFrom('./cover.jpg', 'image/jpeg');
+const form = new FormData();
+
+form.append('files', file, 'cover.jpg');
+form.append('ref', 'api::restaurant.restaurant');
+form.append('refId', '5c126648c7415f0c0ef1bccd');
+form.append('field', 'cover');
+
+const response = await fetch('http://localhost:1337/api/upload', {
+  method: 'post',
+  body: form,
+});
+```
+
+Language: JSON
+File path: /src/api/restaurant/content-types/restaurant/schema.json
+
+```json
+{
+  // ...
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+    }
+  }
+// ...
+}
 ```
 
 
