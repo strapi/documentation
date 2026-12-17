@@ -3284,6 +3284,71 @@
       "number": 28280,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3800",
       "added": "2026-12-16"
+    },
+    {
+      "number": 29191,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 29189,
+      "reason": "Triage: UI text improvement, not behavior change",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28976,
+      "reason": "Triage: visual quality fix, internal format selection",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28760,
+      "reason": "Triage: race condition fix",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28267,
+      "reason": "Triage: DOM cleanup, removes leaked attribute",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27966,
+      "reason": "Triage: documentation PR",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27965,
+      "reason": "Triage: documentation PR",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27738,
+      "reason": "Triage: CSS layout fix",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27701,
+      "reason": "Triage: internal utility fix",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27266,
+      "reason": "Triage: build configuration",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 28197,
+      "reason": "Router: Adds validation to prevent database errors from string fields exceeding varchar(255) limits. This is an internal validation fix for consistency and error handling, not a user-facing API change or feature requiring public documentation.",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27150,
+      "reason": "Router: Internal custom field compatibility fix for the Content History viewer. Ensures custom fields that rely on value/onChange props work correctly. No public API change or user-facing behavior change requiring documentation.",
+      "added": "2026-12-17"
+    },
+    {
+      "number": 27115,
+      "reason": "Router: Diff too large (6068 lines)",
+      "added": "2026-12-17"
     }
   ]
 }
