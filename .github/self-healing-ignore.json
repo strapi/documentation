@@ -3349,6 +3349,11 @@
       "number": 27115,
       "reason": "Router: Diff too large (6068 lines)",
       "added": "2026-12-17"
+    },
+    {
+      "number": 29133,
+      "reason": "Drafted: https://github.com/strapi/documentation/pull/3810",
+      "added": "2026-12-17"
     }
   ]
 }
