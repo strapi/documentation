@@ -323,7 +323,11 @@ jobs:
           cp /tmp/pr-*-body.txt /tmp/pr-*.diff "$IN"/
           cp /tmp/new-prs.json "$IN/prs.json"
 
+          # Triage reads prs.json, then one body file per PR, then answers: its
+          # turn count grows with the number of PRs, so its cap must too. A
+          # fixed cap fails the whole run on a busy day.
           {
+            echo "triage_max_turns=$(( $(jq length /tmp/new-prs.json) + 10 ))"
             echo "triage_schema=$(jq -c . .github/scripts/self-healing/triage-schema.json)"
             echo "router_schema=$(jq -c . .github/scripts/self-healing/router-schema.json)"
           } >> "$GITHUB_OUTPUT"
@@ -360,7 +364,7 @@ jobs:
           # flag followed by a plain word as a flag with a value.
           claude_args: >-
             --model claude-haiku-4-5-20251001
-            --max-turns 20
+            --max-turns ${{ steps.inputs.outputs.triage_max_turns }}
             --restricted
             --tools "Read,Glob"
             --allowedTools "Read,Glob"
