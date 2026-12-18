@@ -183,6 +183,32 @@ const sidebars = {
           id: 'cms/plugins/documentation',
         },
         {
+          type: 'category',
+          label: 'End Users',
+          collapsed: true,
+          link: { type: 'doc', id: 'cms/plugins/end-users' },
+          customProps: {
+            new: true,
+          },
+          items: [
+            {
+              type: 'doc',
+              label: 'REST API',
+              id: 'cms/plugins/end-users/rest-api',
+            },
+            {
+              type: 'doc',
+              label: 'GraphQL API',
+              id: 'cms/plugins/end-users/graphql-api',
+            },
+            {
+              type: 'doc',
+              label: 'Migrating from Users & Permissions',
+              id: 'cms/plugins/end-users/migrating-from-users-permissions',
+            },
+          ],
+        },
+        {
           type: 'doc',
           label: 'GraphQL',
           id: 'cms/plugins/graphql',
