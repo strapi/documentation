@@ -3374,6 +3374,11 @@
       "number": 28929,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3811",
       "added": "2026-12-17"
+    },
+    {
+      "number": 29124,
+      "reason": "Triage: bug fix restoring intended banner behavior",
+      "added": "2026-12-18"
     }
   ]
 }
