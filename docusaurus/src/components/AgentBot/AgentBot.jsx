@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import styles from './agentBot.module.scss';
+import { SantaHatShape } from '../Christmas/SantaHat';
+import { useChristmas } from '../Christmas/season';
 
 /**
  * Animated Strapi mascot, ported from the Strapi Compare Agent bot
@@ -18,6 +20,7 @@ import styles from './agentBot.module.scss';
  * Props (bubbles, page, blocks) only render from 64px up unless forced.
  * onAngryChange(angry) fires when repeated pokes make the bot angry, and
  * again when it calms down.
+ * bigHat pulls a bigger Christmas hat down over the top of the head.
  */
 
 // Eye x positions, in viewBox units
@@ -124,9 +127,11 @@ export default function AgentBot({
   tune = null,
   props = null,
   onAngryChange = null,
+  bigHat = false,
 }) {
   const rootRef = useRef(null);
   const id = `bot${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const christmas = useChristmas();
   const stateRef = useRef(state);
   stateRef.current = state;
   const tuneRef = useRef(DEFAULT_TUNE);
@@ -705,6 +710,39 @@ export default function AgentBot({
               ))}
               {props !== false && <path data-tear d={TEAR_PATH} fill="#6FA8FF" opacity="0" />}
             </g>
+            {christmas && (
+              <g data-christmas>
+                <clipPath id={`${id}-scarf`}>
+                  <path d={TILE_PATH} />
+                </clipPath>
+                <g clipPath={`url(#${id}-scarf)`}>
+                  <rect x="39" y="650" width="721" height="64" fill="#E0313B" />
+                  {[90, 210, 330, 450, 570, 690].map((x) => (
+                    <path key={x} d={`M${x} 650h28l-24 64h-28Z`} fill="#FFFFFF" />
+                  ))}
+                </g>
+                <g transform="translate(560 690) rotate(8)">
+                  <rect x="0" y="0" width="74" height="150" rx="10" fill="#E0313B" />
+                  <rect x="0" y="40" width="74" height="22" fill="#FFFFFF" />
+                  <rect x="0" y="92" width="74" height="22" fill="#FFFFFF" />
+                  <path d="M6 150v26M22 150v26M38 150v26M54 150v26M68 150v26" stroke="#E0313B" strokeWidth="9" strokeLinecap="round" />
+                </g>
+                {bigHat ? (
+                  // Pulled down over the top of the head, brim along the top
+                  // edge, the tip drooping back (left)
+                  <g transform="translate(30 -332) rotate(-8 300 396) scale(6)">
+                    <SantaHatShape mirrored />
+                  </g>
+                ) : (
+                  // Mirrored onto the top-left corner of the tile, the tip drooping left
+                  <g transform="matrix(-1 0 0 1 799 0)">
+                    <g transform="translate(567 -127) rotate(25) scale(3)">
+                      <SantaHatShape />
+                    </g>
+                  </g>
+                )}
+              </g>
+            )}
             {props !== false &&
               [-1, 1].flatMap((side) =>
                 [0, 1, 2].map((i) => (

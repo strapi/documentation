@@ -4,6 +4,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import SadLexi from '@site/src/components/NotFound/SadLexi';
 import ApiTerminal from '@site/src/components/NotFound/ApiTerminal';
 import LexiRun from '@site/src/components/NotFound/LexiRun';
+import LostReindeer from '@site/src/components/Christmas/LostReindeer';
 
 const VARIANTS = { 1: SadLexi, 2: ApiTerminal, 3: LexiRun };
 // The Lexi Run game is listed twice, so it comes up twice as often as each
@@ -17,7 +18,12 @@ function RandomNotFound() {
   const forced = new URLSearchParams(search).get('v');
   const [drawn] = useState(() => DRAW[Math.floor(Math.random() * DRAW.length)]);
   const Variant = VARIANTS[forced] || VARIANTS[drawn];
-  return <Variant />;
+  return (
+    <>
+      <Variant />
+      <LostReindeer />
+    </>
+  );
 }
 
 export default function NotFoundContent() {

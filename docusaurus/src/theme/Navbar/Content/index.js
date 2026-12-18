@@ -19,6 +19,10 @@ import NavbarMobileSidebarToggle from '@theme/Navbar/MobileSidebar/Toggle';
 import NavbarLogo from '@theme/Navbar/Logo';
 import NavbarBreadcrumbs from '@site/src/components/NavbarBreadcrumbs/NavbarBreadcrumbs';
 import NavbarSearchAI from '@site/src/components/NavbarSearchAI/NavbarSearchAI';
+import ChristmasToggle from '@site/src/components/Christmas/ChristmasToggle';
+import SantaHat from '@site/src/components/Christmas/SantaHat';
+import { useChristmas } from '@site/src/components/Christmas/season';
+import christmasStyles from '@site/src/components/Christmas/christmas.module.scss';
 
 import styles from './styles.module.css';
 
@@ -60,12 +64,16 @@ export default function NavbarContent() {
   const mobileSidebar = useNavbarMobileSidebar();
   const items = useNavbarItems();
   const [leftItems, rightItems] = splitNavbarItems(items);
+  const christmas = useChristmas();
   return (
     <NavbarContentLayout
       left={
         <>
           {!mobileSidebar.disabled && <NavbarMobileSidebarToggle />}
-          <NavbarLogo />
+          <span className={christmasStyles.logoWearer}>
+            <NavbarLogo />
+            {christmas && <SantaHat className={christmasStyles.navbarHat} />}
+          </span>
           <NavbarBreadcrumbs />
           {/* CMS/Cloud items rendered but hidden on desktop via CSS */}
           <NavbarItems items={leftItems} />
@@ -74,6 +82,7 @@ export default function NavbarContent() {
       right={
         <>
           <NavbarItems items={rightItems} />
+          <ChristmasToggle />
           <NavbarSearchAI />
           <NavbarColorModeToggle className={styles.colorModeToggle} />
         </>

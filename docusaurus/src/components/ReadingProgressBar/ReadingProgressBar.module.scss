@@ -17,3 +17,25 @@
   will-change: width;
   box-shadow: 0 0 8px rgba(73, 69, 255, 0.3);
 }
+
+/* Christmas: a candy cane that slowly rolls */
+.progressBar:has(.candyCane) {
+  height: 4px;
+}
+
+.candyCane {
+  background: repeating-linear-gradient(-45deg, #e0313b 0 8px, #ffffff 8px 16px);
+  background-size: 22.6px 22.6px;
+  box-shadow: 0 0 0 0.5px rgba(224, 49, 59, 0.5), 0 1px 4px rgba(224, 49, 59, 0.3);
+  animation: candyRoll 1.2s linear infinite;
+}
+
+@keyframes candyRoll {
+  to { background-position: 22.6px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candyCane {
+    animation: none;
+  }
+}

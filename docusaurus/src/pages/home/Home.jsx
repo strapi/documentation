@@ -8,6 +8,11 @@ import ApiExplorer from '../../components/ApiExplorer/ApiExplorer';
 import GeneralFeedback from '../../components/GeneralFeedback';
 import content from './_home.content';
 import homeStructuredData from './_structuredData';
+import SantaHat from '../../components/Christmas/SantaHat';
+import ChristmasTree from '../../components/Christmas/ChristmasTree';
+import HomeSnowGlobe from '../../components/Christmas/HomeSnowGlobe';
+import { useChristmas } from '../../components/Christmas/season';
+import xmasStyles from '../../components/Christmas/christmas.module.scss';
 
 /**
  * Copiable code block with copy button
@@ -161,6 +166,7 @@ const POWERFUL_FEATURES = [
 
 export default function PageHome() {
   const { siteConfig } = useDocusaurusContext();
+  const christmas = useChristmas();
   const origin = siteConfig.url.replace(/\/$/, '');
 
   return (
@@ -175,6 +181,7 @@ export default function PageHome() {
         </script>
       </Head>
       <main className={styles.home}>
+        {christmas && <HomeSnowGlobe />}
         {/* ═══ HERO ═══ */}
         <section className={styles.hero}>
           <div className={styles.heroGrid} aria-hidden="true" />
@@ -182,9 +189,13 @@ export default function PageHome() {
             <div className={styles.heroLabel}>Strapi 5 Documentation</div>
 
             <h1 className={styles.heroTitle}>
-              Build <span className={styles.heroAccent}>anything</span>
+              <span className={xmasStyles.hatWearer}>
+                B
+                {christmas && <SantaHat />}
+              </span>
+              uild <span className={styles.heroAccent}>anything</span>
               <br />
-              <span className={styles.heroDim}>with Strapi.</span>
+              <span className={styles.heroDim}>with Strapi{christmas ? <ChristmasTree /> : '.'}</span>
             </h1>
             <p className={styles.heroSub}>
               The open-source headless CMS with instant APIs,

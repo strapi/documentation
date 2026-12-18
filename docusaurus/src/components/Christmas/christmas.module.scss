@@ -1,0 +1,556 @@
+/* Christmas easter eggs */
+
+/* ═══ Santa hat on the homepage hero ═══ */
+.hatWearer {
+  position: relative;
+}
+
+.santaHat {
+  --hat-tilt: -10deg;
+  position: absolute;
+  top: -0.22em;
+  left: -0.2em;
+  width: 1em;
+  height: auto;
+  overflow: visible;
+  transform: rotate(var(--hat-tilt));
+  transform-origin: 50% 85%;
+  cursor: pointer;
+  animation: hatOn 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  &:hover .santaHatPompom {
+    animation: pompomSwing 0.9s ease-in-out infinite;
+  }
+}
+
+.santaHatPompom {
+  // Swings from where it hangs on the tip of the hat
+  transform-box: fill-box;
+  transform-origin: 25% 15%;
+}
+
+.santaHatJump {
+  animation: hatJump 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes hatOn {
+  from { transform: translateY(-0.4em) rotate(-22deg); opacity: 0; }
+  to { transform: rotate(var(--hat-tilt)); opacity: 1; }
+}
+
+@keyframes hatJump {
+  0% { transform: rotate(var(--hat-tilt)); }
+  35% { transform: translateY(-0.35em) rotate(-26deg); }
+  70% { transform: translateY(0.02em) rotate(-4deg); }
+  100% { transform: rotate(var(--hat-tilt)); }
+}
+
+@keyframes pompomSwing {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+/* ═══ Snow falling on the footer ═══ */
+.footerSnow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 150;
+}
+
+/* ═══ Snow globe in the bottom-right corner of the homepage ═══ */
+// HomeSnowGlobe lifts it with a transform when the footer comes into view
+.globe {
+  display: none;
+  position: fixed;
+  right: 32px;
+  bottom: 16px;
+  z-index: 160;
+
+  @media (min-width: 768px) {
+    display: block;
+  }
+}
+
+.globeReveal {
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.globeHidden {
+  opacity: 0;
+  transform: translateY(40px) scale(0.9);
+  pointer-events: none;
+}
+
+.globeShaker {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.globeSphere {
+  position: relative;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(210, 220, 255, 0.4), rgba(73, 69, 255, 0.14) 70%, rgba(73, 69, 255, 0.3));
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 -12px 24px rgba(73, 69, 255, 0.22),
+    0 12px 32px rgba(73, 69, 255, 0.2);
+}
+
+.globeMound {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -40px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 20%, #ffffff 40%, #e3e7ff 100%);
+}
+
+.globeLexi {
+  position: absolute;
+  left: 50%;
+  bottom: 27px;
+  transform: translateX(-50%);
+  line-height: 0;
+}
+
+.globeSnow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.globeShine {
+  position: absolute;
+  top: 14px;
+  left: 22px;
+  width: 44px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+.globeBase {
+  width: 124px;
+  height: 34px;
+  margin: -8px auto 0;
+  background: linear-gradient(180deg, #6461ff 0%, #4945ff 30%, #2c28b8 100%);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+/* ═══ Santa's sleigh, crossing the screen at a random height ═══ */
+// Sleigh sets `top` inline, and picks the direction class
+.sleigh,
+.sleighCalm {
+  position: fixed;
+  z-index: 210;
+  width: max-content;
+  pointer-events: none;
+}
+
+.sleighConvoy {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 26px;
+  line-height: 1;
+}
+
+// Right to left: the convoy is drawn facing left
+.sleighRtl {
+  left: 100vw;
+  animation: sleighRtl 5s linear forwards;
+}
+
+// Left to right: the whole convoy is mirrored to face right
+.sleighLtr {
+  left: 0;
+  animation: sleighLtr 5s linear forwards;
+
+  .sleighConvoy {
+    transform: scaleX(-1);
+  }
+
+  // The bubble flips back so its text reads normally
+  .sleighBubble {
+    transform: translateX(-50%) scaleX(-1);
+  }
+}
+
+.sleighCalm {
+  right: 24px;
+  animation: sleighFade 5s ease both;
+}
+
+// Three reindeer of fixed width, then a gap the harness spans to the sleigh
+.sleighTeam {
+  position: relative;
+  display: inline-flex;
+  padding-right: 22px;
+}
+
+.sleighDeer {
+  display: inline-block;
+  width: 28px;
+  text-align: center;
+  animation: gallop 0.35s ease-in-out infinite alternate;
+}
+
+// Runs a little under the front of the sleigh, which is drawn above it
+.sleighHarness {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 114px;
+  height: 30px;
+  transform: translateY(-50%);
+  overflow: visible;
+}
+
+.sleighRider {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  padding-top: 6px;
+}
+
+// Lexi sits in the sleigh: the sleigh is drawn in front of it
+.sleighLexi {
+  position: absolute;
+  left: 21px;
+  bottom: 16px;
+  line-height: 0;
+}
+
+.sleighSled {
+  position: relative;
+  z-index: 1;
+  width: 58px;
+  height: 36px;
+}
+
+.sleighTrail {
+  width: 110px;
+  height: 36px;
+  margin-left: -4px;
+  overflow: visible;
+  color: #8f8cff;
+
+  :global(html[data-theme='dark']) & {
+    color: #c7c5ff;
+  }
+}
+
+// Each swirl draws itself from the sleigh outward, then fades
+.sleighSwirl {
+  stroke-dasharray: 100;
+  animation: swirl 1.4s ease-out infinite;
+}
+
+.sleighSparkles {
+  animation: twinkle 0.5s ease-in-out infinite;
+}
+
+@keyframes swirl {
+  0% { stroke-dashoffset: 100; opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+// Lexi's speech bubble, centered above its head, pointing down at it
+.sleighBubble {
+  position: absolute;
+  z-index: 2;
+  left: 30px;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: #e0313b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: #e0313b;
+    border-bottom: 0;
+  }
+}
+
+@keyframes sleighRtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100vw - 100%)); }
+}
+
+@keyframes sleighLtr {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+
+@keyframes gallop {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+@keyframes sleighFade {
+  0%, 100% { opacity: 0; }
+  10%, 85% { opacity: 1; }
+}
+
+/* ═══ Lost reindeer on the 404 page ═══ */
+.reindeer {
+  all: unset;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.reindeerBody {
+  font-size: 52px;
+  line-height: 1;
+  animation: reindeerPeek 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.reindeerBubble {
+  max-width: 240px;
+  margin-bottom: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--strapi-border);
+  border-radius: 12px 12px 2px 12px;
+  background: var(--strapi-surface-0);
+  color: var(--strapi-fg-1);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  animation: bubblePop 0.3s ease-out both;
+}
+
+.reindeerLeaving {
+  pointer-events: none;
+
+  .reindeerBody {
+    animation: trotAway 1.8s linear 1.6s forwards;
+  }
+
+  .reindeerBubble {
+    animation: bubblePop 0.3s ease-out both, fadeAway 0.4s ease-in 2.6s forwards;
+  }
+}
+
+@keyframes reindeerPeek {
+  from { transform: translateY(80px); }
+  to { transform: none; }
+}
+
+@keyframes bubblePop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+// The reindeer turns around to face right, then trots off that way
+@keyframes trotAway {
+  0% { transform: none; }
+  15% { transform: scaleX(-1); }
+  25% { transform: translateY(-6px) scaleX(-1); }
+  40% { transform: translate(40px, 0) scaleX(-1); }
+  55% { transform: translate(80px, -6px) scaleX(-1); }
+  70% { transform: translate(120px, 0) scaleX(-1); }
+  85% { transform: translate(160px, -6px) scaleX(-1); }
+  100% { transform: translate(200px, 0) scaleX(-1); }
+}
+
+@keyframes fadeAway {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santaHat,
+  .santaHatJump,
+  .globeShaker,
+  .reindeerBody,
+  .reindeerBubble,
+  .santaHat:hover .santaHatPompom {
+    animation: none;
+  }
+
+  .reindeerLeaving {
+    display: none;
+  }
+
+  .globeReveal {
+    transition: none;
+  }
+}
+
+/* ═══ Christmas tree in place of the hero's full stop ═══ */
+.tree {
+  display: inline-block;
+  width: 0.5em;
+  margin-left: 0.02em;
+  vertical-align: -0.04em;
+  line-height: 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: treeGrow 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    transform-origin: 50% 100%;
+  }
+}
+
+.treeBauble {
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.treeLight {
+  animation: twinkle 1s ease-in-out infinite;
+}
+
+.treeGlow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: glowPulse 2.4s ease-in-out infinite;
+}
+
+.treeStar {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: starShine 2.4s ease-in-out infinite;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes treeGrow {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.15; }
+  50% { transform: scale(1.3); opacity: 0.4; }
+}
+
+@keyframes starShine {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.15) rotate(10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree svg,
+  .treeBauble,
+  .treeLight,
+  .treeGlow,
+  .treeStar {
+    animation: none;
+  }
+}
+
+/* ═══ "Enable Christmas mode" checkbox in the navbar ═══ */
+.toggleNavbar {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  font-family: var(--strapi-font-family-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--strapi-fg-4);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  input {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    accent-color: #e0313b;
+    cursor: pointer;
+  }
+
+  // The navbar has no room for it on small screens
+  @media (min-width: 997px) {
+    display: inline-flex;
+  }
+}
+
+// The muted grey of the toggles is too faint on a dark background
+:global(html[data-theme='dark']) {
+  .toggleNavbar {
+    color: rgba(255, 255, 255, 0.78);
+    opacity: 1;
+  }
+}
+
+/* ═══ Santa hat on the navbar logo ═══ */
+.logoWearer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+// Sits on the top-left corner of the Strapi square. Purely decorative: clicks
+// go through to the logo link
+.navbarHat {
+  --hat-tilt: -24deg;
+  top: -13px;
+  left: -8px;
+  width: 28px;
+  pointer-events: none;
+}
+
+/* ═══ Snow over the Lexi Run game on the 404 page ═══ */
+.gameSnow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

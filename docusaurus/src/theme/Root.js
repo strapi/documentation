@@ -3,6 +3,7 @@ import ReadingProgressBar from '@site/src/components/ReadingProgressBar/ReadingP
 import KapaThemeInjector from '@site/src/components/KapaThemeInjector/KapaThemeInjector';
 import KapaMascot from '@site/src/components/AgentBot/KapaMascot';
 import HashScrollFix from '@site/src/components/HashScrollFix/HashScrollFix';
+import ChristmasEffects from '@site/src/components/Christmas/ChristmasEffects';
 import { ViewModeProvider } from '@site/src/components/ViewMode/ViewModeContext';
 
 export default function Root({ children }) {
@@ -12,6 +13,7 @@ export default function Root({ children }) {
       <KapaThemeInjector />
       <KapaMascot />
       <HashScrollFix />
+      <ChristmasEffects />
       {children}
     </ViewModeProvider>
   );
