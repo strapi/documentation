@@ -1,14 +1,22 @@
 name: Absence notice
 
 # Posts a friendly auto-reply comment on each new PR opened against `main`
-# while the maintainer is away, letting contributors know their PR will be
-# reviewed once the team is back.
+# while the documentation maintainer is away.
 #
-# HOW TO CUSTOMIZE — edit the three values in the `env` block below:
-#   ABSENCE_START / ABSENCE_END : the absence period (inclusive, Europe/Paris time).
-#   IGNORED_AUTHORS             : comma-separated PR authors whose PRs are skipped.
-# The comment text lives in the `script:` block further down.
-# One period is active at a time: re-edit the dates between absences.
+# HOW TO CUSTOMIZE: edit the values in the `env` block below.
+#
+#   ABSENCE_START    : First day away (inclusive, Europe/Paris time).
+#   ABSENCE_END      : Last day away (inclusive, Europe/Paris time).
+#   IGNORED_AUTHORS  : Comma-separated PR authors whose PRs are skipped.
+#   ANNOUNCEMENT_URL : Optional link to a GitHub announcement issue.
+#                      Leave empty ('') to omit the link.
+#   CLOSING_MESSAGE  : Custom closing message for the occasion.
+#
+# The return date is automatically calculated as the day after ABSENCE_END.
+# The main comment text lives in the `script:` block further down.
+#
+# One absence period is active at a time.
+# Update the configuration below before each absence.
 
 on:
   pull_request_target:
@@ -19,14 +27,17 @@ permissions:
   pull-requests: write
 
 env:
-  ABSENCE_START: '2026-12-19'          # first day away (inclusive, Europe/Paris)
-  ABSENCE_END:   '2026-12-27'          # last day away (inclusive, Europe/Paris)
-  IGNORED_AUTHORS: 'pwizla,claude'     # comma-separated PR authors to skip
+  ABSENCE_START: '2026-12-18'
+  ABSENCE_END: '2026-12-27'
+  IGNORED_AUTHORS: 'pwizla,claude,claude[bot]'
+  ANNOUNCEMENT_URL: 'https://github.com/strapi/documentation/issues/3814'
+  CLOSING_MESSAGE: 'Thanks for your patience, and happy holidays! 🎄'
 
 jobs:
   comment:
     if: github.repository == 'strapi/documentation'
     runs-on: ubuntu-latest
+
     steps:
       - name: Post absence notice if within the absence period
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
@@ -34,6 +45,10 @@ jobs:
           script: |
             const start = process.env.ABSENCE_START;
             const end = process.env.ABSENCE_END;
+            const announcementUrl = (process.env.ANNOUNCEMENT_URL || '').trim();
+            const closingMessage = (process.env.CLOSING_MESSAGE || '').trim()
+              || 'Thanks for your patience! 🙏';
+
             const ignored = (process.env.IGNORED_AUTHORS || '')
               .split(',')
               .map((a) => a.trim().toLowerCase())
@@ -43,41 +58,91 @@ jobs:
 
             // Skip ignored authors (e.g. the maintainer and Claude).
             if (ignored.includes(author.toLowerCase())) {
-              console.log(`Author "${author}" is in the ignore list — no comment.`);
+              console.log(`Author "${author}" is in the ignore list. No comment posted.`);
               return;
             }
 
-            // Validate the configured dates. Fail-safe: never post on misconfiguration.
-            const isValidDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+            // Validate both the format and the actual calendar dates.
+            // Never post a comment if the configuration is invalid.
+            const isValidDate = (s) => {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) {
+                return false;
+              }
+
+              const date = new Date(`${s}T00:00:00Z`);
+
+              return !Number.isNaN(date.getTime())
+                && date.toISOString().slice(0, 10) === s;
+            };
+
             if (!isValidDate(start) || !isValidDate(end)) {
-              console.error(
+              core.setFailed(
                 `Invalid ABSENCE_START ("${start}") or ABSENCE_END ("${end}"). ` +
-                'Expected YYYY-MM-DD. No comment posted.'
+                'Expected a valid date in YYYY-MM-DD format. No comment posted.'
               );
               return;
             }
 
-            // Today's date in Europe/Paris. `en-CA` yields zero-padded YYYY-MM-DD,
-            // so lexicographic string comparison equals chronological comparison.
-            const today = new Intl.DateTimeFormat('en-CA', {
-              timeZone: 'Europe/Paris',
-            }).format(new Date());
+            if (start > end) {
+              core.setFailed(
+                `ABSENCE_START (${start}) must be on or before ` +
+                `ABSENCE_END (${end}). No comment posted.`
+              );
+              return;
+            }
 
-            // Bounds inclusive.
+            // Get today's date in Europe/Paris using zero-padded YYYY-MM-DD.
+            // This allows reliable chronological string comparisons.
+            const dateParts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Europe/Paris',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).formatToParts(new Date());
+
+            const getPart = (type) =>
+              dateParts.find((part) => part.type === type).value;
+
+            const today = `${getPart('year')}-${getPart('month')}-${getPart('day')}`;
+
+            // Both bounds are inclusive.
             if (today < start || today > end) {
               console.log(
                 `Today (${today}) is outside the absence period ` +
-                `(${start} → ${end}) — no comment.`
+                `(${start} to ${end}). No comment posted.`
               );
               return;
             }
 
+            // Calculate the return date (the day after ABSENCE_END).
+            // Use UTC for calendar arithmetic to avoid daylight saving issues.
+            const returnDate = new Date(`${end}T00:00:00Z`);
+            returnDate.setUTCDate(returnDate.getUTCDate() + 1);
+
+            // Format the return date in natural English (e.g. December 28).
+            const formattedReturnDate = new Intl.DateTimeFormat('en-US', {
+              timeZone: 'UTC',
+              month: 'long',
+              day: 'numeric',
+            }).format(returnDate);
+
+            // Include the announcement link only when configured.
+            const announcement = announcementUrl
+              ? ` For more details, see our [announcement](${announcementUrl}).`
+              : '';
+
+            // Build the auto-reply comment.
             const body = [
-              '👋 Thank you so much for contributing to the Strapi documentation!',
+              '👋 Thank you so much for contributing to Strapi Docs!',
               '',
-              "Our team is currently away and won't be able to review your pull request right away. Rest assured we'll get to it as soon as we're back. Thanks a lot for your patience! 🙏",
+              `Our documentation maintainer is currently taking some time off. **PR reviews will resume on ${formattedReturnDate}.**`,
+              '',
+              `In the meantime, feel free to keep contributing!${announcement}`,
+              '',
+              closingMessage,
             ].join('\n');
 
+            // Post the comment on the pull request.
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -87,5 +152,5 @@ jobs:
 
             console.log(
               `Posted absence notice on PR #${context.payload.pull_request.number} ` +
-              `by ${author} (within ${start} → ${end}).`
+              `by ${author} (within ${start} to ${end}).`
             );
