@@ -29,7 +29,7 @@ permissions:
 env:
   ABSENCE_START: '2026-12-18'
   ABSENCE_END: '2026-12-27'
-  IGNORED_AUTHORS: 'claude,claude[bot]'
+  IGNORED_AUTHORS: 'pwizla,claude,claude[bot]'
   ANNOUNCEMENT_URL: 'https://github.com/strapi/documentation/issues/3814'
   CLOSING_MESSAGE: 'Thanks for your patience, and happy holidays! 🎄'
 
