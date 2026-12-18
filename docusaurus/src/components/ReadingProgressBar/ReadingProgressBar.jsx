@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useLocation } from '@docusaurus/router';
 import styles from './ReadingProgressBar.module.scss';
+import { useChristmas } from '../Christmas/season';
 
 export default function ReadingProgressBar() {
   const fillRef = useRef(null);
   const rafRef = useRef(null);
   const location = useLocation();
+  const christmas = useChristmas();
 
   // Only show on doc pages (not homepage)
   const isDocPage = location.pathname !== '/' && !location.pathname.startsWith('/home');
@@ -47,7 +49,11 @@ export default function ReadingProgressBar() {
 
   return (
     <div className={styles.progressBar}>
-      <div ref={fillRef} className={styles.progressFill} style={{ width: '0%' }} />
+      <div
+        ref={fillRef}
+        className={christmas ? `${styles.progressFill} ${styles.candyCane}` : styles.progressFill}
+        style={{ width: '0%' }}
+      />
     </div>
   );
 }

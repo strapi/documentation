@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AgentBot from '../AgentBot/AgentBot';
 import { AskAiButton, DidYouMean, QuickLinks, Suggestions } from './shared';
 import styles from './notFound.module.scss';
+import GameSnow, { SNOW_MAX } from '../Christmas/GameSnow';
 
 const BEST_KEY = 'strapi-404-best';
 const LEXI = 52;
@@ -11,6 +12,8 @@ const START_SPEED = 300; // px/s
 const MAX_SPEED = 720;
 // Lexi's hitbox is smaller than the tile so near misses feel fair
 const HIT_INSET = 10;
+// At its deepest, the Christmas snow on the ground slows Lexi down by this much
+const SNOW_DRAG = 0.6;
 
 function readBest() {
   try {
@@ -40,6 +43,8 @@ export default function LexiRun() {
   const scoreRef = useRef(null);
   const game = useRef(null);
   const happyTimer = useRef(null);
+  // Shared with GameSnow: the snow piled on the ground, and the game's pace
+  const snow = useRef({ depth: 0, speed: 0, running: false });
 
   const [phase, setPhase] = useState('ready'); // ready | running | over
   const [lexiState, setLexiState] = useState('wave');
@@ -50,6 +55,7 @@ export default function LexiRun() {
 
   const reset = () => {
     const width = stageRef.current.clientWidth;
+    snow.current.depth = 0;
     game.current = {
       y: 0,
       vy: 0,
@@ -74,6 +80,7 @@ export default function LexiRun() {
 
   useEffect(() => {
     if (phase !== 'running') return undefined;
+    snow.current.running = true;
     const stage = stageRef.current;
     let raf = 0;
     let last = performance.now();
@@ -92,7 +99,10 @@ export default function LexiRun() {
 
       // World
       g.speed = Math.min(MAX_SPEED, g.speed + 8 * dt);
-      g.distance += g.speed * dt;
+      // The deeper the snow, the slower Lexi runs
+      const pace = g.speed * (1 - (SNOW_DRAG * snow.current.depth) / SNOW_MAX);
+      snow.current.speed = pace;
+      g.distance += pace * dt;
       const score = Math.floor(g.distance / 20);
       scoreRef.current.textContent = String(score).padStart(5, '0');
       if (score >= g.nextMilestone) {
@@ -105,7 +115,7 @@ export default function LexiRun() {
       const farthest = Math.max(...g.obstacles.map((o) => o.x));
       let hit = false;
       g.obstacles.forEach((o, i) => {
-        o.x -= g.speed * dt;
+        o.x -= pace * dt;
         if (o.x < -40) {
           // Gaps shrink a little as the game speeds up, never below a fair jump
           o.x = Math.max(farthest, width) + 260 + Math.random() * 360;
@@ -121,7 +131,7 @@ export default function LexiRun() {
       });
 
       g.clouds.forEach((c, i) => {
-        c.x -= g.speed * 0.25 * dt;
+        c.x -= pace * 0.25 * dt;
         if (c.x < -20) c.x = width + Math.random() * 120;
         cloudRefs.current[i].style.transform = `translate(${c.x}px, ${c.y}px)`;
       });
@@ -141,7 +151,10 @@ export default function LexiRun() {
     };
 
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      snow.current.running = false;
+    };
   }, [phase]);
 
   useEffect(() => () => clearTimeout(happyTimer.current), []);
@@ -189,8 +202,10 @@ export default function LexiRun() {
           </span>
         ))}
         <span ref={lexiRef} className={styles.runner}>
-          <AgentBot state={lexiState} size={LEXI} shadow={false} decorative />
+          <AgentBot state={lexiState} size={LEXI} shadow={false} decorative bigHat />
         </span>
+        {/* After Lexi, so the snow on the ground covers its feet */}
+        <GameSnow snow={snow} />
         <span className={styles.score}>
           {best > 0 && <>HI {String(best).padStart(5, '0')} · </>}
           <span ref={scoreRef}>00000</span>

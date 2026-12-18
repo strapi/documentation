@@ -1,0 +1,38 @@
+/** Christmas easter eggs: when animations are off, the snow that FooterSnow
+ * piles up on the footer is drawn once, statically. ChristmasEffects sets
+ * data-xmas on <html> during the season. */
+@use './mixins' as *;
+
+@mixin snow-cap {
+  content: '';
+  position: absolute;
+  top: -7px;
+  height: 12px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 13px 8px at 50% 100%, var(--xmas-snow) 96%, transparent 100%) 0 0 / 26px 100% repeat-x,
+    radial-gradient(ellipse 8px 6px at 50% 100%, var(--xmas-snow) 96%, transparent 100%) 13px 0 / 26px 100% repeat-x,
+    linear-gradient(var(--xmas-snow), var(--xmas-snow)) 0 100% / 100% 5px no-repeat;
+  border-radius: 6px 6px 3px 3px;
+  filter: drop-shadow(0 -1px 0 var(--xmas-snow-edge)) drop-shadow(0 1px 1px var(--xmas-snow-edge));
+}
+
+html[data-xmas] {
+  --xmas-snow: #eef1fb;
+  --xmas-snow-edge: rgba(120, 135, 200, 0.55);
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer::before {
+      @include snow-cap;
+      left: 0;
+      right: 0;
+    }
+  }
+}
+
+@include dark {
+  &[data-xmas] {
+    --xmas-snow: #eef1ff;
+    --xmas-snow-edge: rgba(0, 0, 0, 0.35);
+  }
+}
