@@ -216,3 +216,9 @@ On the back-end server of Strapi, the Document Service API can also be used to i
 <CustomDocCardsWrapper>
 <CustomDocCard icon="cube" title="Document Service API" description="Learn how to use the locale parameter with the Document Service API." link="/cms/api/document-service/locale"/>
 </CustomDocCardsWrapper>
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), locales are project-wide: every space has every locale of the project, and the locales are managed from the Control center. All the locales of an entry belong to the same space.
+
+In a per-space content-type, a unique field is unique within each space and each locale. To limit a team to some locales, use the locale permissions of its roles.

@@ -40,6 +40,10 @@ By default, the REST API responses only include top-level fields and does not po
 The [Strapi Client](/cms/api/client) library simplifies interactions with your Strapi back end, providing a way to fetch, create, update, and delete content.
 :::
 
+:::strapi Spaces
+With the [Spaces plugin](/cms/plugins/spaces), each REST request runs in one space or in every space, depending on its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
+:::
+
 ## Endpoints
 
 For each Content-Type, the following endpoints are automatically generated:
