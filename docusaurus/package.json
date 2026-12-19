@@ -7,7 +7,7 @@
     "test:agents": "node --test 'edge/*.test.mjs' scripts/generate-llms.test.js",
     "docusaurus": "docusaurus",
     "dev": "yarn generate-llms && node scripts/llms/generate-llms-code.js --anchors --all --output static/llms-code.txt && node scripts/llms/validate-llms-code.js --path static/llms-code.txt --strict --verify-anchors --project-root .. && docusaurus start --port 8080 --no-open",
-    "build": "yarn generate-llms && node scripts/llms/generate-llms-code.js --anchors --all --output static/llms-code.txt && node scripts/llms/validate-llms-code.js --path static/llms-code.txt --strict --verify-anchors --project-root .. && docusaurus build",
+    "build": "node ./docs_check.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -25,7 +25,8 @@
     "validate:llms-code": "node scripts/llms/validate-llms-code.js --path static/llms-code.txt --strict --verify-anchors --project-root ..",
     "validate:llms-code:strict": "node scripts/llms/validate-llms-code.js --path static/llms-code.txt --strict --check-files --verify-anchors --project-root ..",
     "meilisearch:update-order": "node -r dotenv/config scripts/meilisearch/add-category-order.js",
-    "meilisearch:backup": "node -r dotenv/config scripts/meilisearch/backup-index.js"
+    "meilisearch:backup": "node -r dotenv/config scripts/meilisearch/backup-index.js",
+    "prebuild": "node ./docs_check.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.5.2",
