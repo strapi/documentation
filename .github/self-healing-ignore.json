@@ -3379,6 +3379,21 @@
       "number": 29124,
       "reason": "Triage: bug fix restoring intended banner behavior",
       "added": "2026-12-18"
+    },
+    {
+      "number": 28693,
+      "reason": "Triage: bug fix restoring intended deep link behavior after session expiry",
+      "added": "2026-12-19"
+    },
+    {
+      "number": 29239,
+      "reason": "Router: This PR modifies the SECURITY.md policy file and .well-known/security.txt in the strapi/strapi repository. These are repository-level security policy documents, not user-facing documentation at docs.strapi.io. No changes to user-facing documentation needed.",
+      "added": "2026-12-19"
+    },
+    {
+      "number": 29221,
+      "reason": "Router: This PR updates contributor documentation in docs/docs/packages/ within the strapi/strapi repository. The changes document internal telemetry events and implementation details for contributors. These are not user-facing documentation at docs.strapi.io. No changes to user documentation needed.",
+      "added": "2026-12-19"
     }
   ]
 }
