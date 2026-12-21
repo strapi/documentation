@@ -185,9 +185,13 @@ A permission change applies at once on the server that saved it. On other server
 | Passwords | Reject breached passwords | Read-only. Enabled when the `haveIBeenPwned()` Better Auth plugin is added in the code. | Disabled |
 | Lockout | Lock accounts after failed sign-ins | Locks an account after repeated wrong passwords | Enabled |
 | Lockout | Failed attempts, Lockout minutes | Attempts before the lock (1 to 100), and its duration (1 to 1,440 minutes) | 5, 15 |
-| Sessions | Session lasts, Session renewed after, Session cookie cache | Read-only (see [sessions](#sessions)) | 7 days, 1 day, disabled |
+| Sessions | Session lasts, Session renewed after, Session cookie cache | Read-only (see [sessions](#sessions)) | 14 days, 1 day, disabled |
 
 A disabled sign-in method answers its endpoints with a 404 error from the next request.
+
+:::caution
+A user whose email address is not verified, and who signs in with a magic link or an emailed or texted code, loses their password account and every other session: Better Auth does this to stop someone who registered an address they do not own from keeping access once the real owner signs in. The sign-in itself marks the address as verified. A user who verified the address first keeps their password and their sessions. Require email verification, or ask users to verify, if users can have both a password and a link or code sign-in.
+:::
 
 #### Providers {#providers}
 
@@ -291,7 +295,7 @@ module.exports = ({ env }) => ({
     config: {
       secret: env('END_USERS_SECRET'),
       trustedOrigins: ['https://www.example.com'],
-      session: { expiresIn: '30d', updateAge: '12h' },
+      session: { expiresIn: '14d', updateAge: '12h', maxSessionLifespan: '30d' },
     },
   },
 });
@@ -308,7 +312,7 @@ export default ({ env }) => ({
     config: {
       secret: env('END_USERS_SECRET'),
       trustedOrigins: ['https://www.example.com'],
-      session: { expiresIn: '30d', updateAge: '12h' },
+      session: { expiresIn: '14d', updateAge: '12h', maxSessionLifespan: '30d' },
     },
   },
 });
@@ -327,8 +331,9 @@ The following options are available:
 | `trustedOrigins` | Origins allowed to use the session cookie and to receive redirects (see [trusted origins](#trusted-origins)) | Array of strings | `[]` |
 | `cookies.crossSite` | Sets cookies as `SameSite=None; Secure`, for front ends on another site | Boolean | `false` |
 | `cookies.domain` | Shares the session cookie with every subdomain of this domain | String | - |
-| `session.expiresIn` | Session lifetime (see [sessions](#sessions)) | Number of seconds or duration | `'7d'` |
+| `session.expiresIn` | How long a session stays open without use: the idle timeout (see [sessions](#sessions)) | Number of seconds or duration | `'14d'` |
 | `session.updateAge` | Age after which a request extends the session | Number of seconds or duration | `'1d'` |
+| `session.maxSessionLifespan` | The longest a session lasts from its first sign-in, however often it is used or refreshed | Number of seconds or duration | `'30d'` |
 | `session.cookieCache` | Lets `/api/auth/get-session` answer from a signed cookie for this duration | Duration or `false` | `false` |
 | `rateLimit.enabled` | Enables rate limits on authentication endpoints, in every environment | Boolean | `true` |
 | `rateLimit.window` | Duration of the rate limit window, in seconds | Integer | `10` |
@@ -347,7 +352,9 @@ The application refuses to start when an option has an invalid value, with a mes
 
 #### Sessions {#sessions}
 
-A session lasts `session.expiresIn` from the last time it was extended. A request sent after `session.updateAge` extends it by `session.expiresIn` again. With the default values, a session used at least once every 7 days never expires.
+A session stays open `session.expiresIn` after the last time it was extended. A request sent after `session.updateAge` extends it by `session.expiresIn` again. A session also has an absolute lifetime, `session.maxSessionLifespan`, counted from the sign-in it began with. Nothing resets it: using the session extends it only up to that limit, and refreshing it on the compatibility routes carries the first sign-in's time over to the new session. With the default values, a session used at least once every 14 days is signed out 30 days after the user signed in.
+
+The default idle timeout, `session.expiresIn`, is 14 days. Earlier versions of the plugin used 7 days, so after an upgrade a project that does not set the option keeps an unused session open twice as long.
 
 A session ends in the following cases, and every case answers the same 401 error:
 
@@ -522,10 +529,10 @@ The `compat` options keep the routes, payloads and tokens of Users & Permissions
 | --- | --- | --- |
 | `compat.usersPermissions` | Enables the Users & Permissions routes and payloads | `false` |
 | `compat.legacyJwt.secret` | Secret Users & Permissions signed its tokens with | `env('JWT_SECRET')` |
-| `compat.legacyJwt.until` | Date until which Users & Permissions tokens are accepted, such as `'2027-01-31'` (end of that day, UTC) | `null` |
+| `compat.legacyJwt.until` | Date until which Users & Permissions tokens are accepted, such as `'2027-01-31'` (end of that day, UTC). A token also has to pass its own expiry. When it is not set, tokens are accepted for 30 days after the cutover that the migration records when it migrates the data. `null` accepts none. | Not set |
 | `compat.legacyJwt.algorithm` | Algorithm of the Users & Permissions tokens: `HS256`, `HS384` or `HS512` | `'HS256'` |
 | `compat.refresh.enabled` | Enables refresh tokens on the compatibility routes | `false` |
-| `compat.refresh.httpOnly` | Sends the refresh token in a cookie instead of the response body | `false` |
+| `compat.refresh.httpOnly` | Sends the refresh token in a cookie and never in the response body, where the `jwt` is the only token | `false` |
 | `compat.refresh.cookie` | `name`, `sameSite`, `path`, `domain`, `maxAge` and `secure` of the refresh token cookie | `name: 'strapi_up_refresh'`, `sameSite: 'lax'`, `path: '/'` |
 | `compat.connect.callbacks` | Front-end URL that receives the sign-in for each provider, on a trusted origin | `{}` |
 
@@ -609,7 +616,13 @@ A role with _Require two-factor authentication_ refuses its users until they set
 - a trusted device,
 - a passkey used with user verification, such as a PIN or a fingerprint.
 
-A session created by a provider, a magic link or an emailed sign-in code does not prove a second factor, and is refused for such a role.
+A session created by a provider, or by a passkey that did not verify the user, does not prove a second factor, and is refused for such a role.
+
+A user who turned two-factor authentication on is asked for it at every sign-in with a password, a magic link, an emailed code or a texted code, and when they open the link that confirms a change of email address without being signed in, whether or not a role requires it. When the link of a change of address is opened by a browser that already holds the user's own session, the session is left as it is.
+
+Two sign-ins are exempt: signing in with a provider (the identity provider is responsible for the second factor, as with single sign-on in the admin panel) and signing in with a passkey that verified the user, with a PIN or a fingerprint for instance (that passkey is already a second factor). A passkey that only proved possession of the device is asked for the second factor like a magic link.
+
+The answer to a sign-in that needs the second factor is `{ "twoFactorRedirect": true, "twoFactorMethods": [...] }` with a `two_factor` cookie, and no session. When the sign-in was a link that carries a `callbackURL`, the browser follows a redirect instead of reading a body, so the redirect goes to the same `callbackURL` with the `twoFactorRedirect=true` query parameter added. A front end that finds that parameter asks the user for the code, and calls the `/api/auth/two-factor/verify-*` endpoints, which read the `two_factor` cookie the redirect set (it lasts 10 minutes by default). The methods offered are the ones the plugin has turned on, an authenticator app when the user confirmed one and the emailed code.
 
 :::note
 For a user without an authenticator app or a passkey, the code sent by email is the second factor, so access to the mailbox is enough to complete it.
@@ -701,7 +714,7 @@ A condition that refers to a content-type or a field that no longer exists denie
 For a caller whose roles have conditions, relations in a write must reference entries by `documentId`: a numeric `id` is refused with a 400 error. Such a caller cannot connect or set a polymorphic relation, but can disconnect one.
 
 :::caution
-Conditions apply to the entries of content-types. The routes of the [Media Library](/cms/features/media-library) are granted entirely or not at all, so a role that can upload files can reach every file its route permissions cover.
+Conditions apply to the entries of content-types. Files have no owner: the Media Library does not record which end user uploaded one. For a signed-in end user, the routes that act on a file that already exists are therefore refused with a 403 error: the lists (`GET /api/upload/files` and `/api/upload/files/page`), reading one file (`GET /api/upload/files/:id`), replacing or updating one by id (`POST /api/upload?id=`) and deleting one, and their GraphQL equivalents. Uploading new files (`POST /api/upload`) is allowed for a role that is granted it. The refusal does not apply to a request sent without credentials, which the _Public_ role governs: granting an upload action to _Public_ is a decision that anyone may use it, and the routes above then answer as the role allows.
 :::
 
 ### Explain mode {#explain-mode}

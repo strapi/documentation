@@ -574,7 +574,7 @@ An administrator can let unverified users change their email address with the **
   method="GET"
   path="/api/auth/verify-email"
   title="Verify an email address"
-  description="Verifies an address with the token from the verification email. The emailed link points to this endpoint."
+  description="Verifies an address with the token from the verification email. The emailed link points to this endpoint. A token is valid for 24 hours and works once; a second use is refused as an invalid token. The link that confirms a change of address signs the user in when it is opened with no session, unless the user has two-factor authentication on: the answer is then the second-factor challenge described under Two-factor authentication on the plugin page, and no session is made."
   paramTitle="Query Parameters"
   params={[
     { name: 'token', type: 'string', required: true, description: 'The token from the verification email.' },
@@ -719,6 +719,10 @@ The plugin refuses the following requests in every project:
 Other sign-in methods come from Better Auth plugins. Add the plugin to the `auth.plugins` option with `defineAuth`, as described in [Adding Better Auth plugins](/cms/plugins/end-users#adding-better-auth-plugins). Import the plugin from `@strapi/plugin-end-users/auth/plugins`, and the passkey plugin from `@strapi/plugin-end-users/auth/passkey`.
 
 Without the plugin, its endpoints answer `404`. The magic link, email one-time code and passkey methods also have a **Sign-in method** toggle in the admin panel. An endpoint of a method that is turned off answers `404` from the next request.
+
+A user with two-factor authentication on is asked for the second factor after the magic link, emailed code and texted code sign-ins, and after a passkey that did not verify the user. The answer is `{ "twoFactorRedirect": true, "twoFactorMethods": ["totp", "otp"] }` with the `two_factor` cookie and no session. When a magic link that carries a `callbackURL` is opened, the answer is a redirect to that `callbackURL` with `twoFactorRedirect=true` added to its query string, so the front end can show the code prompt and finish with `/api/auth/two-factor/verify-totp`, `verify-otp` or `verify-backup-code`.
+
+A user whose email address is not verified loses their password account and every other session when they sign in with a magic link or an emailed or texted code. Better Auth does this as a protection against pre-account takeover, and marks the address as verified.
 
 All paths in the following table sit under `/api/auth`:
 
@@ -966,6 +970,7 @@ The Content API strategy and the `/api/auth` endpoints answer errors in differen
 | Content API, a token that names no live session | `401`, `error.name` is `UnauthorizedError`, the message is `Invalid credentials`, with no code. |
 | Content API, no token | `403` with `error.name` set to `ForbiddenError` when the Public role is not granted the action. |
 | Content API, the user's role requires two-factor authentication and the session did not pass it | `403`, `error.name` is `PolicyError`, `error.details.code` is `TWO_FACTOR_REQUIRED`. |
+| Content API, a user who turned two-factor authentication on holds an old Users & Permissions token | `403`, `error.name` is `PolicyError`, `error.details.code` is `TWO_FACTOR_REQUIRED`. |
 | Content API, a banned user | `403`, `error.name` is `PolicyError`, `error.details.code` is `USER_BANNED`. |
 | Content API, email verification is required and not done | `403`, `error.name` is `PolicyError`, `error.details.code` is `EMAIL_NOT_VERIFIED`. |
 | Content API, the cookie is sent from an origin that is not trusted | `403`, `error.name` is `PolicyError`, `error.details.code` is `ORIGIN_NOT_TRUSTED`. |
@@ -990,8 +995,8 @@ When the plugin runs with `compat.usersPermissions: true`, it also serves the ro
 | --- | --- | --- |
 | POST | `/api/auth/local` | Sign in with `identifier` and `password`. Answers with `jwt` and `user`. |
 | POST | `/api/auth/local/register` | Register with `username`, `email` and `password`. Answers with `jwt` and `user`, or only `user` when email confirmation is required. |
-| POST | `/api/auth/refresh` | Exchange a refresh token for a new one. A refresh token works once. |
-| POST | `/api/auth/logout` | Sign the session out. |
+| POST | `/api/auth/refresh` | Exchange a refresh token for a new one. A refresh token works once, and is a different value from the `jwt`: with `compat.refresh.httpOnly` it is only in the cookie. Refreshing never extends a session past `session.maxSessionLifespan`. |
+| POST | `/api/auth/logout` | Sign the session out. The refresh cookie is cleared in every case. If the session could not be ended, the answer is a `500` error and not a success. |
 | GET | `/api/auth/sessions` | List the sessions of the caller. |
 | DELETE | `/api/auth/sessions/:sessionId` | Sign one session out. |
 | GET | `/api/auth/:provider/callback` | Exchange a provider sign-in for `jwt` and `user`. |

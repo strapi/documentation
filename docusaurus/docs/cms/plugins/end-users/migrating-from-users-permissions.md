@@ -184,7 +184,6 @@ module.exports = ({ env }) => ({
         usersPermissions: true,
         legacyJwt: {
           secret: env('JWT_SECRET'),
-          until: null,
         },
       },
     },
@@ -209,7 +208,6 @@ export default ({ env }) => ({
         usersPermissions: true,
         legacyJwt: {
           secret: env('JWT_SECRET'),
-          until: null,
         },
       },
     },
@@ -219,6 +217,8 @@ export default ({ env }) => ({
 
 </TabItem>
 </Tabs>
+
+A project that runs Users & Permissions in refresh mode keeps its session lifetimes: the idle lifespan (`idleRefreshTokenLifespan` or `idleSessionLifespan`) becomes `session.expiresIn`, the idle timeout, and the maximum lifespan (`maxRefreshTokenLifespan` or `maxSessionLifespan`) becomes `session.maxSessionLifespan`, the limit that renewing a session never resets. `session.updateAge`, which only sets how often a renewal is written, keeps its default.
 
 The application refuses to start, with a message that explains why, in the following cases:
 
@@ -239,14 +239,14 @@ While compatibility mode is enabled (`compat.usersPermissions: true`):
 
 - The Users & Permissions routes, such as `/api/auth/local` and `/api/auth/local/register`, keep answering as before.
 - Providers keep their `/api/connect/<provider>/callback` address, so nothing changes on the identity provider side.
-- Tokens issued by Users & Permissions are accepted until the `compat.legacyJwt.until` date.
+- Tokens issued by Users & Permissions are accepted for 30 days after the moment the data was migrated, and until each token's own expiry if that comes first. The 30 days are counted from the cutover the migration records when the application migrates the data, in each environment, and not from the day the configuration file was rewritten. A project can set `compat.legacyJwt.until` to a date to replace that window, or to `null` to accept none.
 - A _Legacy token use_ block counts the requests that still send a Users & Permissions token, and displays when the last one arrived.
 - New passwords are hashed with bcrypt at 10 rounds, as Users & Permissions did, so a rollback still accepts them. With compatibility mode disabled, new passwords use the hashing of Better Auth, and migrated bcrypt hashes keep working.
 
 To end the transition:
 
 1. Move front ends to the [End Users REST API](/cms/plugins/end-users/rest-api).
-2. Based on the _Legacy token use_ counts, set `compat.legacyJwt.until` to a date, for instance `'2027-01-31'`. Users & Permissions tokens are accepted until the end of that day, in UTC.
+2. Based on the _Legacy token use_ counts, set `compat.legacyJwt.until` to the date you want, for instance `'2027-01-31'`. Users & Permissions tokens are accepted until the end of that day, in UTC.
 3. When the counts show no more legacy token use, [clean up](#cleaning-up).
 
 ## Cleaning up {#cleaning-up}
@@ -286,13 +286,15 @@ The rollback restores what the migration moved in its current state, including u
 
 When the permission of an admin role on profiles cannot be merged into the matching permission on users without granting more than the user permission did, the permission is dropped and the log names the fields to grant again in the admin panel.
 
+A rollback also ends pending confirmation links. The migration stores the confirmation tokens it carried over hashed, and Users & Permissions looks tokens up in plain text, so every confirmation link that was pending stops working. The users ask for a new one.
+
 After a rollback, the project can start in check mode again: set `fromUsersPermissions` back to `'check'` and disable `migration.rollback`. To migrate again, set `migration.fromUsersPermissions` to `true`. The Users & Permissions tables are still in place.
 
 ## What is not carried over
 
 The migration does not carry over the following:
 
-- Pending password reset tokens. Users request a new reset. Pending email confirmation links keep working while compatibility mode is enabled.
+- Pending password reset tokens. Users request a new reset. Pending email confirmation links keep working for 7 days after the migration, once each, while compatibility mode is enabled. The migration stores their tokens hashed. A [rollback](#rolling-back) ends them.
 - The Content Manager layout of the user content-type, meaning list columns and the edit view. Configure them again in the admin panel.
 - The per-email rate limit of Users & Permissions. Sign-in is protected by the account lockout and a per-address limit. Forgot password and registration have no per-email limit.
 - Providers registered with `providers-registry`. They are listed as items to register as End Users providers.
