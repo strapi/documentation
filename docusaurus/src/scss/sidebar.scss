@@ -335,6 +335,11 @@ html[data-sidebar-collapsed='true'] {
           content: '\E47E'
         }
       }
+      .theme-doc-sidebar-item-category-level-1.category-cms-guides > .menu__list-item-collapsible a {
+        &::before {
+          content: '\E906'
+        }
+      }
       .theme-doc-sidebar-item-category-level-1.category-cms-api > .menu__list-item-collapsible a {
         &::before {
           content: '\E1DA'
