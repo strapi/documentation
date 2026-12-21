@@ -75,6 +75,45 @@ The profile rules of the plugin apply to the profile mutations. Every end user h
 
 Route policies do not run on GraphQL requests, while [conditions](/cms/plugins/end-users#conditions) do. A rule that must hold on both the REST API and the GraphQL API belongs in a condition.
 
+### Fields a role cannot read {#fields-a-role-cannot-read}
+
+A field rule can hide a field from a role. In a GraphQL response, a hidden field is returned as `null`. A required attribute, however, is non-null in the schema the GraphQL plugin generates, and GraphQL answers a `null` in a non-null field with an error that also empties its parent object, so the client loses the whole entry rather than one field.
+
+When a field rule hides a required field, set `relaxRequiredOutput` in the [GraphQL plugin configuration](/cms/plugins/graphql#available-options). Required attributes are then nullable in the output types, and the hidden field is returned as `null` on its own. Input types keep their required fields, and `documentId` stays non-null:
+
+<Tabs groupId="js-ts">
+
+<TabItem value="js" label="JavaScript">
+
+```js title="/config/plugins.js"
+module.exports = () => ({
+  graphql: {
+    config: {
+      relaxRequiredOutput: true,
+    },
+  },
+});
+```
+
+</TabItem>
+
+<TabItem value="ts" label="TypeScript">
+
+```ts title="/config/plugins.ts"
+export default () => ({
+  graphql: {
+    config: {
+      relaxRequiredOutput: true,
+    },
+  },
+});
+```
+
+</TabItem>
+</Tabs>
+
+The option is off by default because it changes the generated schema for every client, not only for end users: a client generated from the schema sees those fields as nullable. While the GraphQL plugin is installed and the option is off, the End Users plugin logs a warning at startup.
+
 ## Users & Permissions compatibility operations
 
 When the plugin runs with `compat.usersPermissions: true`, it adds the Users & Permissions operations to the schema, so existing front ends keep working while they move to the End Users endpoints. With compatibility mode off, the schema has none of these operations.
