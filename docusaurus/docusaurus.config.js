@@ -169,7 +169,7 @@ const config = {
   customFields: {
     meilisearch: {
       host: 'https://ms-47f23e4f6fb9-30446.fra.meilisearch.io',
-      apiKey: '45326fd7e6278ec3fc83af7a5c20a2ab4261f8591bd186adf8bf8f962581622b',
+      apiKey: 'e015ebd3b5a0a86ce6ac2d21a1c6e66c8d8773fdea1ebd337360e5984bd163d7',
       indexUid: 'strapi-docs',
       searchParams: {
         attributesToHighlight: null
