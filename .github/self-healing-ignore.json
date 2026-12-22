@@ -3394,6 +3394,11 @@
       "number": 29221,
       "reason": "Router: This PR updates contributor documentation in docs/docs/packages/ within the strapi/strapi repository. The changes document internal telemetry events and implementation details for contributors. These are not user-facing documentation at docs.strapi.io. No changes to user documentation needed.",
       "added": "2026-12-19"
+    },
+    {
+      "number": 29242,
+      "reason": "Triage: admin UI polish fixing visual spacing issue",
+      "added": "2026-12-22"
     }
   ]
 }
