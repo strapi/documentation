@@ -574,7 +574,7 @@ An administrator can let unverified users change their email address with the **
   method="GET"
   path="/api/auth/verify-email"
   title="Verify an email address"
-  description="Verifies an address with the token from the verification email. The emailed link points to this endpoint. A token is valid for 24 hours and works once; a second use is refused as an invalid token. The link that confirms a change of address signs the user in when it is opened with no session, unless the user has two-factor authentication on: the answer is then the second-factor challenge described under Two-factor authentication on the plugin page, and no session is made."
+  description="Verifies an address with the token from the verification email. The emailed link points to this endpoint. A token is valid for 24 hours and works once; a second use is refused as an invalid token. The link that confirms a change of address changes it and signs nobody in. Opened from the user's own session, it keeps that session and ends the others; opened with none, it ends every session of the user."
   paramTitle="Query Parameters"
   params={[
     { name: 'token', type: 'string', required: true, description: 'The token from the verification email.' },

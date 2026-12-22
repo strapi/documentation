@@ -602,7 +602,7 @@ A client authenticates its requests in one of the following ways:
 
 #### Email address changes {#email-address-changes}
 
-Changing an email address with `/api/auth/change-email` takes 2 confirmations: the current address approves the change, then the new address proves it belongs to the user. Other sessions of the user end when the change completes.
+Changing an email address with `/api/auth/change-email` takes 2 confirmations: the current address approves the change, then the new address proves it belongs to the user. Other sessions of the user end when the change completes, and the link that confirms it signs nobody in.
 
 A user whose current address was never verified is refused, and verifies it first. A user with two-factor authentication needs a session that passed the second factor. The _Let unverified users change their email_ setting lets unverified users through: only the new address then confirms the change.
 
@@ -618,7 +618,7 @@ A role with _Require two-factor authentication_ refuses its users until they set
 
 A session created by a provider, or by a passkey that did not verify the user, does not prove a second factor, and is refused for such a role.
 
-A user who turned two-factor authentication on is asked for it at every sign-in with a password, a magic link, an emailed code or a texted code, and when they open the link that confirms a change of email address without being signed in, whether or not a role requires it. When the link of a change of address is opened by a browser that already holds the user's own session, the session is left as it is.
+A user who turned two-factor authentication on is asked for it at every sign-in with a password, a magic link, an emailed code or a texted code, whether or not a role requires it. The link that confirms a change of email address signs nobody in, so it asks for nothing. When it is opened by a browser that already holds the user's own session, that session is left as it is.
 
 Two sign-ins are exempt: signing in with a provider (the identity provider is responsible for the second factor, as with single sign-on in the admin panel) and signing in with a passkey that verified the user, with a PIN or a fingerprint for instance (that passkey is already a second factor). A passkey that only proved possession of the device is asked for the second factor like a magic link.
 
