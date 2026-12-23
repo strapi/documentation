@@ -1,6 +1,6 @@
 ---
 title: Settings list columns and filters
-description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages, and to the Releases list.
+description: Add columns and filters to the API tokens, roles, users, and audit logs lists in the admin panel Settings pages, to the Releases list, and to the entries table of a release.
 pagination_prev: cms/plugins-development/admin-hooks
 pagination_next: cms/plugins-development/admin-form-extensions
 displayed_sidebar: cmsSidebar
@@ -18,7 +18,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#extending-the-releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#extending-the-releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server. One more experimental hook works the same way on the [Release details page](#extending-the-release-details-page), adding a column to the entries table of a release.
 
 </Tldr>
 
@@ -28,7 +28,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 The hooks on this page are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Releases list](#extending-the-releases-list).
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Extending the Releases list](#extending-the-releases-list). The Release details page has its own column hook, described in [Extending the Release details page](#extending-the-release-details-page).
 
 ## Adding columns
 
@@ -451,3 +451,90 @@ The filter sits on the right of the filter bar, before Sort, and on a row of its
 :::caution
 The core filters leave the pending releases count and the status counts alone, but a query scope also narrows them. The license limit reads the pending releases count, so a scope that narrows it must keep that limit counting every pending release.
 :::
+
+## Extending the Release details page
+
+<UnstableBadge />
+
+The Release details page (`@strapi/content-releases`) has one hook of the same kind as the [Releases list column hook](#adding-a-column). `@strapi/content-releases` creates it in its own `register`, whether or not the Releases feature is enabled, so `registerHook` never throws for this hook. Register a handler from the plugin's `bootstrap`, which runs after every plugin's `register`.
+
+`@strapi/content-releases/strapi-admin` exports the TypeScript type of this hook's argument: `unstable_InjectReleaseDetailsColumnsArgs`.
+
+### Adding a column to the entries table
+
+The `ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table` hook receives `{ displayedHeaders }` and returns it, with the same checks and warnings as the [Releases list column hook](#adding-a-column).
+
+The core headers, in order: `name`, `locale` (only on a project with the i18n plugin), `content-type`, `action`, and `status`. `name` stays first; other headers render after it, in the order the handler returns. A plugin must not name a header `locale`, even on a project without the i18n plugin: the core cell for `locale` always shows, so a plugin header with that name loses its cell. The row actions at the end of each row have no header, and a plugin cannot move them.
+
+`cellFormatter` receives the release action as `GET /content-releases/:id/actions` returns it. In a release that already ran, the action's `entry` is `null` when the entry was deleted after the release ran. A plugin that adds its own field to the actions, for example through a route middleware, reads that field from the action in `cellFormatter`.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/hooks/addFruitColumn.jsx"
+// FruitCell is a component of your plugin
+import { FruitCell } from '../components/FruitCell';
+
+export const addFruitColumn = ({ displayedHeaders }) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => <FruitCell action={action} />,
+    },
+  ],
+});
+```
+
+```js title="my-plugin/admin/src/index.js"
+import { addFruitColumn } from './hooks/addFruitColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/hooks/addFruitColumn.tsx"
+import type { unstable_InjectReleaseDetailsColumnsArgs as InjectReleaseDetailsColumnsArgs } from '@strapi/content-releases/strapi-admin';
+
+// FruitCell is a component of your plugin
+import { FruitCell } from '../components/FruitCell';
+
+export const addFruitColumn = ({ displayedHeaders }: InjectReleaseDetailsColumnsArgs) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => <FruitCell action={action} />,
+    },
+  ],
+});
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addFruitColumn } from './hooks/addFruitColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+
+</TabItem>
+</Tabs>
