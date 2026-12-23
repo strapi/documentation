@@ -806,12 +806,12 @@ If you use `tests/app.test.ts` and a helper that calls `import { createStrapi } 
 The harness patches both the directory scan and the per-file loader so `.ts`, `.cts`, and `.mts` configs work under Jest. Pull `setupStrapi` / `cleanupStrapi` from that module (CommonJS `require` from `.ts` tests is fine) and avoid calling `createStrapi` directly unless you copy the same patch preamble from `tests/strapi.js` above your import.
 
 ```ts title="./tests/app.test.ts"
-import type { Strapi } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
 
 const { setupStrapi, cleanupStrapi } = require('./strapi');
 
 declare global {
-  var strapi: Strapi;
+  var strapi: Core.Strapi;
 }
 
 beforeAll(async () => {
