@@ -3404,6 +3404,26 @@
       "number": 29230,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3819",
       "added": "2026-12-22"
+    },
+    {
+      "number": 28485,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-23"
+    },
+    {
+      "number": 28448,
+      "reason": "Triage: internal performance optimization",
+      "added": "2026-12-23"
+    },
+    {
+      "number": 27764,
+      "reason": "Triage: bug fix restoring intended behavior",
+      "added": "2026-12-23"
+    },
+    {
+      "number": 29172,
+      "reason": "Router: Diff too large (4994 lines)",
+      "added": "2026-12-23"
     }
   ]
 }
