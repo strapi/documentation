@@ -419,3 +419,18 @@ Plugin developers can find how to add these extensions in [Admin hooks](/cms/plu
 :::caution
 Some hooks used to extend Releases, whose name is prefixed with `unstable_` are unstable and may change in a minor release.
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a space or is project-wide:
+
+- A release created in a space belongs to that space, and can only hold the entries of that space.
+- A project-wide release is created from the Control center and can hold the entries of every space and central entries. A space sees a project-wide release, and can add or remove the entries of the space in the release, but cannot change the release settings, publish the release, or delete the release. In a project-wide release, each space only sees the entries of that space and the central entries.
+
+In a space, the releases list shows the releases of that space and the project-wide releases. Entries of the space can only be added to these releases. Adding a central entry or an entry of another space from a space is refused with a 400 error (`SPACES_RELEASE_ENTRY_OUTSIDE_SPACE`). Central entries are added from the Control center, and only to project-wide releases.
+
+The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
+
+When a release publishes entries, unique values are checked within the space of each entry. The limit of pending releases of your license counts the releases of every space.
+
+<!-- TODO: add the UI labels and screenshots of the release scope, project-wide or one space, once available. -->

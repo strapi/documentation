@@ -125,12 +125,16 @@
     --custom-badge-background-color: var(--strapi-warning-100);
     --custom-badge-color: var(--strapi-warning-600);
     --custom-badge-border-color: var(--strapi-warning-200);
+    --custom-badge-tooltip-background-color: var(--custom-badge-background-color);
+    --custom-badge-tooltip-color: var(--custom-badge-color);
   }
 
   &--beta {
     --custom-badge-background-color: var(--strapi-secondary-100);
     --custom-badge-color: var(--strapi-secondary-600);
     --custom-badge-border-color: var(--strapi-secondary-200);
+    --custom-badge-tooltip-background-color: var(--custom-badge-background-color);
+    --custom-badge-tooltip-color: var(--custom-badge-color);
   }
 
   &--version {
@@ -329,6 +333,8 @@ main h6 + .badge--content:hover .badge__tooltip {
   display: none !important;
 }
 
+main .badge--alpha,
+main .badge--beta,
 main .badge--featureflag,
 main .badge--developer,
 main .badge--starter,

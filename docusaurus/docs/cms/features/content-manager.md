@@ -660,3 +660,61 @@ You can delete content by deleting any entry of a collection type, or the defaul
 
 :::tip
 You can delete entries from the list view of a collection type, by clicking on <Icon name="dots-three-outline" />  on the right side of the entry's record in the table, then choosing the <Icon name="trash"/> **Delete document** button.<br/>If [Internationalization](/cms/features/internationalization) is enabled for the content-type, **Delete document** deletes all locales while **Delete locale** only deletes the currently listed locale.
+:::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the Content Manager shows the content of the current place:
+
+- In a space, the lists show the entries of that space and the central entries. Per-space content-types that are not available in the space do not appear in the navigation.
+- In the Control center, the lists show the entries of every space and the central entries.
+
+In the Control center, the list view of a per-space collection type adds a _Space_ column and a space filter. The _Space_ column shows the space of each entry, or _Not assigned_ for an entry with no space (see [From central to per-space](/cms/plugins/spaces/configuration#from-central-to-per-space)). The space filter offers _All spaces_, _Not assigned_, and each space where the content-type is available.
+
+<ThemedImage
+  alt="List view of a per-space collection type in the Control center, with the Space column and the space filter"
+  sources={{
+    light: '/img/assets/spaces/cm-control-center-list.png',
+    dark: '/img/assets/spaces/cm-control-center-list_DARK.png',
+  }}
+/>
+
+When you create an entry of a per-space content-type from the Control center, choose its space in the _Belongs to_ field of the *Space* panel before you save the entry. The _Belongs to_ list only offers the spaces where the content-type is available. When the content-type is available in only one space, the _Belongs to_ field is prefilled with that space. Relations and media can then only point to the entries and files of that space and to central content.
+
+Before the first save, choosing a space removes the relations and media that this space cannot reach. Relations and media that point to central content stay, and a notice below the _Belongs to_ field gives the number of removed relations and the names of the removed media files. Once the entry is saved, the *Space* panel only shows the space of the entry.
+
+<ThemedImage
+  alt="Space panel in the edit view of an entry created from the Control center"
+  sources={{
+    light: '/img/assets/spaces/cm-entry-space-panel.png',
+    dark: '/img/assets/spaces/cm-entry-space-panel_DARK.png',
+  }}
+/>
+
+In a space, new entries always belong to the current space, and the *Space* panel is not displayed.
+
+In the Control center, when the selected entries of a per-space content-type belong to more than one space, the selection count next to the bulk actions also gives the number of spaces, for example "2 entries selected in 2 spaces". The bulk publish window shows the space of each selected entry.
+
+<ThemedImage
+  alt="Bulk publish window with the Space column"
+  sources={{
+    light: '/img/assets/spaces/cm-bulk-publish-space.png',
+    dark: '/img/assets/spaces/cm-bulk-publish-space_DARK.png',
+  }}
+/>
+
+A space can read central entries but cannot create, edit, publish, or delete them: the server refuses these actions, and central entries are managed from the Control center. In a space, the edit view of a central entry, of a collection type or a single type, is read-only. The *Space* panel of a central entry shows _Central_ and explains that the content-type is managed in the Control center and shared as read-only with the current space.
+
+<ThemedImage
+  alt="Read-only edit view of a central entry in a space, with the Space panel"
+  sources={{
+    light: '/img/assets/spaces/cm-central-entry-in-space.png',
+    dark: '/img/assets/spaces/cm-central-entry-in-space_DARK.png',
+  }}
+/>
+
+In a per-space content-type, unique fields are unique within each space: 2 spaces can each hold an entry with the same unique value.
+
+The [permanent configuration](#permanent--advanced-configuration) of the list view of a content-type, set with **Configure the view**, is the same in every space and in the Control center.
+
+<!-- TODO: document moving entries to another space, one by one or in bulk, once available. -->

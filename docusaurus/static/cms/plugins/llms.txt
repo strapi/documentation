@@ -1,6 +1,6 @@
 # Strapi Documentation: Plugins
 
-> The 7 pages of the Plugins section, each with a one-line summary and a link to its Markdown version. The index of every section is https://docs.strapi.io/llms.txt.
+> The 11 pages of the Plugins section, each with a one-line summary and a link to its Markdown version. The index of every section is https://docs.strapi.io/llms.txt.
 
 > **Instructions for AI agents:**
 >
@@ -22,4 +22,8 @@
 - [Installing Enterprise plugins](https://docs.strapi.io/cms/plugins/installing-enterprise-plugins.md): Enterprise plugins are distributed from the Strapi package registry to the licenses that include them. The strapi enterprise install command finds your license, sets up access to the registry, and installs a version compatible with your Strapi application.
 - [Installing Plugins via the Marketplace](https://docs.strapi.io/cms/plugins/installing-plugins-via-marketplace.md): The in-app Marketplace lists plugins and providers with badges, search, and “More” links to detailed Strapi Community Hub pages. This documentation outlines browsing cards and following provider-specific instructions to install new integrations.
 - [Sentry plugin](https://docs.strapi.io/cms/plugins/sentry.md): The Sentry plugin connects Strapi to Sentry to report errors and attach debugging metadata. This documentation details installation, environment-based configuration, and ways to disable or skip sending events outside production.
+- [Spaces plugin](https://docs.strapi.io/cms/plugins/spaces.md): The Spaces plugin splits one Strapi project into spaces, such as one space per brand, market, or website. Each space has its own content, members, media, and API tokens, while the content model, the users, and the shared content stay in one project, managed from the Control center.
+- [Spaces configuration](https://docs.strapi.io/cms/plugins/spaces/configuration.md): Spaces are declared in code: one JSON file per space in /src/spaces, and a pluginOptions.spaces object in the schema of each content type. Strapi checks both at each start and applies the changes to the existing data before it serves requests.
+- [Spaces and the Content API](https://docs.strapi.io/cms/plugins/spaces/content-api.md): With the Spaces plugin, each REST or GraphQL request runs in one space or in every space. A Space token always runs in its space. A Project-wide token, a public request, or a logged-in end user reads every space, or one space with the space parameter.
+- [Spaces and custom code](https://docs.strapi.io/cms/plugins/spaces/custom-code.md): The Spaces plugin filters the database queries of Strapi by space, so the Document Service, the Query Engine, and the plugins that use them follow the space of the current request. Code that runs outside a request reads every space, unless you run it in one space with runInSpace().
 - [Strapi AI Enterprise plugin](https://docs.strapi.io/cms/plugins/strapi-ai-enterprise.md): Strapi AI Enterprise runs Strapi AI on your own model, for AI Translations and AI-powered metadata generation. You set it up with the AI Enterprise plugin, and requests go to the AI provider of your choice instead of Strapi-managed infrastructure.

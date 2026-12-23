@@ -1,9 +1,15 @@
 /** Component: Medium Zoom */
 @use './mixins' as *;
 
+// Above the sticky view mode and width switcher (z-index 50), below the navbar (200)
 .medium-zoom {
   &-overlay {
     background: var(--strapi-neutral-150) !important;
+    z-index: 100;
+  }
+
+  &-image--opened {
+    z-index: 101;
   }
 }
 
