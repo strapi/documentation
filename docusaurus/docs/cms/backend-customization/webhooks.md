@@ -16,7 +16,7 @@ tags:
 # Webhooks
 
 <Tldr>
-Webhooks let Strapi notify external systems when content changes, while omitting the Users type for privacy. Configuration in `config/server` sets default headers and endpoints to trigger third-party processing. This documentation lists the available events, which can be selected per content type, and the payload each one sends.
+Webhooks let Strapi notify external systems when content changes, while omitting the Users type for privacy. Configuration in `config/server` sets default headers and endpoints to trigger third-party processing. In production, webhook URLs that point to local or private addresses are rejected by default, and destination checks in `config/server` can allow them. This documentation lists the available events, which can be selected per content type, and the payload each one sends.
 </Tldr>
 
 Webhook is a construct used by an application to notify other applications that an event occurred. More precisely, webhook is a user-defined HTTP callback. Using a webhook is a good way to tell third-party providers to start some processing (CI, build, deployment ...).
@@ -34,6 +34,7 @@ You can set webhook configurations inside the file `./config/server`.
 
 - `webhooks`
   - `defaultHeaders`: You can set default headers to use for your webhook requests. This option is overwritten by the headers set in the webhook itself.
+  - `destinationChecks`: Which addresses webhooks can be sent to. Local and private addresses are blocked by default in production. See [Webhook destinations](#webhook-destinations).
 
 **Example configuration**
 
@@ -67,6 +68,151 @@ export default {
 
 </TabItem>
 </Tabs>
+
+## Webhook destinations
+<VersionBadge version="5.62.0+" noTooltip />
+
+By default, the URLs a webhook can use depend on the environment:
+
+- When `NODE_ENV` is `production`, Strapi rejects webhook URLs that point to the server itself, to a private network or to a link-local address. To send webhooks to an internal service, such as a Kubernetes service or a container on the same Docker network, [allow internal URLs](#allow-internal-urls-in-production).
+- In any other environment, a webhook can point at any URL the Strapi server can reach, including `localhost`.
+
+Anyone with the webhook permissions in the admin panel decides where webhooks are sent. Give those permissions only to administrators you trust with outbound requests from the server. The destination checks catch common mistakes and are not a security control. To limit what webhooks can reach, use egress controls on the network Strapi runs in.
+
+:::caution Change in Strapi 5.62.0
+Strapi already rejected local and private webhook URLs in production before 5.62.0, and still does by default. Starting with 5.62.0:
+
+- Each kind of address can be allowed by setting its [option](#destination-checks) to `false`.
+- The checks cover more ranges than before, for example `100.64.0.0/10`, which Tailscale uses, and `0.0.0.0/8`. In production, a URL in one of these ranges is now rejected when you create a webhook or change its URL. Webhooks that are already saved are still sent.
+- The admin API returns a different error for a blocked URL: an `ApplicationError` instead of a `ValidationError` (see [When the checks apply](#when-the-checks-apply)).
+:::
+
+### Destination checks
+
+Set the destination checks in the `webhooks.destinationChecks` object of `/config/server`. None of these options are required, and an option you leave out keeps its default:
+
+| Option | Description | Type | Default |
+|--------|-------------|------|---------|
+| `blockLoopback` | Blocks loopback and unspecified addresses, and the addresses of the server's own network interfaces. | Boolean | `true` if `NODE_ENV` is `production`, `false` otherwise |
+| `blockPrivateNetworks` | Blocks private and other non-public network ranges. | Boolean | `true` if `NODE_ENV` is `production`, `false` otherwise |
+| `blockLinkLocal` | Blocks link-local addresses and some cloud metadata addresses. | Boolean | `true` if `NODE_ENV` is `production`, `false` otherwise |
+| `checkOnSend` | Also applies the enabled `block*` options when a webhook is sent, to the address Strapi connects to and to every redirect target. | Boolean | `false` |
+| `redirects` | How redirects are handled when a webhook is sent:<ul><li>`'follow'` follows them.</li><li>`'none'` doesn't follow them. The redirect response is the result of the webhook.</li></ul> | String | `'follow'` |
+
+If `checkOnSend` is `true` but `blockLoopback`, `blockPrivateNetworks` and `blockLinkLocal` are all `false`, `checkOnSend` has no effect and Strapi logs a warning at startup. Strapi doesn't start if `destinationChecks` contains an unknown option or an invalid value.
+
+#### Allow internal URLs in production
+
+The following example allows local, private and link-local URLs in every environment, including production:
+
+<Tabs groupId="js-ts">
+
+<TabItem value="js" label="JavaScript">
+
+```js title="/config/server.js"
+module.exports = {
+  webhooks: {
+    destinationChecks: {
+      blockLoopback: false,
+      blockPrivateNetworks: false,
+      blockLinkLocal: false,
+    },
+  },
+};
+```
+
+</TabItem>
+
+<TabItem value="ts" label="TypeScript">
+
+```js title="/config/server.ts"
+export default {
+  webhooks: {
+    destinationChecks: {
+      blockLoopback: false,
+      blockPrivateNetworks: false,
+      blockLinkLocal: false,
+    },
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+You can also allow only what you need. For example, if your webhooks only call services on a private network, set `blockPrivateNetworks` to `false` and leave the other options out.
+
+To reach internal services but still block link-local addresses and the cloud metadata addresses listed in [Blocked addresses](#blocked-addresses), set `blockLoopback` and `blockPrivateNetworks` to `false`, and `blockLinkLocal` and `checkOnSend` to `true`.
+
+#### Turn on every check
+
+The following example turns on every check in every environment, and also applies them when webhooks are sent:
+
+<Tabs groupId="js-ts">
+
+<TabItem value="js" label="JavaScript">
+
+```js title="/config/server.js"
+module.exports = {
+  webhooks: {
+    destinationChecks: {
+      blockLoopback: true,
+      blockPrivateNetworks: true,
+      blockLinkLocal: true,
+      checkOnSend: true,
+    },
+  },
+};
+```
+
+</TabItem>
+
+<TabItem value="ts" label="TypeScript">
+
+```js title="/config/server.ts"
+export default {
+  webhooks: {
+    destinationChecks: {
+      blockLoopback: true,
+      blockPrivateNetworks: true,
+      blockLinkLocal: true,
+      checkOnSend: true,
+    },
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+#### Blocked addresses
+
+The following table lists the ranges that each option blocks:
+
+| Option | IPv4 | IPv6 |
+|--------|------|------|
+| `blockLoopback` | `127.0.0.0/8`, `0.0.0.0/8`, and the server's own addresses | `::1`, `::`, and the server's own addresses |
+| `blockPrivateNetworks` | `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` | `fc00::/7`, `fec0::/10`, `64:ff9b:1::/48` |
+| `blockLinkLocal` | `169.254.0.0/16`, `168.63.129.16` (Azure), `100.100.100.200` (Alibaba Cloud), `192.0.0.192` (Oracle Cloud Classic) | `fe80::/10`, `fd00:ec2::254` (AWS) |
+
+Strapi checks only the ranges listed in this table. An address can be in more than one row. For example, `100.100.100.200` and `fd00:ec2::254` are blocked by `blockLinkLocal` and by `blockPrivateNetworks`.
+
+IPv4-mapped (`::ffff:10.0.0.5`), IPv4-translated, IPv4-compatible, NAT64 (`64:ff9b::/96`) and 6to4 (`2002::/16`) IPv6 addresses are checked as the IPv4 address they carry.
+
+#### When the checks apply
+
+- Strapi checks a webhook URL when the webhook is created, or when its URL changes, from the admin panel or the admin API. Strapi resolves the URL's hostname and rejects the URL if any of its addresses is blocked. The admin panel shows the reason on the URL field. The admin API returns a 400 `ApplicationError`, with the `hostname`, the blocked `address` and the `option` that blocks it in `details`.
+- A URL that can't be parsed, such as one with a port above 65535, is rejected in every environment, whatever the options are.
+- A hostname that doesn't resolve from the server is accepted, since there is no address to check.
+- A webhook that was saved with a URL the checks now block keeps that URL. It can still be edited or disabled, and it is still sent unless `checkOnSend` is on.
+- With `checkOnSend`, the checks also apply when the webhook is sent, to the address Strapi connects to and to every redirect target. A DNS record that changed since the webhook was saved is checked too. A blocked webhook isn't sent, and Strapi logs a warning that names the option.
+- Webhooks created in code with `strapi.get('webhookStore')` aren't checked when they are saved. `checkOnSend` still applies to them.
+
+:::note Using a proxy
+When a webhook goes through a proxy, the proxy resolves the hostname and opens the connection. With `checkOnSend`, Strapi checks the addresses it resolves for the hostname before it hands each request to the proxy, redirects included. This check is a best effort, because the proxy may connect to a different address. The proxy controls where these webhooks can go.
+
+This applies to every webhook when `server.proxy.fetch` or `server.proxy.global` is set. With Node's own proxy support (`NODE_USE_ENV_PROXY=1`), it applies only to the requests Node sends through the proxy. Requests that Node sends directly, such as those to a host listed in `NO_PROXY` or to an `http://` URL when only `HTTPS_PROXY` is set, are still checked against the address Strapi connects to.
+:::
 
 ## Webhooks security
 
