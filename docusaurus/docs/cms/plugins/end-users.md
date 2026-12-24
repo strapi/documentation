@@ -67,7 +67,7 @@ npm install @strapi/plugin-end-users
 The End Users plugin requires Node.js 22.12 or later.
 
 :::caution
-The End Users plugin and Users & Permissions cannot serve end users at the same time. To move an existing Users & Permissions project, follow the [migration guide](/cms/plugins/end-users/migrating-from-users-permissions) instead of enabling both plugins.
+The End Users plugin and Users & Permissions both answer on `/api/auth`, so the application refuses to start when both are enabled. The only exception is the check mode of the migration. To move an existing Users & Permissions project, follow the [migration guide](/cms/plugins/end-users/migrating-from-users-permissions) instead of enabling both plugins.
 :::
 
 ### Setting the secret
@@ -150,7 +150,7 @@ The permissions of a role are organized in tabs: _Collection types_, _Single typ
 | Create, Update | Write entries, and the selected fields only |
 | Delete | Delete entries |
 | Read drafts | Lets _Find_ and _Find one_ return drafts. Only for content-types with [Draft & Publish](/cms/features/draft-and-publish). |
-| Publish | Lets the user publish entries. Without it, a write creates a draft. Only for content-types with Draft & Publish. |
+| Publish | Lets the user publish entries. Without it, a write that names no status creates a draft, and a write that asks for `published` is refused with a 403 error. Only for content-types with Draft & Publish. |
 
 The settings of a content-type also define:
 
@@ -669,28 +669,26 @@ GraphQL does not run route policies. A rule that must apply to both APIs belongs
 
 ### Custom controllers
 
-The core controllers of a content-type apply the conditions of a role: before an update or a delete, they check that the entry matches the conditions, and on a create or an update, they check the written data. These checks are part of the controllers, not of the [Document Service API](/cms/api/document-service). A custom controller that calls `strapi.documents()` or a service directly skips them.
+The core controllers of a content-type apply the conditions of a role: before an update or a delete, they check that the entry matches the conditions, and on a create or an update, they check the written data. These checks are not part of the [Document Service API](/cms/api/document-service), so a custom controller that calls `strapi.documents()` or a service directly skips them.
 
-A custom controller that writes on behalf of an end user must call the checks:
+A custom controller that writes on behalf of an end user can use `strapi.contentAPI.permissions.write()` instead, which runs the same checks as the core controllers. The method is experimental and may change in a minor release:
 
 ```ts title="/src/api/note/controllers/note.ts"
 import { factories } from '@strapi/strapi';
 
 export default factories.createCoreController('api::note.note', ({ strapi }) => ({
   async archive(ctx) {
-    const { id } = ctx.params;
-    const { auth } = ctx.state;
-
     await this.validateQuery(ctx);
-    const query = await this.sanitizeQuery(ctx);
+    const { locale, status, ...params } = await this.sanitizeQuery(ctx);
 
     // Answers 404 when the conditions of the caller do not match the entry
-    await strapi.contentAPI.permissions.assertEntry(auth, 'update', 'api::note.note', id);
-
-    const entity = await strapi.documents('api::note.note').update({
-      ...query,
-      documentId: id,
+    const entity = await strapi.contentAPI.permissions.write(ctx.state.auth, 'api::note.note', {
+      action: 'update',
+      documentId: ctx.params.id,
       data: { archived: true },
+      locale,
+      status,
+      params,
     });
 
     return this.transformResponse(await this.sanitizeOutput(entity, ctx));
@@ -698,7 +696,39 @@ export default factories.createCoreController('api::note.note', ({ strapi }) => 
 }));
 ```
 
-A write that takes data from the request also needs `validateInput` and `sanitizeInput` and, for a content-type with Draft & Publish, `resolveWriteStatus` before the write and `assertWritten` in the same transaction. In development, the plugin logs a warning for each route where an end user's write on a conditional permission succeeded without these checks.
+`write()` accepts the following options:
+
+| Option | Description |
+| --- | --- |
+| `action` | `'create'`, `'update'` or `'delete'`. A single type is written with `'update'`. |
+| `documentId` | The entry to update or delete. Not used for a single type. |
+| `data` | The data to write. It is validated and sanitized with the permissions of the caller, so the role needs access to every field it holds. |
+| `locale`, `status` | The locale and the status to write, as in the Document Service API |
+| `params` | Other Document Service parameters, such as `fields` and `populate`. Validate and sanitize a request's query before passing it. |
+
+`write()` returns the entry as stored. Pass it through `sanitizeOutput` before sending it.
+
+#### Routes that update or delete an entry
+
+For an `update` or `delete` route of a content-type of the project, Strapi also checks the entry before the controller runs, so replacing the `update` or `delete` action of a core controller does not remove the conditions. An entry that does not match answers 404. This check:
+
+- applies to end users whose permission has a condition, and not to API tokens,
+- reads the entry from the `id` parameter of the route, which must be its `documentId`, in the `locale` of the query,
+- does not cover creates, custom actions such as `archive`, the content of the request, or an entry the controller finds in another way.
+
+To turn it off for a route, for instance because its `id` parameter is a slug, set `entryCheck` to `false` and check the entry in the controller:
+
+```ts title="/src/api/note/routes/note.ts"
+import { factories } from '@strapi/strapi';
+
+export default factories.createCoreRouter('api::note.note', {
+  config: {
+    update: { entryCheck: false },
+  },
+});
+```
+
+In development, the plugin logs a warning for each route where an end user's write on a conditional permission succeeded without any of these checks.
 
 The signed-in end user is available in `ctx.state.user`, with the `id`, `documentId`, `email`, `username`, `name`, `image`, `emailVerified` and `roles` properties.
 

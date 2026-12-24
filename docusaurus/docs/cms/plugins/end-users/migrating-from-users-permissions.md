@@ -23,7 +23,7 @@ The migration has the following stages:
 1. [Check](#checking-the-migration): End Users reports what it would do, while Users & Permissions keeps serving users.
 2. [Migrate](#running-the-migration): End Users copies the data when the application starts.
 3. [Run in compatibility mode](#running-in-compatibility-mode): the routes and tokens of Users & Permissions keep working while front ends move to the End Users endpoints.
-4. [Clean up](#cleaning-up): turning compatibility mode off removes the tables and columns that Users & Permissions left behind.
+4. [Clean up](#cleaning-up): once compatibility mode is off, the `migration.cleanup` option removes the tables and columns that Users & Permissions left behind.
 
 Until the cleanup runs, the migration can be [rolled back](#rolling-back).
 
@@ -224,6 +224,8 @@ The application refuses to start, with a message that explains why, in the follo
 
 - `fromUsersPermissions` is `true` and the End Users tables already hold users.
 - The Users & Permissions tables exist and `fromUsersPermissions` is not set.
+- Users & Permissions is still enabled, unless `fromUsersPermissions` is `'check'`.
+- `fromUsersPermissions` is removed after the migration while compatibility mode is off and the old data has not been [cleaned up](#cleaning-up), because Strapi would otherwise drop the old columns.
 
 ### Planning the migration window
 
@@ -247,14 +249,26 @@ To end the transition:
 
 1. Move front ends to the [End Users REST API](/cms/plugins/end-users/rest-api).
 2. Based on the _Legacy token use_ counts, set `compat.legacyJwt.until` to the date you want, for instance `'2027-01-31'`. Users & Permissions tokens are accepted until the end of that day, in UTC.
-3. When the counts show no more legacy token use, [clean up](#cleaning-up).
+3. When the counts show no more legacy token use, set `compat.usersPermissions` to `false` and deploy. The old data stays in the database.
+4. When you no longer need to roll back, [clean up](#cleaning-up).
 
 ## Cleaning up {#cleaning-up}
 
-1. Set `compat.usersPermissions` to `false`.
-2. Deploy the application.
+The old Users & Permissions data stays in the database until you ask for its removal. It includes password hashes and reset tokens, so do not keep it longer than needed: with compatibility mode disabled, each start logs a reminder while the data is still there.
 
-The first start with compatibility mode disabled removes the following:
+1. Set `compat.usersPermissions` to `false`.
+2. Set `migration.cleanup` to `true`:
+
+   ```ts title="/config/plugins.ts"
+   migration: {
+     fromUsersPermissions: true,
+     cleanup: true,
+   },
+   ```
+
+3. Deploy the application.
+
+`migration.cleanup` is `false` by default, and has no effect while compatibility mode is enabled. The next start removes the following:
 
 - The staging tables the migration carried over.
 - The columns Users & Permissions kept on the user.
@@ -268,7 +282,9 @@ After the cleanup, the migration cannot be rolled back. Restoring a backup is th
 
 ## Rolling back {#rolling-back}
 
-A migration can be rolled back until compatibility mode is disabled and the cleanup has run:
+A migration can be rolled back until the [cleanup](#cleaning-up) has run. Compatibility mode must be enabled: if you disabled it, set `compat.usersPermissions` back to `true` in the same deployment.
+
+To roll back:
 
 1. Set `migration.rollback` to `true` in the `/config/plugins` file and deploy. The rollback runs when the application starts, in one transaction, and then stops the start with the next steps.
 2. Revert the commit that switched the project to End Users, so Users & Permissions is loaded again.
@@ -279,6 +295,7 @@ A start that finds `migration.rollback` still set after a rollback is refused in
 The rollback restores what the migration moved in its current state, including users created after the migration and the spelling of each username. The following is not restored, and the log counts it:
 
 - Profile attributes added after the migration.
+- Passwords set while compatibility mode was disabled. The old password is not restored either: these users must reset their password.
 - Provider accounts beyond the first account of a user.
 - Roles beyond the first role of a user, since Users & Permissions gives a user one role.
 - Changes made to role permissions after the migration, because the permissions saved before the migration are restored.
