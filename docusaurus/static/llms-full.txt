@@ -41412,11 +41412,15 @@ The *Review Workflows* box only appears when viewing the _Draft_ tab of an entry
 
 ### Changing review stage {#change-review-stage}
 
-As content is created and revised among your team, you can change the review stage of the content. The available target stages in the dropdown depend on your role's permissions: you must have permission to move content from the current stage and permission to move content to the target stage.
+As content is created and revised among your team, you can change the review stage of the content. The drop-down list shows every other stage of the workflow: you must have permission to move content from the current stage and permission to move content to the target stage. Stages that none of your roles let you move the entry to are disabled and shown in grey. Moving an entry to a disabled stage is refused, as it would be if the stage were not listed.
+
+The names of the disabled stages are not shown as text under the drop-down list. A screen reader reads them as the description of the drop-down list, since a disabled option cannot be reached with the keyboard or with a screen reader.
 
 1. Access the edit view of your content-type.
 2. In the *Review Workflows* box on the right side of the interface, click on the _Review stage_ drop-down list.
 3. Choose the new review stage of your entry. It is automatically saved.
+
+If none of your roles let you move the entry out of its current stage, the drop-down list is disabled, with the hint "You do not have permission to change the review stage." under it. In the [Preview](/cms/features/preview) header, the same hint shows as a tooltip over the disabled drop-down list instead.
 
 ### Defining assignee {#change-assignee}
 
