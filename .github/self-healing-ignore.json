@@ -3439,6 +3439,16 @@
       "number": 29227,
       "reason": "Drafted: https://github.com/strapi/documentation/pull/3825",
       "added": "2026-12-23"
+    },
+    {
+      "number": 29318,
+      "reason": "Triage: dependency security update for docs site, no behavior change",
+      "added": "2026-12-25"
+    },
+    {
+      "number": 29303,
+      "reason": "Router: Internal bug fix to Document Service backend implementation. No changes to public API surface (methods, signatures, or types that users interact with). The fix enables a previously-failing scenario but doesn't require updates to user-facing API documentation.",
+      "added": "2026-12-25"
     }
   ]
 }
