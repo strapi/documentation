@@ -40,12 +40,11 @@ sources={{
 
 By default, subscriptions are displayed as cards and grouped by status into the following sections:
 
-- **In trial**: Trial subscriptions that have not yet converted to paid.
 - **Active**: Active subscriptions.
 - **Scheduled for cancellation**: Subscriptions scheduled to be canceled at the end of the current billing period.
 - **Canceled**: Fully canceled subscriptions.
 
-Each subscription card shows the plan name, product family, status, billing account name, price, billing period (monthly or yearly), renewal or trial end date, and subscription ID. Next to the subscription ID, Cloud subscriptions show the Cloud project name and Growth subscriptions show the CMS project ID linked to the license.
+Each subscription card shows the plan name, product family, status, billing account name, price, billing period (monthly or yearly), renewal date, and subscription ID. Next to the subscription ID, Cloud subscriptions show the Cloud project name and Growth subscriptions show the CMS project ID linked to the license.
 
 You can change how subscriptions are displayed with the following controls:
 
@@ -55,7 +54,7 @@ You can change how subscriptions are displayed with the following controls:
 
 ### Viewing and saving a CMS license key
 
-The **View license** action is available for active and in-trial Growth and Enterprise subscriptions.
+The **View license** action is available for active Growth and Enterprise subscriptions.
 
 To view and save a license key:
 
@@ -67,21 +66,6 @@ To view and save a license key:
 
 :::caution
 Treat the license key as a credential. Do not commit the license file or environment variable to source control.
-:::
-
-### Activating an in-trial Growth subscription
-
-Before you activate, make sure to add a payment method in the [Payment methods](#payment-methods) tab and complete your [Billing details](#billing-details) profile for the relevant billing account.
-
-To activate a subscription:
-
-1. Click **Activate subscription** in the *In trial* section.
-2. In the *Manage subscription* modal, set the desired number of users and choose if the plan should include the SSO add-on.
-3. Click **Continue** to review the charge summary.
-4. Click **Activate now** to confirm.
-
-:::note
-Growth subscriptions must include a minimum of 3 users. A user is one email address per project, whatever the environment: a person who accesses the development, staging, and production environments of the same project with the same email address counts as 1 user.
 :::
 
 ### Changing users and add-ons on a Growth subscription
@@ -99,6 +83,10 @@ When you add users or enable the SSO add-on, you are charged a prorated amount i
 When you remove users or disable the SSO add-on, the change takes effect at the next renewal. Your current number of users and add-ons stay active until then.
 
 If you add users and disable SSO in the same change, the user increase is charged immediately. SSO removal is still deferred to the next renewal.
+:::
+
+:::note
+Growth subscriptions must include a minimum of 3 users. A user is one email address per project, whatever the environment: a person who accesses the development, staging, and production environments of the same project with the same email address counts as 1 user.
 :::
 
 ### Canceling a Growth subscription
@@ -159,7 +147,7 @@ You cannot remove your default card. In cases where a secondary card is attached
 
 ## Billing details
 
-The *Billing details* tab lets you view and edit account billing information. Required fields in this section must be completed to activate a trial subscription.
+The *Billing details* tab lets you view and edit account billing information.
 
 If your email is linked to several billing accounts, select an account in the _Filter by billing account_ dropdown to display its billing details. Changes you save only apply to the selected account.
 
