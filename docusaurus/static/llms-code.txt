@@ -39286,6 +39286,88 @@ export default {
 ```
 
 
+## Adding a column to the entries table
+Description: cellFormatter receives the release action as GET /content-releases/:id/actions returns it.
+(Source: https://docs.strapi.io/cms/plugins-development/list-extensions#adding-a-column-to-the-entries-table)
+
+Language: JavaScript
+File path: my-plugin/admin/src/hooks/addFruitColumn.jsx
+
+```js
+// FruitCell is a component of your plugin
+import { FruitCell } from '../components/FruitCell';
+
+export const addFruitColumn = ({ displayedHeaders }) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => <FruitCell action={action} />,
+    },
+  ],
+});
+```
+
+---
+Language: JavaScript
+File path: my-plugin/admin/src/index.js
+
+```js
+import { addFruitColumn } from './hooks/addFruitColumn';
+
+export default {
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/hooks/addFruitColumn.tsx
+
+```ts
+import type { unstable_InjectReleaseDetailsColumnsArgs as InjectReleaseDetailsColumnsArgs } from '@strapi/content-releases/strapi-admin';
+
+// FruitCell is a component of your plugin
+import { FruitCell } from '../components/FruitCell';
+
+export const addFruitColumn = ({ displayedHeaders }: InjectReleaseDetailsColumnsArgs) => ({
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => <FruitCell action={action} />,
+    },
+  ],
+});
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.ts
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+
+import { addFruitColumn } from './hooks/addFruitColumn';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+
+
 
 # Admin main navigation extensions
 Source: https://docs.strapi.io/cms/plugins-development/main-nav-extensions
@@ -39611,6 +39693,66 @@ export default {
         ],
       })
     );
+  },
+};
+```
+
+
+## Adding item badges
+Description: A plugin shows a badge next to the name of each file and folder card in the grid view with app.getPlugin('upload').apis.unstable_addItemBadge({ pluginId, useBadge }), called from the plugin's register or bootstrap.
+(Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions#adding-item-badges)
+
+Language: JavaScript
+File path: my-plugin/admin/src/index.jsx
+
+```js
+export default {
+  bootstrap(app) {
+    app.getPlugin('upload').apis.unstable_addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon: <FolderIcon /> };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: my-plugin/admin/src/index.tsx
+
+```ts
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_AddMediaLibraryItemBadge as AddMediaLibraryItemBadge,
+  unstable_MediaLibraryItemBadgeProps as MediaLibraryItemBadgeProps,
+} from '@strapi/upload/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // `apis` is typed as `Record<string, unknown>`, so narrow the entry to its exported type
+    const addItemBadge = app.getPlugin('upload').apis
+      .unstable_addItemBadge as AddMediaLibraryItemBadge;
+
+    addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }: MediaLibraryItemBadgeProps) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon: <FolderIcon /> };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
   },
 };
 ```

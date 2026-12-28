@@ -32464,7 +32464,7 @@ In addition, the [integrations page](https://strapi.io/integrations) of the Stra
 
 - [Deploy Strapi on DigitalOcean App Platform](https://strapi.io/integrations/digital-ocean)
 
-- [Deploy Strapi on Heroku](https://strapi.io/integrations/heroku)
+- [Deploy Strapi on Heroku](https://community.strapi.io/integrations/heroku)
 
 <br/>
 
@@ -54849,7 +54849,7 @@ Source: https://docs.strapi.io/cms/plugins-development/list-extensions
 
 # Admin Panel API: Settings list columns and filters
 
-2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#extending-the-releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server.
+2 experimental [hooks](/cms/plugins-development/admin-hooks) let a plugin extend the API tokens, roles, users, and audit logs lists in _Settings_. 2 other experimental hooks work the same way on the [Releases list](#extending-the-releases-list). `unstable_inject-column-in-table` adds a column with a custom cell. `unstable_inject-in-filters` adds a filter: either one on a core field that joins the existing filters popover, or a plugin-defined dropdown that renders in the toolbar and that the plugin applies on the server. One more experimental hook works the same way on the [Release details page](#extending-the-release-details-page), adding a column to the entries table of a release.
 
 :::prerequisites
 Before diving deeper into the concepts on this page, please ensure you have:
@@ -54861,7 +54861,7 @@ Before diving deeper into the concepts on this page, please ensure you have:
 The hooks on this page are experimental, hence the `unstable_` prefix on their names and on the exported types. Their shape can change in a minor release.
 :::
 
-These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Releases list](#extending-the-releases-list).
+These hooks work like the Content Manager list view hooks, such as the `inject-column-in-table` hook described in [Admin hooks](/cms/plugins-development/admin-hooks#using-predefined-hooks). They apply to 4 Settings lists instead: _API tokens_, _Roles_, _Users_, and _Audit logs_. With no handler registered, these lists are unchanged. The Media Library page has its own pair of hooks, described in [Media Library extensions](/cms/plugins-development/media-library-extensions), and so does the Releases list, described in [Extending the Releases list](#extending-the-releases-list). The Release details page has its own column hook, described in [Extending the Release details page](#extending-the-release-details-page).
 
 ## Adding columns
 
@@ -55185,6 +55185,70 @@ The filter sits on the right of the filter bar, before Sort, and on a row of its
 The core filters leave the pending releases count and the status counts alone, but a query scope also narrows them. The license limit reads the pending releases count, so a scope that narrows it must keep that limit counting every pending release.
 :::
 
+## Extending the Release details page
+
+The Release details page (`@strapi/content-releases`) has one hook of the same kind as the [Releases list column hook](#adding-a-column). `@strapi/content-releases` creates it in its own `register`, whether or not the Releases feature is enabled, so `registerHook` never throws for this hook. Register a handler from the plugin's `bootstrap`, which runs after every plugin's `register`.
+
+`@strapi/content-releases/strapi-admin` exports the TypeScript type of this hook's argument: `unstable_InjectReleaseDetailsColumnsArgs`.
+
+### Adding a column to the entries table
+
+The `ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table` hook receives `{ displayedHeaders }` and returns it, with the same checks and warnings as the [Releases list column hook](#adding-a-column).
+
+The core headers, in order: `name`, `locale` (only on a project with the i18n plugin), `content-type`, `action`, and `status`. `name` stays first; other headers render after it, in the order the handler returns. A plugin must not name a header `locale`, even on a project without the i18n plugin: the core cell for `locale` always shows, so a plugin header with that name loses its cell. The row actions at the end of each row have no header, and a plugin cannot move them.
+
+`cellFormatter` receives the release action as `GET /content-releases/:id/actions` returns it. In a release that already ran, the action's `entry` is `null` when the entry was deleted after the release ran. A plugin that adds its own field to the actions, for example through a route middleware, reads that field from the action in `cellFormatter`.
+
+```jsx title="my-plugin/admin/src/hooks/addFruitColumn.jsx"
+// FruitCell is a component of your plugin
+
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => ,
+    },
+  ],
+});
+```
+
+```js title="my-plugin/admin/src/index.js"
+
+  bootstrap(app) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+```tsx title="my-plugin/admin/src/hooks/addFruitColumn.tsx"
+
+// FruitCell is a component of your plugin
+
+  displayedHeaders: [
+    ...displayedHeaders,
+    {
+      name: 'my-plugin.fruit',
+      label: { id: 'my-plugin.fruit', defaultMessage: 'Fruit' },
+      cellFormatter: (action) => ,
+    },
+  ],
+});
+```
+
+```ts title="my-plugin/admin/src/index.ts"
+
+  bootstrap(app: StrapiApp) {
+    app.registerHook(
+      'ContentReleases/pages/ReleaseDetails/unstable_inject-column-in-table',
+      addFruitColumn
+    );
+  },
+};
+```
+
 
 
 # Admin main navigation extensions
@@ -55412,7 +55476,7 @@ Source: https://docs.strapi.io/cms/plugins-development/media-library-extensions
 
 # Admin Panel API: Media Library extensions
 
-A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
+A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. An experimental API lets a plugin show a badge next to the name of each file and folder in the grid view. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
 
 :::prerequisites
 Before diving deeper into the concepts on this page, please ensure you have:
@@ -55552,6 +55616,75 @@ Core never applies a toolbar filter's value: `GET /upload/files` and `GET /uploa
 2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the `plugin::upload.file` or `plugin::upload.folder` model, the same as for the [Settings lists](/cms/plugins-development/list-extensions#applying-a-toolbar-filter-on-the-server).
 
 Name the filter's `name` with letters, digits, `_`, and `-` only, and avoid a name made only of digits: the page reads it back from the query string as an object key, and other characters break it.
+
+## Adding item badges
+
+A plugin shows a badge next to the name of each file and folder card in the grid view with `app.getPlugin('upload').apis.unstable_addItemBadge({ pluginId, useBadge })`, called from the plugin's `register` or `bootstrap`. The plugin only describes the badge, core draws it, so every badge looks and sits the same way.
+
+```jsx title="my-plugin/admin/src/index.jsx"
+
+  bootstrap(app) {
+    app.getPlugin('upload').apis.unstable_addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon:  };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
+  },
+};
+```
+```tsx title="my-plugin/admin/src/index.tsx"
+
+  unstable_AddMediaLibraryItemBadge as AddMediaLibraryItemBadge,
+  unstable_MediaLibraryItemBadgeProps as MediaLibraryItemBadgeProps,
+} from '@strapi/upload/strapi-admin';
+
+  bootstrap(app: StrapiApp) {
+    // `apis` is typed as `Record<string, unknown>`, so narrow the entry to its exported type
+    const addItemBadge = app.getPlugin('upload').apis
+      .unstable_addItemBadge as AddMediaLibraryItemBadge;
+
+    addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }: MediaLibraryItemBadgeProps) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon:  };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
+  },
+};
+```
+
+- `useBadge` receives `{ kind: 'file', item }` or `{ kind: 'folder', item }`. `item` is the file or folder already in the list, so a badge sends no request of its own.
+- `useBadge` runs as a hook, the same way a [document action](/cms/plugins-development/content-manager-apis#adddocumentaction) component does: it can call other hooks, and core renders each registration in its own component.
+- `useBadge` returns a description, or `null` for no badge, which leaves no gap. Any other value, such as `undefined` or `false`, is invalid. A description has either a `text` or an `icon`, never both:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `label` | `string` | Tooltip and accessible name of the badge, already translated. Required, and cannot be empty or only spaces. |
+| `text` | `string` | 1 or 2 visible characters, drawn in white on `color`. An emoji counts as one character. |
+| `color` | `string` | Background of `text`, as a CSS color, for example `#b72b1a`. Design system color names, `var()`, `env()`, and keywords such as `inherit` are invalid. Keep a contrast of at least 4.5:1 with the white text. |
+| `icon` | `React.ReactElement` | Icon drawn on a neutral background instead of `text` and `color`, for example ``. It must be decorative, not focusable or interactive: the badge itself is not a tab stop. |
+
+- Core checks every description. An invalid one shows no badge, and core logs a single console warning per plugin, with its `pluginId`.
+- Core owns the badge's size (a 22px circle), alignment, and spacing, which are the same on asset and folder cards. The badge renders after the name and the [read-only lock](#marking-files-and-folders-as-read-only). Badges only show in the grid view, on the Media Library page and in the Content Manager's [asset picker](/cms/features/content-manager#asset-picker).
+- Badges from several plugins render in the order they were registered. Calling `unstable_addItemBadge` again with the same `pluginId` replaces its earlier badge. The call returns a function that removes the badge. Register badges from `register` or `bootstrap`: the list reads them when it renders, so a badge added or removed later only shows at the next render.
+- `@strapi/upload/strapi-admin` exports the types for this API: `unstable_MediaLibraryItemBadgeProps` for `useBadge`'s argument, `unstable_MediaLibraryItemBadgeDescription` for its return value, and `unstable_AddMediaLibraryItemBadge` for the function itself.
+
+:::caution
+`unstable_addItemBadge` and its types are experimental, hence the `unstable_` prefix on their names. Their shape can change in a minor release. The registration has no runtime check on `pluginId` or `useBadge`: only the types constrain them.
+:::
 
 ## Marking files and folders as read-only
 
