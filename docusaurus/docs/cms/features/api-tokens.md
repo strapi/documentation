@@ -170,11 +170,12 @@ Read-only API tokens can only access the `find` and `findOne` actions. This incl
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
 
+With the [Spaces plugin](/cms/plugins/spaces), an API token works in one space or in the whole project:
 
-With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space token or a Project-wide token. In the Control center, choose the kind of token in the _Spaces_ section of the token form:
+- A _Space token_ is bound to one space. A Space token reads the content of that space and the central content, and only writes the content of that space.
+- A _Project-wide token_ is not bound to a space. A Project-wide token reads and writes the content of every space and the central content.
 
-- _Space token_: works in one space, chosen in the _Space_ field, and reads central content.
-- _Project-wide token_: works in every space and in central content.
+When you create a token from the Control center, choose the scope of the token in the _Spaces_ section of the form. The scope cannot be changed later. When you create a token from inside a space, the token is always a Space token for that space.
 
 <ThemedImage
   alt="Spaces section of the API token form"
@@ -184,11 +185,11 @@ With the [Spaces plugin](/cms/plugins/spaces), each API token is either a Space 
   }}
 />
 
-Token names are unique across the project: a space cannot use the name of a token of another space, so do not put private information in token names. The space of a token cannot change after the token is created. A token created from a space is always a Space token of that space, and a space only lists its own tokens. Tokens that existed before the plugin was installed are Project-wide tokens.
+Token names are unique across the project, including across spaces. A space only lists the tokens of that space. Tokens that already exist become Project-wide tokens when the plugin is first installed.
 
-In a space, the token form has no _Spaces_ section. For a _Custom_ token, the permissions leave out the per-space content-types that are not available in the space.
+The permissions of a _Custom_ token list every content-type, whatever the scope of the token. A Space token can still only reach the content available in its space, even when the permissions include a content-type that is not available in that space.
 
-In the Control center, the list of API tokens has a _Space_ column that shows the space of each token, or _Project-wide_. Use the space filter, which shows _All spaces_ by default, to only list the _Project-wide_ tokens or the tokens of one space:
+In the Control center, the list of API tokens has a _Space_ column that shows the space of each token, or _Project-wide_, and a filter on the space:
 
 <ThemedImage
   alt="API tokens list with the Space column"
@@ -198,9 +199,7 @@ In the Control center, the list of API tokens has a _Space_ column that shows th
   }}
 />
 
-Websites usually read their content with a Space token, so that their API calls only return the content of their space and the central content. Integrations that aggregate the content of several spaces use a Project-wide token. The [API Tokens](/cms/features/api-tokens#working-with-spaces) page shows where to choose the kind of a token. The [Content API](/cms/plugins/spaces/content-api) page describes how each token reads and writes content.
-
-The Spaces and the Content API page describes how each kind of token reads and writes content. Click on the following card to read more details:
+A website usually reads with a Space token, to only get the content of its space and the central content. An integration that aggregates the content of several spaces should use a Project-wide token instead. The Spaces and the Content API page explains how each kind of token reads and writes content:
 
 <CustomDocCardsWrapper>
 <CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
