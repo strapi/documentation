@@ -44910,12 +44910,12 @@ Language: TypeScript
 File path: ./tests/app.test.ts
 
 ```ts
-import type { Strapi } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
 
 const { setupStrapi, cleanupStrapi } = require('./strapi');
 
 declare global {
-  var strapi: Strapi;
+  var strapi: Core.Strapi;
 }
 
 beforeAll(async () => {

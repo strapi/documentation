@@ -62350,7 +62350,7 @@ The harness patches both the directory scan and the per-file loader so `.ts`, `.
 const { setupStrapi, cleanupStrapi } = require('./strapi');
 
 declare global {
-  var strapi: Strapi;
+  var strapi: Core.Strapi;
 }
 
 beforeAll(async () => {
