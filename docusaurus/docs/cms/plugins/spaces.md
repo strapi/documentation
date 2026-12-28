@@ -88,7 +88,7 @@ Installing the plugin changes nothing for the existing project until you declare
 - Every existing API token becomes a [Project-wide token](/cms/features/api-tokens#working-with-spaces), and keeps reading all content.
 
 :::caution
-The first start with the plugin rebuilds the unique indexes of your content types, so that a unique value can exist once in each space. If your project sets `database.settings.forceMigration` to `false`, turn it on for that first start, otherwise Strapi does not start.
+The first start with the plugin rebuilds the unique indexes declared in the `indexes` of your content types, so that a unique value can exist once in each space. If your project has such indexes and sets `database.settings.forceMigration` to `false`, turn the setting on for that first start, otherwise Strapi does not start.
 :::
 
 ### License and number of spaces
@@ -354,6 +354,7 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Internationalization](/cms/features/internationalization#working-with-spaces) | Locales are project-wide: every space has every locale, and all the locales of an entry belong to the same space. |
 | [MCP server](/cms/features/strapi-mcp-server#working-with-spaces) | The MCP server uses admin tokens, so MCP requests run in the Control center and reach every space. Entries of per-space collection types cannot be created through the MCP server yet. |
 | [Media Library](/cms/features/media-library#working-with-spaces) | Each file and folder is central or belongs to one space, and nested items inherit the space of the parent folder. Public file URLs are not isolated. |
+| [Preview](/cms/features/preview#working-with-spaces) | The Preview handler receives the current space and the space of the entry, to open the website of the right space. |
 | [Releases](/cms/features/releases#working-with-spaces) | A release belongs to one space, or is project-wide and holds the entries of every space. |
 | [Review Workflows](/cms/features/review-workflows#working-with-spaces) | Workflows apply to every space, and stage changes use the roles that the user holds in the current place. |
 | [Role-Based Access Control (RBAC)](/cms/features/rbac#working-with-spaces) | A role is made available in one or more places, and a user holds roles in each place. |
