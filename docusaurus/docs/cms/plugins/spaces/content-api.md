@@ -133,7 +133,7 @@ The Public and Authenticated roles of the [Users & Permissions feature](/cms/fea
 An end user who signs up on the website of one space gets the rights of the Authenticated role in every space. Do not give the Authenticated role access to content that must stay private to one website. Read that content on your server with a Space token instead.
 :::
 
-A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change them: a change could open every space. Send sign-up, login, and password reset requests with no token, and use a Project-wide token for the other writes.
+A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change any of these: a change could open every space. Send sign-up, login, and password reset requests with no token, or with a Project-wide token, and use a Project-wide token for the other writes.
 
 ## Handling errors
 

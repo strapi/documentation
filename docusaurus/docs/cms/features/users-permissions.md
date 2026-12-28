@@ -666,7 +666,7 @@ create: async ctx => {
 With the [Spaces plugin](/cms/plugins/spaces), end users, the Public role, and the Authenticated role belong to the whole project. A public request or a request from a logged-in end user reads every space, or one space with the `space` parameter (see [Spaces and the Content API](/cms/plugins/spaces/content-api#public-and-authenticated-requests)).
 
 :::caution
-An end user who signs up on the website of one space gets the rights of the Authenticated role in every space. Read content that must stay private to one website on your server, with a Space token.
+An end user who signs up on the website of one space gets the rights of the Authenticated role in every space. Read content that must stay private to one website on your server with a Space token.
 :::
 
-A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change them. Send sign-up, login, and password reset requests with no token.
+A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change any of these. Send sign-up, login, and password reset requests with no token, or with a Project-wide token.
