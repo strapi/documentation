@@ -91,7 +91,16 @@ Each entry in a REST or GraphQL response has a read-only `strapiSpace` key: the 
 }
 ```
 
-<!-- TODO: capture this response from a running app, and check where `strapiSpace` sits in the GraphQL schema. -->
+In GraphQL, query `strapiSpace` like any other field of the content type:
+
+```graphql
+{
+  articles {
+    title
+    strapiSpace
+  }
+}
+```
 
 `strapiSpace` cannot be filtered, sorted, populated, or written: these answer 400. To read one space, use the `space` parameter.
 
@@ -107,7 +116,7 @@ A create runs in the space of the request, and every other write runs in the spa
 
 - A Space token creates in its space. Creating an entry of a per-space type that is not available in that space answers 403.
 - A Project-wide token, a public request, or an end user creates an entry of a per-space type only with the `space` parameter. Without it, the request answers 400.
-- Central entries are created without the `space` parameter.
+- Central entries do not need the `space` parameter. A Space token cannot create central entries: the request answers 403.
 
 ```graphql
 POST /api/articles?space=france
@@ -119,7 +128,7 @@ An update, a publish, or a delete needs no `space` parameter: it runs in the spa
 
 A Space token cannot change a central entry; this will return a 403 error. An entry of another space answers 404, as if it did not exist, so that a token cannot tell whether an entry exists in another space.
 
-On GraphQL, the same refusals come back in the `errors` list of a response with HTTP status 200, as other GraphQL errors do.
+On GraphQL, the same refusals come back in the `errors` list of a response with HTTP status 200, as other GraphQL errors do. An update of an entry that the request cannot read returns `null` instead of an error.
 
 ### Linking entries
 
@@ -133,11 +142,11 @@ The Public and Authenticated roles of the [Users & Permissions feature](/cms/fea
 An end user who signs up on the website of one space gets the rights of the Authenticated role in every space. Do not give the Authenticated role access to content that must stay private to one website. Read that content on your server with a Space token instead.
 :::
 
-A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change any of these: a change could open every space. Send sign-up, login, and password reset requests with no token, or with a Project-wide token, and use a Project-wide token for the other writes.
+A Space token can read the roles, permissions, and end users of Users & Permissions, but cannot change any of these: a change could open every space. Send sign-up, login, and password reset requests with no token, or with a Project-wide token, and use a Project-wide token for the other writes. The same rule applies to review workflows and their stages.
 
 ## Handling errors
 
-The error code is in `error.details.code` of the response.
+The error code is in `error.details.code` of the response. Some links to entries that the space cannot reach are refused with a 400 error that has no Spaces code: Strapi answers as if the linked entry did not exist.
 
 | Error code | Status | Request |
 |---|---|---|
@@ -149,4 +158,4 @@ The error code is in `error.details.code` of the response.
 | `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` | 400 | A create of a per-space entry with no space |
 | `SPACES_TYPE_NOT_IN_SPACE` | 403 | A create of a per-space type in a space it is not available in |
 | `SPACES_RELATION_NOT_FOUND` | 400 | A write that links an entry the space cannot reach |
-| `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` | 403 | A Space token writes Users & Permissions roles, permissions, or end users |
+| `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` | 403 | A Space token writes Users & Permissions roles, permissions, or end users, or review workflows and their stages |
