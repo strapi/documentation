@@ -1,6 +1,6 @@
 ---
 title: Admin form extensions
-description: Add fields to the role, user, content API token, release, and Media Library folder forms using the formFields.unstable_register() API.
+description: Add fields to the role, user, content API token, release, and Media Library folder and file forms using the formFields.unstable_register() API.
 sidebar_label: Form extensions (admin panel)
 pagination_prev: cms/plugins-development/list-extensions
 pagination_next: cms/plugins-development/admin-localization
@@ -18,13 +18,13 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-`app.formFields.unstable_register()` lets a plugin add fields to the role, user, content API token, release, and Media Library folder forms. Each plugin field renders on a separate row and sends the field value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves the field value. On user forms only, a plugin field can also replace the built-in roles field.
+`app.formFields.unstable_register()` lets a plugin add fields to the role, user, content API token, release, Media Library folder, and Media Library file forms. Each plugin field renders on a separate row and sends the field value to the server under `plugins.<pluginId>`, where the plugin's server part checks and saves the field value. On user forms only, a plugin field can also replace the built-in roles field.
 
 </Tldr>
 
 <Prerequisite />
 
-A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), and Media Library folders (new folder, rename; see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
+A plugin can add fields to the following admin forms: roles (create, duplicate, edit), users (invite, edit), content API tokens (create, edit; admin tokens are left out), releases (create, edit, create from skipped entries; see [Release forms](#adding-fields-to-release-forms)), Media Library folders (new folder, rename; see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)), and Media Library files (the asset details drawer; see [Media Library file forms](#adding-fields-to-media-library-file-forms)). Without a plugin, the forms and the requests that the forms send are unchanged.
 
 This page covers the admin part. The server refuses values that no plugin declared, so the plugin also needs a server part, described in [Server API: Form extensions](/cms/plugins-development/server-form-extensions). The [form fields guide](/cms/plugins-development/guides/add-fields-to-admin-forms) puts both parts together.
 
@@ -36,7 +36,7 @@ The form fields API and the types of the API are unstable: the API and the types
 
 <UnstableBadge />
 
-A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), or `upload-folder` (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
+A plugin registers plugin fields with `app.formFields.unstable_register(form, fields)`, like `app.widgets.register()`. `form` is `role`, `user`, `content-api-token`, `release` (see [Release forms](#adding-fields-to-release-forms)), `upload-folder` (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)), or `upload-file` (see [Media Library file forms](#adding-fields-to-media-library-file-forms)), and `fields` is a list, or a reducer that receives the fields already registered and returns the new list:
 
 <Tabs groupId="js-ts">
 <TabItem value="js" label="JavaScript" default>
@@ -83,18 +83,18 @@ export default {
 
 Types `unstable_FormFieldsArgs`, `unstable_FormFieldsForm`, and `unstable_FormFieldsProps` can be imported from `@strapi/admin/strapi-admin`.
 
-Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). `Component` receives the following props:
+Registering the same plugin id twice on a form throws. On the role, user, and content API token forms, `Component` renders on a separate row at the end of the role Details card, the content API token Details card, and the user roles card. On the `release` form, `Component` renders in a section of its own below the release mode in the release drawers (see [Release forms](#adding-fields-to-release-forms)). On the `upload-folder` form, `Component` renders below the folder name, in the New folder and Rename folder dialogs (see [Media Library folder forms](#adding-fields-to-media-library-folder-forms)). On the `upload-file` form, `Component` renders below "Alternative text", in the asset details drawer of the [Media Library](/cms/features/media-library) (see [Media Library file forms](#adding-fields-to-media-library-file-forms)). `Component` receives the following props:
 
 | Prop | Description |
 |------|--------------|
 | `value` | The plugin's value, sent to the server as `plugins.<pluginId>`. `value` is `undefined` until the component changes the value, including on edit: Strapi never sends plugin values back, so the component loads the saved values, for example from `entityId`. |
 | `onChange` | Sets the plugin's value. `onChange` only changes `plugins.<pluginId>`, so 2 plugins on the same form keep the values of both plugins. `onChange` stays the same function while the field is on screen, so `onChange` can be listed in an effect's dependencies. |
-| `disabled` | `true` when the form cannot be edited, for example without the update permission or on a [read-only role](/cms/plugins-development/server-form-extensions#making-roles-read-only). Always `false` on release forms: the release drawers only open for users who can save. On the `upload-folder` form, `disabled` is `true` while the create or rename request runs. |
+| `disabled` | `true` when the form cannot be edited, for example without the update permission or on a [read-only role](/cms/plugins-development/server-form-extensions#making-roles-read-only). Always `false` on release forms: the release drawers only open for users who can save. On the `upload-folder` form, `disabled` is `true` while the create or rename request runs. On the `upload-file` form, `disabled` is `true` without the update permission, for a read-only file, and while the update request runs. |
 | `entityId` | The edited entity, `undefined` when the form creates an entity. `entityId` is also `undefined` on role duplicate and on both release creates: plugin values start empty. |
 | `copyOf` | The entity a create starts from, for example the source release when creating a release from skipped entries. `undefined` on every other form and on every other action. |
 | `error` | The server error at `plugins.<pluginId>`, a string or an object of errors by path (see [Showing server errors](#showing-server-errors)). |
 | `replacedFields` | The built-in fields the plugin replaces (see [Replacing a built-in field](#replacing-a-built-in-field)). Empty for a plugin that replaces none. |
-| `parentFolderId` | `upload-folder` form only: the parent folder of the new folder, or of the renamed folder, `null` for Home. |
+| `parentFolderId` | `upload-folder` and `upload-file` forms only: the folder that holds the entity, `null` for Home. For `upload-folder`, the parent of the new or renamed folder. For `upload-file`, the folder picked in Location, which follows the select before save. |
 
 Load saved values in the component, not through `onChange`: calling `onChange` marks the form as changed.
 
@@ -170,6 +170,19 @@ The `upload-folder` form is the New folder and Rename folder dialogs of the [Med
 - Closing the dialog asks for confirmation once the folder name or a plugin value has changed. A component that calls `onChange` to set a default value as soon as it mounts therefore always triggers this confirmation. To show a default value without marking the dialog as changed, show the default in the UI and leave `value` itself `undefined` until the admin user interacts with the field.
 - A server error at `plugins.<pluginId>` shows on the plugin's field, as described in [Showing server errors](#showing-server-errors). A plugin without a field in this dialog has no field to show the error on: its error shows under the folder name instead, until the folder name or a plugin value changes.
 
+### Adding fields to Media Library file forms
+
+The `upload-file` form is the asset details drawer of the [Media Library](/cms/features/media-library), which also opens from a media field in the Content Manager. Registering fields on `upload-file` works like the other forms, with a few differences specific to this drawer:
+
+- `entityId` is the edited file.
+- `Component` renders below "Alternative text".
+- `parentFolderId` is the folder picked in Location, `null` for Home. It follows the select before save, so a plugin field can show a value that the file takes from its folder.
+- `disabled` is `true` without the update permission, for a read-only file, and while the update request runs.
+- The save button turns on once a plugin value changes, including with no other change, and closing the drawer asks for confirmation, as for the other fields. A component that calls `onChange` to set a default value as soon as it mounts therefore always triggers this confirmation. To show a default value without marking the drawer as changed, show the default in the UI and leave `value` itself `undefined` until the admin user interacts with the field.
+- After every save, including one that sent no plugin value, `value` goes back to `undefined` and the field remounts, so the component loads the saved values again.
+- A server error at `plugins.<pluginId>` shows on the plugin's field, as described in [Showing server errors](#showing-server-errors). A plugin without a field in the drawer has no field to show the error on: its error shows in the drawer's error message instead.
+- The drawer sends `plugins` to the server only once a plugin has set a value.
+
 ## Replacing a built-in field
 
 <UnstableBadge />
@@ -232,3 +245,4 @@ The plugin's server part refuses a value by throwing a validation error (see [Se
 - On role and content API token forms, a refused save shows the validation errors on the fields only, without a notification.
 - On user forms, a refused save shows the validation errors on the fields and in an error notification.
 - On the `upload-folder` form, a refused save shows the validation errors on the fields only, without a notification, as described in [Media Library folder forms](#adding-fields-to-media-library-folder-forms).
+- On the `upload-file` form, a refused save shows the validation errors on the plugin's field only, without a notification. A plugin without a field in the drawer has its error shown in the drawer's error message instead, as described in [Media Library file forms](#adding-fields-to-media-library-file-forms).
