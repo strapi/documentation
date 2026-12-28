@@ -95,7 +95,7 @@ A component has no spaces options: its data belongs to the entry that holds it.
 
 In a per-space content type, a unique field is unique within each space: for instance, the `france` and `spain` spaces can each hold an article with the slug `contact`. Strapi checks unique values when an entry is published, against the published entries of its space.
 
-Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding these indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
+Spaces also adds the space as the first column of each unique index declared in the `indexes` of an `api::` content type. Rebuilding existing indexes needs `database.settings.forceMigration` on, for the first start after the install and for the first start without the plugin.
 
 ## Startup behavior
 
@@ -110,11 +110,12 @@ Strapi does not start when:
 - a space file is not valid JSON, misses `slug` or `name`, or holds an invalid or reserved slug,
 - the `slug` of a file does not match its file name,
 - a content type lists in `availableIn` a slug with no space file, also on a central type,
-- a per-space type has no `availableIn`, or a value that is neither `"*"` nor a list of slugs,
+- a per-space type has no `availableIn`, an empty list, or a value that is neither `"*"` nor a list of slugs,
 - a per-space single type lists `"*"`, no space, or more than one space,
 - `mode` has an unknown value, or a non-`api::` content type sets `"mode": "per-space"`,
 - a type has no `mode` but some of its entries are in a space,
-- the database has spaces but the project has no `/src/spaces` folder.
+- the database has spaces but the project has no `/src/spaces` folder,
+- a file of `/src/spaces` is missing from the build: build the project again.
 
 A project with more space files than its license allows still starts, but creating is disabled in the whole project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
 
@@ -171,7 +172,7 @@ A single type that goes from one space back to central loses its space at the ne
 Removing a space from the `availableIn` list of a per-space collection type deletes the entries of the type in that space, at the next start, in every environment:
 
 ```
-Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
+[spaces] Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
 ```
 
 The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder warns you about the deletion, and applies the removal when you click **Finish** and save.
@@ -181,7 +182,7 @@ The entries are hidden as soon as the new schema starts, and the deletion runs i
 To delete a space, remove its file from `/src/spaces`, or delete the space from *Settings > Spaces* in the admin panel while in development mode (see [deleting a space](/cms/plugins/spaces#deleting-a-space)). The next start takes the space out of the list of spaces and logs:
 
 ```
-Deleting space spain: its file is gone
+[spaces] Deleting space spain: its file is gone
 ```
 
 Strapi then deletes the space in the background, while the application serves requests, in this order:
