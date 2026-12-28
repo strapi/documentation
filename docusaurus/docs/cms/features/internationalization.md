@@ -221,4 +221,6 @@ On the back-end server of Strapi, the Document Service API can also be used to i
 
 With the [Spaces plugin](/cms/plugins/spaces), locales are project-wide: every space has every locale of the project, and the locales are managed from the Control center. All the locales of an entry belong to the same space.
 
-In a per-space content-type, a unique field is unique within each space and each locale. To limit a team to some locales, use the locale permissions of its roles.
+In a per-space content-type, a unique field is unique within each space and each locale.
+
+To limit a team to some locales, use the locale permissions of its roles.

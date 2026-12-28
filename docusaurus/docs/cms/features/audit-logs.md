@@ -284,4 +284,8 @@ By default, exports are limited to 1,000,000 rows. To change this limit, set the
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), audit logs are read from the Control center only. Actions that Strapi applies at start, such as the deletion of a space or of the entries of a space, run outside any request and are not recorded in the audit logs.
+With the [Spaces plugin](/cms/plugins/spaces), audit logs are read from the Control center only. Like other actions that run at start, the deletion of a space or of the entries of a space is not recorded in the audit logs.
+
+:::note
+Audit logs do not record the space where an action happened yet.
+:::

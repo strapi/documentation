@@ -204,7 +204,7 @@ sources={{
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), the admin panel works in one place at a time: a space, or the Control center that manages every space. The space switcher at the bottom of the main navigation shows the current place, and lets users who hold roles in several places move to another one. For a user who holds roles in one space only, the space switcher shows that space and does not open.
+With the [Spaces plugin](/cms/plugins/spaces), the admin panel shows one place at a time: a space, or the Control center. The space switcher at the bottom of the main navigation shows the current place, and lets users who hold roles in several places move to another one. For a user who holds roles in one space only, the space switcher shows that space and does not open.
 
 <ThemedImage
   alt="Space switcher"
@@ -214,8 +214,6 @@ With the [Spaces plugin](/cms/plugins/spaces), the admin panel works in one plac
   }}
 />
 
-Each browser tab keeps its own place, so you can work in 2 spaces at once in 2 tabs. To open a tab directly in a space, add `?space=<slug>` to any admin panel URL, for example `/admin/content-manager?space=france`.
-
 In a space, the main navigation and the settings only show what the space can use. Project-wide settings, such as the Content-type Builder, webhooks, or transfer tokens, are managed from the Control center.
 
-<!-- TODO: check the final position and look of the space switcher before release. -->
+<!-- TODO: update the space switcher screenshots, the Control center now has a building icon. -->

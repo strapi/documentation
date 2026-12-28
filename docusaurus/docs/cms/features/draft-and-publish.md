@@ -226,9 +226,9 @@ On the back-end server of Strapi, the Document Service API can also query and ma
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), an entry has one publication status, whatever space reads it: publishing a central entry publishes it for every space. A space can only publish the entries that belong to it.
+With the [Spaces plugin](/cms/plugins/spaces), an entry has one publication status, whatever space reads the entry: publishing a central entry publishes the entry for every space.
 
-Unique values are checked on publish within the space of the entry, so 2 spaces can each publish an entry with the same unique value.
+When a field is set to unique, Strapi checks the field value on publish within the space of the entry, so 2 spaces can each publish an entry with the same unique value.
 
 In the Control center, the bulk publish window of a per-space content-type shows the space of each selected entry.
 
