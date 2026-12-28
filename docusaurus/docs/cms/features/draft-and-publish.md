@@ -113,7 +113,7 @@ After a draft is published:
 - The status, below the document's title, will switch to "Published".
 
 :::caution
-Before publishing a draft, make sure it doesn't have relations with other non-published content, otherwise some of the content may not be available through the API.
+Before publishing a draft, make sure the draft doesn't have relations with other non-published content, otherwise some of the content may not be available through the API. If the draft is published anyway, publish the related entries, then republish the entry to include those relations.
 :::
 
 When a document has both a draft and a published version available, the published version can be found in the _Published_ tab. If the document has only a draft version, you can not click on the _Published_ tab.
