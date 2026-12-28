@@ -335,39 +335,23 @@ With the [Spaces plugin](/cms/plugins/spaces), a role is created once for the pr
 
 Role names are unique across the project: a space cannot create a role with the name of a role of another space.
 
-Inviting an email that already has an account adds the new roles to that account, instead of refusing the email. This works from the Control center and from a space, and requires the permissions to create and to update users.
+Inviting an email that already has an account adds the new roles to that account. This works from the Control center and from a space, and requires the permissions to create and to update users.
 
-A user who no longer holds any role in any place is deleted, as Strapi never keeps a user without a role.
+A user who no longer holds any role in any place is deleted, for example when a space is deleted. Strapi never keeps a user without a role.
 
 #### Roles and users in the Control center
 
-In the Control center, the *Roles* interface has an _Available in_ column that lists the places of each role, and shows _All spaces_ for Super Admin. Use the place filter, which shows _All places_ by default, to only list the roles available in the Control center or in one space. Super Admin is listed whatever the place.
+In the Control center, the *Roles* and *Users* interfaces have a _Spaces_ column and a filter on the place. The _Spaces_ column lists the places where each role is available, or where each user holds a role, and shows _Project-wide_ for Super Admin and for super admins.
+
+<!-- TODO: update the screenshots of both lists, Super Admin now shows Project-wide. -->
 
 <ThemedImage
-  alt="Roles list with the Available in column"
+  alt="Roles list with the Spaces column"
   sources={{
     light: '/img/assets/spaces/rbac-roles-list.png',
     dark: '/img/assets/spaces/rbac-roles-list_DARK.png',
   }}
 />
-
-In the role form, the _Available in_ field sets the places of the role:
-
-- A new role starts in the Control center.
-- A role needs at least one place, so the last place of the field is locked.
-- For Super Admin, the field shows _All spaces_ and cannot be changed.
-
-If you remove the Control center from the only role that gives you access to the Control center, the field displays a warning: "No other role of yours is available in the Control center. Once you save, you lose access to the Control center."
-
-<ThemedImage
-  alt="Available in field of the role form"
-  sources={{
-    light: '/img/assets/spaces/rbac-role-available-in.png',
-    dark: '/img/assets/spaces/rbac-role-available-in_DARK.png',
-  }}
-/>
-
-The *Users* interface has a _Spaces_ column that lists the places where each user holds a role, and shows _All spaces_ for super admins. Use the place filter, which shows _All places_ by default, to only list the users who hold a role in the Control center or in one space. Super admins are listed whatever the place.
 
 <ThemedImage
   alt="Users list with the Spaces column"
@@ -377,13 +361,21 @@ The *Users* interface has a _Spaces_ column that lists the places where each use
   }}
 />
 
+In the role form, the _Available in_ field sets the places of the role. For Super Admin, the field shows _Project-wide_ and cannot be changed.
+
+<ThemedImage
+  alt="Available in field of the role form"
+  sources={{
+    light: '/img/assets/spaces/rbac-role-available-in.png',
+    dark: '/img/assets/spaces/rbac-role-available-in_DARK.png',
+  }}
+/>
+
 In the invite and edit forms of a user, the roles field is replaced by:
 
 - a _Super Admin_ checkbox,
 - one row per role: select a role, then the places where the user holds the role. A row only offers the places where the role is available.
 - an **Add a role** button, to add a row. To remove a row, click on the delete button <Icon name="trash" /> of the row.
-
-If you edit your own account and keep no role in the Control center, the form displays a warning: "You keep no role in the Control center, so you will lose access to it after saving."
 
 <ThemedImage
   alt="Roles of a user in the invite form"
@@ -401,7 +393,7 @@ In a space:
 - The *Roles* interface lists the roles available in the space, and Super Admin. The number of users of each role, except Super Admin, only counts the users who hold the role in the space.
 - A role that is also available in another place opens read-only, as *View a role*, with the notice "This role is also available outside [space name]. You can change it only from the Control center."
 - The *Users* interface lists the users who hold a role in the space, and super admins. Each user only shows the roles held in the space.
-- The invite and edit forms have a single _User's roles_ field, which lists the roles available in the space. Saving keeps the roles that the user holds in other places.
+- The invite and edit forms have a single _User's roles_ field, which lists the roles available in the space. Modifying the roles of a user in a space keeps the roles that the user holds in other places.
 - Deleting a user only removes the roles of the user in the space.
 - The permissions of the Settings tab that a space cannot use are refused, even for a Super Admin.
 
@@ -413,7 +405,4 @@ In a space:
   }}
 />
 
-Only the Control center can change a super admin, or the first name, last name, email, username, password, or active status of a user who also holds a role in another place. From a space, Strapi refuses these changes with one of the following messages:
-
-- "Only the Control center changes a super admin."
-- "This user also holds a role outside this space. Only the Control center changes their account."
+Only the Control center can change a super admin, or the first name, last name, email, username, password, or active status of a user who also holds a role in another place.
