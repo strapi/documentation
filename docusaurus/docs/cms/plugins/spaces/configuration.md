@@ -57,7 +57,7 @@ Each `/src/spaces/[space-name].json` configuration file can include the followin
 
 <!-- TODO: document turning plugins off in a space once available. -->
 
-A slug uses lowercase letters and digits, with single hyphens between groups, such as `emea` or `north-america`. The following slugs are reserved and cannot name a space: `control`, `*`, `all`, `none`, `new`, `admin`, `api`, `project-wide`.
+A slug uses lowercase letters and digits, with single hyphens between groups, such as `emea` or `north-america`. The following slugs are reserved and cannot name a space: `control`, `*`, `all`, `none`, `new`, `admin`, `api`, `project-wide`, `control-center`, `central`, `unassigned`.
 
 Strapi ignores unknown properties, dotfiles, and files that do not end in `.json`. A subfolder in `/src/spaces`, or an extension in another letter case such as `spain.JSON`, stops the start.
 
@@ -83,7 +83,7 @@ The `spaces` object can accept the following properties:
 
 | Property | Type | Description | Required |
 |---|---|---|---|
-| `mode` | String | `"per-space"` or `"central"`. A type with no `mode` is central. | No |
+| `mode` | String | `"per-space"` or `"central"`. A type with no `mode` is central. A single type that belongs to one space uses `"per-space"`. | No |
 | `availableIn` | String or array of strings | The spaces that hold entries of the type: `"*"` for every space, including spaces added later, or a list of slugs. A per-space single type lists exactly one space. Ignored on a central type, with a warning. | For per-space types |
 | `moveEntriesTo` | String | Per-space collection types only. The space that receives, at each start, the entries of the type that have no space. Must be listed in `availableIn`, or `availableIn` must be `"*"`. | No |
 
@@ -116,7 +116,7 @@ Strapi does not start when:
 - a type has no `mode` but some of its entries are in a space,
 - the database has spaces but the project has no `/src/spaces` folder.
 
-A project with more space files than its license allows still starts, but creating is turned off in the whole project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
+A project with more space files than its license allows still starts, but creating is disabled in the whole project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
 
 An invalid space file also makes `strapi report` and `strapi ts:generate-types` exit with code 1.
 
@@ -130,31 +130,41 @@ At each start, Strapi makes the existing entries of each content type fit its sp
 
 #### From central to per-space
 
-A central collection type that becomes per-space keeps its existing entries with no space. Entries with no space are *unassigned*: no space and no API token can read them, and only the Control center lists them.
+When a central collection type becomes per-space, choose the space that receives the existing entries:
 
-To give them a space, set `moveEntriesTo`. Each start then moves the entries with no space to that space, in every locale and status, and logs the count:
+- In development mode, the _Assign existing documents to_ field of the Content-type Builder lets you pick the space, and the Content-type Builder writes `moveEntriesTo` in the schema for you.
+- In the code, set `moveEntriesTo` in the `spaces` options of the schema.
+
+`moveEntriesTo` is part of the schema file, so the choice applies in every environment where you deploy the schema. Each start moves the entries with no space to the chosen space, in every locale and status, and logs the count:
 
 ```
 [spaces] Put 12 documents of api::article.article with no space in france
 ```
 
-Without `moveEntriesTo`, each start logs a warning while unassigned entries remain.
+When an entry gets a space, Strapi deletes the links of the entry to entries and files that the new space cannot reach, and keeps the links to the same space and to central content.
 
-In development mode, when you switch a saved central collection type to per-space in the Content-type Builder, the _Assign existing documents to_ field sets `moveEntriesTo` for you.
+Without `moveEntriesTo`, the existing entries stay with no space. Entries with no space are *unassigned*: no space and no API token can read unassigned entries, and only the Control center lists unassigned entries. Each start logs a warning while unassigned entries remain.
 
-An entry stays unassigned when the target space already holds one of its unique values. The log names the entry, the field, the value, and the entry that holds it. Change the value, and the next start moves the entry.
-
-When an entry gets a space, Strapi deletes its links to entries and files that the new space cannot reach, and keeps the links to the same space and to central content.
+An entry also stays unassigned when the target space already holds one of its unique values. The log names the entry, the field, the value, and the entry that holds the value. Change the value, and the next start moves the entry.
 
 #### From per-space to central
 
-A per-space type that becomes central removes the space of every entry, and each entry becomes visible read-only in every space. The change cannot be undone.
+A per-space collection type that becomes central removes the space of every entry, and each entry becomes visible read-only in every space. The change cannot be undone.
 
 The log lists each unique value now held by more than one entry. Publishing these entries fails until you change the values. In development, the Content-type Builder refuses the change while 2 spaces hold the same unique value.
 
-#### Per-space single types
+#### From central to one space
 
-A per-space single type belongs to the one space listed in its `availableIn`. Each start moves every entry of the type that is not in that space to that space, for example after a change from central, or from one space to another.
+A central single type can be moved to one space:
+
+- In development mode, choose _One space_ in the _Content availability_ setting of the Content-type Builder, then pick the space.
+- In the code, set `mode` to `"per-space"` and list exactly one space in `availableIn`.
+
+The next start moves the entry to that space, and deletes the links that the space cannot reach. Single types do not need `moveEntriesTo`. Changing the space listed in `availableIn` later moves the entry to the other space in the same way.
+
+#### From one space to central
+
+A single type that goes from one space back to central loses its space at the next start, and the entry becomes visible read-only in every space. The change cannot be undone.
 
 #### Removing a space from a content type
 
@@ -164,7 +174,7 @@ Removing a space from the `availableIn` list of a per-space collection type dele
 Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
 ```
 
-The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder asks you to confirm the removal with the **Remove and delete** button.
+The entries are hidden as soon as the new schema starts, and the deletion runs in the background. In development, the Content-type Builder warns you about the deletion, and applies the removal when you click **Finish** and save.
 
 ### Deleting a space
 
@@ -184,7 +194,12 @@ Strapi then deletes the space in the background, while the application serves re
 6. Its roles and users: users left with no role in any place are deleted, and roles left with no place are deleted. Super admins are never deleted.
 7. The space itself.
 
-If a server stops during the deletion, the next start continues it. If a content type still lists the slug of a deleted space in its `availableIn`, Strapi does not start, and nothing is deleted.
+If a server stops during the deletion, the next start continues the deletion.
+
+Every content type must stop listing the slug of the space before the space file is removed. If a content type still lists the slug in its `availableIn`, Strapi does not start, and nothing is deleted:
+
+- When you delete the space from *Settings > Spaces*, Strapi removes the slug from the schemas for you, and deletes the content types that were only available in that space.
+- When you remove the space file by hand, first remove the slug from the `availableIn` and `moveEntriesTo` options of every content type.
 
 The deletion only runs in a server that Strapi starts (`strapi start`, `strapi develop`, or `strapi console`), not in commands such as `strapi export`, `strapi import`, or `strapi transfer`.
 
