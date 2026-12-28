@@ -1,6 +1,6 @@
 ---
 title: Media Library extensions
-description: Add columns and filters to the Media Library from a plugin, and mark files and folders as read-only.
+description: Add columns, filters, and badges to the Media Library from a plugin, and mark files and folders as read-only.
 pagination_prev: cms/plugins-development/admin-request-headers
 pagination_next: cms/plugins-development/server-api
 displayed_sidebar: cmsSidebar
@@ -19,7 +19,7 @@ import Prerequisite from '/docs/snippets/plugins-development-create-plugin-prere
 
 <Tldr>
 
-A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
+A plugin can extend the [Media Library](/cms/features/media-library) page. 2 experimental [hooks](/cms/plugins-development/admin-hooks) add a column to the table view and a dropdown filter to the toolbar. An experimental API lets a plugin show a badge next to the name of each file and folder in the grid view. 2 properties, set by the plugin's server code on the responses the page reads, mark files and folders as read-only.
 
 </Tldr>
 
@@ -199,6 +199,89 @@ Core never applies a toolbar filter's value: `GET /upload/files` and `GET /uploa
 2. A query scope registered with `strapi.db.unstable_scopes.register()` turns that value into a `where` condition on the `plugin::upload.file` or `plugin::upload.folder` model, the same as for the [Settings lists](/cms/plugins-development/list-extensions#applying-a-toolbar-filter-on-the-server).
 
 Name the filter's `name` with letters, digits, `_`, and `-` only, and avoid a name made only of digits: the page reads it back from the query string as an object key, and other characters break it.
+
+## Adding item badges
+
+<UnstableBadge />
+
+A plugin shows a badge next to the name of each file and folder card in the grid view with `app.getPlugin('upload').apis.unstable_addItemBadge({ pluginId, useBadge })`, called from the plugin's `register` or `bootstrap`. The plugin only describes the badge, core draws it, so every badge looks and sits the same way.
+
+<Tabs groupId="js-ts">
+<TabItem value="js" label="JavaScript">
+
+```jsx title="my-plugin/admin/src/index.jsx"
+export default {
+  bootstrap(app) {
+    app.getPlugin('upload').apis.unstable_addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon: <FolderIcon /> };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
+  },
+};
+```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```tsx title="my-plugin/admin/src/index.tsx"
+import type { StrapiApp } from '@strapi/admin/strapi-admin';
+import type {
+  unstable_AddMediaLibraryItemBadge as AddMediaLibraryItemBadge,
+  unstable_MediaLibraryItemBadgeProps as MediaLibraryItemBadgeProps,
+} from '@strapi/upload/strapi-admin';
+
+export default {
+  bootstrap(app: StrapiApp) {
+    // `apis` is typed as `Record<string, unknown>`, so narrow the entry to its exported type
+    const addItemBadge = app.getPlugin('upload').apis
+      .unstable_addItemBadge as AddMediaLibraryItemBadge;
+
+    addItemBadge({
+      pluginId: 'my-plugin',
+      useBadge({ kind, item }: MediaLibraryItemBadgeProps) {
+        if (kind === 'folder') {
+          return { label: 'Folder', icon: <FolderIcon /> };
+        }
+
+        return item.mime === 'application/pdf'
+          ? { label: 'PDF document', text: 'PD', color: '#b72b1a' }
+          : null;
+      },
+    });
+  },
+};
+```
+
+</TabItem>
+</Tabs>
+
+- `useBadge` receives `{ kind: 'file', item }` or `{ kind: 'folder', item }`. `item` is the file or folder already in the list, so a badge sends no request of its own.
+- `useBadge` runs as a hook, the same way a [document action](/cms/plugins-development/content-manager-apis#adddocumentaction) component does: it can call other hooks, and core renders each registration in its own component.
+- `useBadge` returns a description, or `null` for no badge, which leaves no gap. Any other value, such as `undefined` or `false`, is invalid. A description has either a `text` or an `icon`, never both:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `label` | `string` | Tooltip and accessible name of the badge, already translated. Required, and cannot be empty or only spaces. |
+| `text` | `string` | 1 or 2 visible characters, drawn in white on `color`. An emoji counts as one character. |
+| `color` | `string` | Background of `text`, as a CSS color, for example `#b72b1a`. Design system color names, `var()`, `env()`, and keywords such as `inherit` are invalid. Keep a contrast of at least 4.5:1 with the white text. |
+| `icon` | `React.ReactElement` | Icon drawn on a neutral background instead of `text` and `color`, for example `<FolderIcon />`. It must be decorative, not focusable or interactive: the badge itself is not a tab stop. |
+
+- Core checks every description. An invalid one shows no badge, and core logs a single console warning per plugin, with its `pluginId`.
+- Core owns the badge's size (a 22px circle), alignment, and spacing, which are the same on asset and folder cards. The badge renders after the name and the [read-only lock](#marking-files-and-folders-as-read-only). Badges only show in the grid view, on the Media Library page and in the Content Manager's [asset picker](/cms/features/content-manager#asset-picker).
+- Badges from several plugins render in the order they were registered. Calling `unstable_addItemBadge` again with the same `pluginId` replaces its earlier badge. The call returns a function that removes the badge. Register badges from `register` or `bootstrap`: the list reads them when it renders, so a badge added or removed later only shows at the next render.
+- `@strapi/upload/strapi-admin` exports the types for this API: `unstable_MediaLibraryItemBadgeProps` for `useBadge`'s argument, `unstable_MediaLibraryItemBadgeDescription` for its return value, and `unstable_AddMediaLibraryItemBadge` for the function itself.
+
+:::caution
+`unstable_addItemBadge` and its types are experimental, hence the `unstable_` prefix on their names. Their shape can change in a minor release. The registration has no runtime check on `pluginId` or `useBadge`: only the types constrain them.
+:::
 
 ## Marking files and folders as read-only
 
