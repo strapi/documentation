@@ -1406,13 +1406,14 @@ The dotfiles are not exposed. It means that every file name that starts with `.`
 
 ### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
 
-With the [Spaces plugin](/cms/plugins/spaces), each file and folder belongs to a space or is central:
+With the [Spaces plugin](/cms/plugins/spaces), a file or folder is either central, which means managed from the Control center and read-only in every space, or belongs to one space. The following rules apply:
 
-- A file or folder belongs to the space of the top-level folder that holds the file or folder.
-- Files and folders created in a space belong to that space. In the Control center, files and folders created in Home are central.
-- A space can use central files in the entries of the space. A space cannot upload files, create folders, or move files and folders into a central folder, and cannot move, replace, or delete central files and folders.
+- A file uploaded to Home from a space belongs to that space. A file uploaded to Home from the Control center is central.
+- A folder created in a space belongs to that space. When you create a folder in Home from the Control center, choose whether the folder is central or belongs to a space.
+- A nested file or folder inherits the space of its parent folder.
+- A space can use central files in the entries of the space, but cannot add anything to a central folder, and cannot move, replace, or delete central files and folders.
 
-In the Control center, the table view of the Media Library adds a _Space_ column after the name. The column shows _Central_ for a central file or folder, or the name of the space that holds the file or folder. The toolbar also adds a space filter, set to _All spaces_ by default, that lists _Central_ and every space. The column and the filter are not displayed in a space.
+In the Control center, the table view of the Media Library adds a _Space_ column, showing _Central_ or the space of each file and folder, and a filter on the space:
 
 <ThemedImage
   alt="Space column and space filter in the Media Library table view of the Control center"
@@ -1424,14 +1425,13 @@ In the Control center, the table view of the Media Library adds a _Space_ column
 
 Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
 
-Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home keeps the space of each item.
+Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space assignment of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home does not change the space assignment of the items.
 
-Moving files or folders to another space is refused when an entry that uses a moved file, including a file inside a moved folder, cannot reach the file from that space. The error names the file and the entry: remove the file from the entry first. <!-- TODO: document the confirmation dialog shown before moving a file to another space once available. -->
+Moving files or folders to another space is refused when an entry that uses a moved file cannot reach the file from that space. Remove the file from the entry first.
 
-In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read the reason:
+To change the space of a top-level folder from the Control center, click <Icon name="pencil-simple" /> **Rename folder** in the context menu of the folder, then choose _Central_ or _One space_ in the _Content availability_ field. The change applies to everything in the folder, including the nested folders. The space of a single file in Home cannot be changed yet.
 
-- for a file: *Central asset, usable in [space name] entries. It can only be edited from the Control center.*
-- for a folder: *This folder is central. Folders and uploads are managed from the Control center.*
+In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read why the item is read-only:
 
 <ThemedImage
   alt="Lock icon on a central file in the Media Library of a space"
@@ -1441,4 +1441,4 @@ In a space, central files and folders show a lock icon next to the file or folde
   }}
 />
 
-The public URL of a file works whatever its space: Spaces separates files in the admin panel and in the APIs only. <!-- TODO: document choosing the space of a file or folder (upload, folder settings, asset details) once available, and confirm whether the legacy Media Library (`useLegacyMediaLibrary`) works with Spaces. -->
+The public URL of a file works whatever the space of the file: Spaces separates files in the admin panel and in the APIs only.
