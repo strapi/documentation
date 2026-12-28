@@ -34,6 +34,7 @@ The space filter does not apply to:
 
 - raw SQL and `strapi.db.connection`,
 - the `max` and `min` functions of the Query Engine,
+- Query Engine queries on a component model, because components have no space,
 - Query Engine reads of a component model: components have no space, so the read returns the components of every space,
 - the tables that a plugin creates and queries on its own.
 
@@ -98,6 +99,12 @@ export default {
 </TabItem>
 </Tabs>
 
-<!-- TODO: check the return value and the TypeScript type of `runInSpace()`. -->
+`runInSpace()` takes the slug of the space and a function, and returns a promise with the return value of the function:
+
+```ts
+runInSpace<Result>(spaceSlug: string, work: () => Result | Promise<Result>): Promise<Result>
+```
+
+`runInSpace()` throws an error when no space has this slug, or when the space is being deleted.
 
 Outside `runInSpace()`, an update, publish, or delete of a per-space entry runs in the space of that entry.
