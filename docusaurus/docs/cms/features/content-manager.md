@@ -666,10 +666,10 @@ You can delete entries from the list view of a collection type, by clicking on <
 
 With the [Spaces plugin](/cms/plugins/spaces), the Content Manager shows the content of the current place:
 
-- In a space, the lists show the entries of that space and the central entries. Per-space content-types that are not available in the space do not appear in the navigation.
+- In a space, the lists show the entries of that space and the central entries. Content-types that are not available in the space do not appear in the navigation.
 - In the Control center, the lists show the entries of every space and the central entries.
 
-In the Control center, the list view of a per-space collection type adds a _Space_ column and a space filter. The _Space_ column shows the space of each entry, or _Not assigned_ for an entry with no space (see [From central to per-space](/cms/plugins/spaces/configuration#from-central-to-per-space)). The space filter offers _All spaces_, _Not assigned_, and each space where the content-type is available.
+In the Control center, the list view of a per-space collection type adds a _Space_ column and a filter on the space. The _Space_ column shows the space of each entry, or _Not assigned_ for an entry with no space (see [From central to per-space](/cms/plugins/spaces/configuration#from-central-to-per-space)).
 
 <ThemedImage
   alt="List view of a per-space collection type in the Control center, with the Space column and the space filter"
@@ -679,9 +679,17 @@ In the Control center, the list view of a per-space collection type adds a _Spac
   }}
 />
 
-When you create an entry of a per-space content-type from the Control center, choose its space in the _Belongs to_ field of the *Space* panel before you save the entry. The _Belongs to_ list only offers the spaces where the content-type is available. When the content-type is available in only one space, the _Belongs to_ field is prefilled with that space. Relations and media can then only point to the entries and files of that space and to central content.
+To create an entry of a per-space collection type from the Control center:
 
-Before the first save, choosing a space removes the relations and media that this space cannot reach. Relations and media that point to central content stay, and a notice below the _Belongs to_ field gives the number of removed relations and the names of the removed media files. Once the entry is saved, the *Space* panel only shows the space of the entry.
+1. Click **Create new entry**. A modal opens before the form.
+2. In the _Space_ field, choose the space of the entry among the spaces where the content-type is available. When the content-type is available in only one space, that space is preselected.
+3. Click **Continue**, then fill in the form.
+
+Relations and media can only point to the entries and files of the chosen space and to central content. The *Space* panel of the edit view shows the space of the entry.
+
+Before the first save, click **Change** in the *Space* panel to choose another space. The relations and media that the new space cannot reach are removed from the entry, and the other values stay.
+
+<!-- TODO: replace the screenshot with the modal used to choose the space of a new entry. -->
 
 <ThemedImage
   alt="Space panel in the edit view of an entry created from the Control center"
@@ -703,7 +711,7 @@ In the Control center, when the selected entries of a per-space content-type bel
   }}
 />
 
-A space can read central entries but cannot create, edit, publish, or delete them: the server refuses these actions, and central entries are managed from the Control center. In a space, the edit view of a central entry, of a collection type or a single type, is read-only. The *Space* panel of a central entry shows _Central_ and explains that the content-type is managed in the Control center and shared as read-only with the current space.
+A space can read central entries but cannot create, edit, publish, or delete central entries: central entries are managed from the Control center. The *Space* panel of a central entry shows _Central_ and explains that the content-type is managed in the Control center and shared as read-only with the current space.
 
 <ThemedImage
   alt="Read-only edit view of a central entry in a space, with the Space panel"
@@ -716,5 +724,3 @@ A space can read central entries but cannot create, edit, publish, or delete the
 In a per-space content-type, unique fields are unique within each space: 2 spaces can each hold an entry with the same unique value.
 
 The [permanent configuration](#permanent--advanced-configuration) of the list view of a content-type, set with **Configure the view**, is the same in every space and in the Control center.
-
-<!-- TODO: document moving entries to another space, one by one or in bulk, once available. -->
