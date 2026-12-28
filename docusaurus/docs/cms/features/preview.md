@@ -578,3 +578,38 @@ The current version of Live Preview comes with the following limitations:
 - Fields in dynamic zones are not handled.
 - [Double-click editing does not work when the front end fetches content through the GraphQL API](#content-source-maps).
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the [Preview handler](#preview-handler) receives 2 more values, next to `documentId`, `locale`, and `status`:
+
+| Value | Description |
+|---|---|
+| `space` | The space where the user is working, as an object with a `slug` and a `name`, or `null` in the Control center. |
+| `ownerSpace` | The space of the entry, as an object with a `slug` and a `name`, or `null` for a central entry or an entry with no space. |
+
+Use both values to open the website that matches the space. In the following example, a central entry opens on the website of the current space, and an entry previewed from the Control center opens on the website of the space of the entry:
+
+```js title="config/admin.ts|js"
+// …
+async handler(uid, { documentId, locale, status, space, ownerSpace }) {
+  const document = await strapi.documents(uid).findOne({ documentId });
+  const pathname = getPreviewPathname(uid, { locale, document });
+
+  if (!pathname) {
+    return null;
+  }
+
+  const websiteSpace = space ?? ownerSpace;
+  const website = websiteSpace
+    ? `https://${websiteSpace.slug}.example.com`
+    : 'https://www.example.com';
+
+  return `${website}${pathname}?status=${status}`;
+},
+// …
+```
+
+Add the website of every space to [`allowedOrigins`](#allowed-origins).
+
+To fetch the draft content, a website that serves one space can use a Space token. A website that serves every space needs a Project-wide token and the `space` parameter (see [Spaces and the Content API](/cms/plugins/spaces/content-api)).
