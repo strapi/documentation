@@ -290,7 +290,7 @@ In addition, the <ExternalLink to="https://strapi.io/integrations" text="integra
 
 <CustomDocCard emoji="🔗" small title="Deploy Strapi on DigitalOcean App Platform"  link="https://strapi.io/integrations/digital-ocean" />
 
-<CustomDocCard emoji="🔗" small title="Deploy Strapi on Heroku" link="https://strapi.io/integrations/heroku" />
+<CustomDocCard emoji="🔗" small title="Deploy Strapi on Heroku" link="https://community.strapi.io/integrations/heroku" />
 
 <br/>
 
