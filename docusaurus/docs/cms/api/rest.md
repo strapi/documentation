@@ -41,7 +41,7 @@ The [Strapi Client](/cms/api/client) library simplifies interactions with your S
 :::
 
 :::strapi Spaces
-With the [Spaces plugin](/cms/plugins/spaces), each REST request runs in one space or in every space, depending on its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
+With the [Spaces plugin](/cms/plugins/spaces), each REST request runs in one space or in every space, depending on the scope of its API token and on the `space` parameter. See [Spaces and the Content API](/cms/plugins/spaces/content-api) for details.
 :::
 
 ## Endpoints
