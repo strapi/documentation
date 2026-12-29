@@ -390,7 +390,7 @@ An imported entry keeps the space recorded in the imported data. An entry of a p
 
 You can delete a space in 2 ways:
 
-- In the admin panel, in development mode: go to <Icon name="gear-six" /> *Settings > Global settings > Spaces*, open the space, click <Icon name="trash" /> **Delete**, type the slug of the space to confirm, then click **Delete space**. Strapi removes the space file, removes the slug of the space from the schemas, and restarts. Strapi also deletes the content types that were only available in that space.
+- In the admin panel, in development mode (recommended, because Strapi does every step for you): go to <Icon name="gear-six" /> *Settings > Global settings > Spaces*, open the space, click <Icon name="trash" /> **Delete**, type the slug of the space to confirm, then click **Delete space**. Strapi removes the space file, removes the slug of the space from the schemas, and restarts. Strapi also deletes the content types that were only available in that space.
 - In the code: remove the slug of the space from the `spaces` options of every content type, then remove the space file from `/src/spaces`.
 
 At the next start, Strapi deletes the space and everything it owns, in the background: its entries, media files (also from the storage provider), releases, content history, API tokens, the roles available only in that space, and the users left with no role (see the [Spaces configuration reference](/cms/plugins/spaces/configuration#deleting-a-space) for details).
