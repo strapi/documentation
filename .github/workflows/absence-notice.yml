@@ -27,11 +27,11 @@ permissions:
   pull-requests: write
 
 env:
-  ABSENCE_START: '2026-12-18'
-  ABSENCE_END: '2026-12-27'
+  ABSENCE_START: '2026-12-31'
+  ABSENCE_END: '2027-01-03'
   IGNORED_AUTHORS: 'pwizla,claude,claude[bot]'
   ANNOUNCEMENT_URL: 'https://github.com/strapi/documentation/issues/3814'
-  CLOSING_MESSAGE: 'Thanks for your patience, and happy holidays! 🎄'
+  CLOSING_MESSAGE: 'Thanks for your patience, and happy new year! ✨'
 
 jobs:
   comment:
