@@ -163,4 +163,5 @@ Some links to entries that the space cannot reach are refused with a 400 error t
 | `SPACES_CONTENT_API_CREATE_NEEDS_SPACE` | 400 | A create of a per-space entry with no space |
 | `SPACES_TYPE_NOT_IN_SPACE` | 403 | A create of a per-space type in a space it is not available in |
 | `SPACES_RELATION_NOT_FOUND` | 400 | A write that links an entry the space cannot reach |
+| `SPACES_RELEASE_ENTRY_OUTSIDE_SPACE` | 400 | In the admin panel only: a space adds to a release a central entry, an entry of another space, or an entry that does not exist |
 | `SPACES_PROJECT_WIDE_WRITE_FROM_SPACE_TOKEN` | 403 | A Space token writes Users & Permissions roles, permissions, or end users, or review workflows and their stages |
