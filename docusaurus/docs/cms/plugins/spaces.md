@@ -50,27 +50,29 @@ The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentat
 
 ## Installation
 
-The Spaces plugin installs from the Strapi package registry, like every [Enterprise plugin](/cms/plugins/installing-enterprise-plugins):
+The Spaces plugin installs from the Strapi package registry, like every [Enterprise plugin](/cms/plugins/installing-enterprise-plugins).
+
+During the closed beta, Spaces has no stable release, and the install command needs the tag of a beta version. Strapi sends this tag to beta customers. Run the following command, replacing `experimental-<commit>` with your tag:
 
 <Tabs groupId="yarn-npm">
 <TabItem value="yarn" label="Yarn">
 
 ```bash
-yarn strapi enterprise install plugin-spaces
+yarn strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 </TabItem>
 <TabItem value="npm" label="NPM">
 
 ```bash
-npm run strapi enterprise install plugin-spaces
+npm run strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 </TabItem>
 <TabItem value="pnpm" label="pnpm">
 
 ```bash
-pnpm strapi enterprise install plugin-spaces
+pnpm strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 </TabItem>
