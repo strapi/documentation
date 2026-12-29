@@ -20,6 +20,11 @@ The Spaces plugin splits one Strapi project into spaces, such as one space per b
 
 A Strapi project usually serves one website. Teams that run several brands or markets often run one Strapi project for each, and keep the content models, the plugins, the upgrades, and the user lists of every project in sync by hand. With the Spaces plugin, the same teams run one project split into spaces. Content stays separate where it must, is shared where it makes sense, and the whole project runs on one deployment. Above the spaces, the Control center is where administrators manage the shared content, the users, and the roles of the whole project.
 
+:::info Closed beta
+Please note that this feature is currently only available as a closed beta. Its public release is planned for Q1 2027.
+:::
+
+
 Spaces is a virtual separation inside one project: every space uses the same database, the same schemas, and the same media storage. A project that needs infrastructure isolation per tenant, such as a separate database for compliance reasons, still needs separate Strapi projects.
 
 <IdentityCard isPlugin>
