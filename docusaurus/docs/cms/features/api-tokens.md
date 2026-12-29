@@ -175,7 +175,7 @@ With the [Spaces plugin](/cms/plugins/spaces), an API token works in one space o
 - A _Space token_ is bound to one space. A Space token reads the content of that space and the central content, and only writes the content of that space.
 - A _Project-wide token_ is not bound to a space. A Project-wide token reads and writes the content of every space and the central content.
 
-When you create a token from the Control center, choose the scope of the token in the _Spaces_ section of the form. The scope cannot be changed later. When you create a token from inside a space, the token is always a Space token for that space.
+When you create a token from the Control center, choose _Project-wide token_ or _Space token_ in the _Token scope_ field. The scope cannot be changed later. When you create a token from inside a space, the token is always a Space token for that space.
 
 <ThemedImage
   alt="Spaces section of the API token form"

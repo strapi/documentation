@@ -134,7 +134,7 @@ At each start, Strapi makes the existing entries of each content type fit its sp
 
 When a central collection type becomes per-space, choose the space that receives the existing entries:
 
-- In development mode, the _Assign existing documents to_ field of the Content-type Builder lets you pick the space, and the Content-type Builder writes `moveEntriesTo` in the schema for you.
+- In development mode, the _Assign existing entries to_ field of the Content-type Builder lets you pick the space, and the Content-type Builder writes `moveEntriesTo` in the schema for you.
 - In the code, set `moveEntriesTo` in the `spaces` options of the schema.
 
 `moveEntriesTo` is part of the schema file, so the choice applies in every environment where you deploy the schema. Each start moves the entries with no space to the chosen space, in every locale and status, and logs the count:
