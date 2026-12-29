@@ -699,7 +699,7 @@ Before the first save, click **Change** in the *Space* panel to choose another s
   }}
 />
 
-In a space, new entries always belong to the current space, and the *Space* panel is not displayed.
+In a space, new entries always belong to the current space.
 
 In the Control center, when the selected entries of a per-space content-type belong to more than one space, the selection count next to the bulk actions also gives the number of spaces, for example "2 entries selected in 2 spaces". The bulk publish window shows the space of each selected entry.
 

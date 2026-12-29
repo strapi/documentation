@@ -1011,7 +1011,7 @@ With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a con
   }}
 />
 
-The setting is saved in the `pluginOptions.spaces` object of the content-type schema, and like any schema change, the setting is only editable in development. The Content-type Builder is only available in the Control center, and is not displayed in a space.
+The setting is saved in the `pluginOptions.spaces` object of the content-type schema, and like any schema change, the setting is only editable in development. The Content-type Builder is only available in the Control center.
 
 When you change the content availability of a saved content-type, the Content-type Builder shows what the change does at the next start:
 
