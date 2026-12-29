@@ -146,7 +146,12 @@ A Space token can read the roles, permissions, and end users of Users & Permissi
 
 ## Handling errors
 
-The error code is in `error.details.code` of the response. Some links to entries that the space cannot reach are refused with a 400 error that has no Spaces code: Strapi answers as if the linked entry did not exist.
+The location of the error code in the response depends on the API:
+
+- In REST, the error code is in `error.details.code`.
+- In GraphQL, the error code is in `errors[].extensions.code` when the token or the `space` parameter is refused, and in `errors[].extensions.error.details.code` when a write is refused.
+
+Some links to entries that the space cannot reach are refused with a 400 error that has no Spaces code: Strapi answers as if the linked entry did not exist.
 
 | Error code | Status | Request |
 |---|---|---|
