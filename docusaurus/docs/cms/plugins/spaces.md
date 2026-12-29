@@ -89,8 +89,6 @@ Installing the plugin changes nothing for the existing project until you declare
 
 :::caution
 Back up the database of each environment before the first start with the plugin, and again before you deploy a change of the mode of a content type. The start after such a change moves the existing entries, and deletes the links from these entries to entries and files that the new space cannot reach. Only a backup brings these links back.
-:::caution
-Back up the database of each environment before its first start with the plugin, and again before you deploy a change of the mode of a content type. The start after such a change moves the existing entries, and deletes their links to entries and files that the new space cannot reach. Only a backup brings these links back.
 
 The first start with the plugin rebuilds the unique indexes declared in the `indexes` of your content types, so that a unique value can exist once in each space. If your project has such indexes and sets `database.settings.forceMigration` to `false`, turn the setting on for that first start in every environment, otherwise Strapi does not start.
 :::
