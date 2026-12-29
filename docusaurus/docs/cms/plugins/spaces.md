@@ -156,7 +156,7 @@ To create a space:
 
 1. Click the <Icon name="plus" classes="ph ph-bold" /> **Create new space** button.
 2. In the *Details* section, fill in the _Name_ and the _Slug_ of the space, and optionally a _Description_. The slug accepts lowercase letters, digits, and hyphens.
-3. In the *Branding* section, choose the _Initials_ displayed in the space switcher (up to 2 letters or digits), a _Color_, and whether to _Tint the navigation_ with that color.
+3. In the *Branding* section, choose the _Initials_ displayed in the space switcher (up to 2 letters or digits), a _Color_, and whether to _Tint the main navigation with this color_.
 4. Click **Save**. Strapi writes the `/src/spaces/<slug>.json` file and restarts.
 
 To edit a space, click its name in the list, edit its details or branding, and click **Save**. The slug cannot change after the space is created (see [Declaring a space](#declaring-a-space)).

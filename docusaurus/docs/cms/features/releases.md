@@ -431,10 +431,16 @@ A space release is created from its space, or from the Control center by choosin
 
 When you create a release from the Control center, choose _Project-wide_ (default) or _One space_ in the _Content availability_ field. For _One space_, also select the space in the _Space_ field. The choice cannot be changed after the release is created.
 
+<ThemedImage
+  alt="Spaces section of the form used to create a release"
+  sources={{
+    light: '/img/assets/spaces/release-create-space.png',
+    dark: '/img/assets/spaces/release-create-space_DARK.png',
+  }}
+/>
+
 In a space, the releases list shows the releases of that space and the project-wide releases. Central entries are added from the Control center, and only to project-wide releases.
 
 The releases list has a _Spaces_ column that shows the space of each release, or _Project-wide_. In the Control center, the list also has a filter on the space. On the page of a release, a _Space_ column shows the space of each entry, and the **Group by** dropdown can group the entries by space.
 
 The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.
-
-<!-- TODO: add screenshots of the release scope, project-wide or one space. -->

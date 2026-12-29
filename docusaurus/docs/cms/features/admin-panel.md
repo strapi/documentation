@@ -215,5 +215,3 @@ With the [Spaces plugin](/cms/plugins/spaces), the admin panel shows one place a
 />
 
 In a space, the main navigation and the settings only show what the space can use. Project-wide settings, such as the Content-type Builder, webhooks, or transfer tokens, are managed from the Control center.
-
-<!-- TODO: update the space switcher screenshots, the Control center now has a building icon. -->

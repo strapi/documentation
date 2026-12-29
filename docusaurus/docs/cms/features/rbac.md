@@ -341,9 +341,7 @@ A user who no longer holds any role in any place is deleted, for example when a 
 
 #### Roles and users in the Control center
 
-In the Control center, the *Roles* and *Users* interfaces have a _Spaces_ column and a filter on the place. The _Spaces_ column lists the places where each role is available, or where each user holds a role, and shows _Project-wide_ for Super Admin and for super admins.
-
-<!-- TODO: update the screenshots of both lists, Super Admin now shows Project-wide. -->
+In the Control center, the *Roles* and *Users* interfaces have a _Spaces_ column and a filter on the place. The _Spaces_ column shows an icon for each place where a role is available, or where a user holds a role, and a _Project-wide_ icon for Super Admin and for super admins. Hover over the icons to read the names of the places.
 
 <ThemedImage
   alt="Roles list with the Spaces column"
@@ -391,7 +389,7 @@ In a space:
 
 - Roles created in the space are available in that space only.
 - The *Roles* interface lists the roles available in the space, and Super Admin. The number of users of each role, except Super Admin, only counts the users who hold the role in the space.
-- A role that is also available in another place opens read-only, as *View a role*, with the notice "This role is also available outside [space name]. You can change it only from the Control center."
+- A role that is also available in another place opens read-only, as *View a role*, with a notice saying that the role can only be edited from the Control center.
 - The *Users* interface lists the users who hold a role in the space, and super admins. Each user only shows the roles held in the space.
 - The invite and edit forms have a single _User's roles_ field, which lists the roles available in the space. Modifying the roles of a user in a space keeps the roles that the user holds in other places.
 - Deleting a user only removes the roles of the user in the space.

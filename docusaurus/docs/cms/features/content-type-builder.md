@@ -1002,7 +1002,6 @@ With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a con
 - _Per space_, for collection types: each space creates and owns the entries of that space. In the _Available in_ field, choose _All spaces_, which includes the spaces added later, or a list of spaces.
 - _One space_, for single types: the entry belongs to a single space and is editable in that space and in the Control center. Choose the space in the _Space_ field.
 
-<!-- TODO: update the screenshot, the field that lists the spaces is now named Spaces. -->
 <ThemedImage
   alt="Content availability setting of a content-type"
   sources={{

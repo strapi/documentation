@@ -685,19 +685,17 @@ To create an entry of a per-space collection type from the Control center:
 2. In the _Space_ field, choose the space of the entry among the spaces where the content-type is available. When the content-type is available in only one space, that space is preselected.
 3. Click **Continue**, then fill in the form.
 
-Relations and media can only point to the entries and files of the chosen space and to central content. The *Space* panel of the edit view shows the space of the entry.
-
-Before the first save, click **Change** in the *Space* panel to choose another space. The relations and media that the new space cannot reach are removed from the entry, and the other values stay.
-
-<!-- TODO: replace the screenshot with the modal used to choose the space of a new entry. -->
-
 <ThemedImage
-  alt="Space panel in the edit view of an entry created from the Control center"
+  alt="Create new entry modal with the Space field"
   sources={{
     light: '/img/assets/spaces/cm-entry-space-panel.png',
     dark: '/img/assets/spaces/cm-entry-space-panel_DARK.png',
   }}
 />
+
+Relations and media can only point to the entries and files of the chosen space and to central content. The *Space* panel of the edit view shows the space of the entry.
+
+Before the first save, click **Change** in the *Space* panel to choose another space. The relations and media that the new space cannot reach are removed from the entry, and the other values stay.
 
 In a space, new entries always belong to the current space.
 
