@@ -78,9 +78,7 @@ pnpm strapi enterprise install plugin-spaces@experimental-<commit>
 </TabItem>
 </Tabs>
 
-The plugin works on self-hosted projects and on projects hosted on Strapi Cloud.
-
-<!-- TODO: document how a Strapi Cloud project gets access to the package registry, if it needs extra steps. -->
+During the beta, the plugin can only be installed on self-hosted projects.
 
 Installing the plugin changes nothing for the existing project until you declare a space:
 
