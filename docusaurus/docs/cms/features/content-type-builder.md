@@ -1015,9 +1015,8 @@ The setting is saved in the `pluginOptions.spaces` object of the content-type sc
 
 When you change the content availability of a saved content-type, the Content-type Builder shows what the change does at the next start:
 
-- A central collection type that becomes per-space shows an _Assign existing documents to_ field. Choose the space that receives the existing entries at the next start. The Content-type Builder saves the choice as `moveEntriesTo` in the schema of the content-type.
-- A single type moved to another space shows a warning: the entry moves to the new space at the next start.
-- For both of these changes, another warning says that the links that the new space cannot reach are deleted at the next start.
+- A central collection type that becomes per-space shows an _Assign existing documents to_ field. Choose the space that receives the existing entries at the next start. The Content-type Builder saves the choice as `moveEntriesTo` in the schema of the content-type, so each environment moves the existing entries at the next start of that environment, for example after you deploy the change. A warning also says that the links that the new space cannot reach are deleted.
+- A single type moved to another space shows 2 warnings: at the next start, the entry moves to the new space, and the links that the new space cannot reach are deleted.
 - A per-space content-type that becomes central shows a warning: the entries of the content-type become central at the next start, and the change cannot be undone.
 
 <ThemedImage
