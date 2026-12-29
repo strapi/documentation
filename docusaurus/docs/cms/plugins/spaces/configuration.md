@@ -103,7 +103,7 @@ At each start, before serving requests, Strapi checks the configuration files, t
 
 ### Checking the configuration
 
-At each start, before Strapi writes to the database, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
+At each start, before Strapi changes any entry, Strapi checks every space file and the spaces options of every content type. If a check fails, Strapi does not start, and the error lists every problem. The same checks run in development when the Content-type Builder saves a content type: a save that would stop the start is refused with a 400 error, and no schema file is written.
 
 Strapi does not start when:
 
