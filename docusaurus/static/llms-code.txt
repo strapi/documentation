@@ -28991,6 +28991,34 @@ export default async function fetchContentType(
 ```
 
 
+## Working with Spaces
+Description: Use both values to open the website that matches the space.
+(Source: https://docs.strapi.io/cms/features/preview#working-with-spaces)
+
+Language: JavaScript
+File path: config/admin.ts|js
+
+```js
+// …
+async handler(uid, { documentId, locale, status, space, ownerSpace }) {
+  const document = await strapi.documents(uid).findOne({ documentId });
+  const pathname = getPreviewPathname(uid, { locale, document });
+
+  if (!pathname) {
+    return null;
+  }
+
+  const websiteSpace = space ?? ownerSpace;
+  const website = websiteSpace
+    ? `https://${websiteSpace.slug}.example.com`
+    : 'https://www.example.com';
+
+  return `${website}${pathname}?status=${status}`;
+},
+// …
+```
+
+
 
 # MCP server
 Source: https://docs.strapi.io/cms/features/strapi-mcp-server
@@ -43272,14 +43300,14 @@ const sentryInstance = strapi
 Source: https://docs.strapi.io/cms/plugins/spaces
 
 ## Installation
-Description: The Spaces plugin installs from the Strapi package registry, like every Enterprise plugin:
+Description: During the closed beta, Spaces has no stable release, and the install command needs the tag of a beta version.
 (Source: https://docs.strapi.io/cms/plugins/spaces#installation)
 
 Language: Bash
 File path: N/A
 
 ```bash
-yarn strapi enterprise install plugin-spaces
+yarn strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 ---
@@ -43287,7 +43315,7 @@ Language: Bash
 File path: N/A
 
 ```bash
-npm run strapi enterprise install plugin-spaces
+npm run strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 ---
@@ -43295,7 +43323,7 @@ Language: Bash
 File path: N/A
 
 ```bash
-pnpm strapi enterprise install plugin-spaces
+pnpm strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
 
@@ -43347,9 +43375,9 @@ File path: /src/api/article/content-types/article/schema.json
 ```
 
 
-## Turning the plugin off
-Description: The plugin can be turned off in the plugins configuration file, like any plugin, by setting its enabled property to false, either directly or through an environment variable:
-(Source: https://docs.strapi.io/cms/plugins/spaces#turning-the-plugin-off)
+## Locking Spaces
+Description: To stop the creation of new content without losing data, for example before you uninstall the plugin, set the locked option to true in the plugins configuration file, either directly or through an environment variable, then restart Strapi:
+(Source: https://docs.strapi.io/cms/plugins/spaces#locking-spaces)
 
 Language: JavaScript
 File path: /config/plugins.js
@@ -43357,7 +43385,23 @@ File path: /config/plugins.js
 ```js
 module.exports = ({ env }) => ({
   spaces: {
-    enabled: env.bool('STRAPI_SPACES_ENABLED', false),
+    config: {
+      locked: env.bool('STRAPI_SPACES_LOCKED', false),
+    },
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: /config/plugins.ts
+
+```ts
+export default ({ env }) => ({
+  spaces: {
+    config: {
+      locked: env.bool('STRAPI_SPACES_LOCKED', false),
+    },
   },
 });
 ```
@@ -43407,7 +43451,7 @@ File path: /src/api/article/content-types/article/schema.json
 
 
 ## From central to per-space
-Description: To give them a space, set moveEntriesTo.
+Description: moveEntriesTo is part of the schema file, so the choice applies in every environment where you deploy the schema.
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#from-central-to-per-space)
 
 Language: JSON
@@ -43422,11 +43466,11 @@ File path: N/A
 Description: Removing a space from the availableIn list of a per-space collection type deletes the entries of the type in that space, at the next start, in every environment:
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#removing-a-space-from-a-content-type)
 
-Language: JavaScript
+Language: JSON
 File path: N/A
 
-```
-Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
+```json
+[spaces] Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
 ```
 
 
@@ -43434,11 +43478,11 @@ Deleted 12 documents of api::article.article in spain: spain is no longer in its
 Description: To delete a space, remove its file from /src/spaces, or delete the space from Settings > Spaces in the admin panel while in development mode (see deleting a space).
 (Source: https://docs.strapi.io/cms/plugins/spaces/configuration#deleting-a-space)
 
-Language: JavaScript
+Language: JSON
 File path: N/A
 
-```
-Deleting space spain: its file is gone
+```json
+[spaces] Deleting space spain: its file is gone
 ```
 
 
@@ -43502,6 +43546,18 @@ File path: .config.js
 }
 ```
 
+Language: JavaScript
+File path: .config.js
+
+```js
+{
+  articles {
+    title
+    strapiSpace
+  }
+}
+```
+
 
 ## Creating entries
 Description: A Space token creates in its space.
@@ -43528,7 +43584,7 @@ File path: /config/cron-tasks.js
 
 ```js
 module.exports = {
-  publishFrenchHighlights: {
+  createFrenchHighlight: {
     task: async ({ strapi }) => {
       await strapi
         .plugin('spaces')
@@ -43552,7 +43608,7 @@ File path: /config/cron-tasks.ts
 
 ```ts
 export default {
-  publishFrenchHighlights: {
+  createFrenchHighlight: {
     task: async ({ strapi }) => {
       await strapi
         .plugin('spaces')
@@ -43568,6 +43624,13 @@ export default {
     options: { rule: '0 9 * * 1' },
   },
 };
+```
+
+Language: TypeScript
+File path: N/A
+
+```ts
+runInSpace<Result>(spaceSlug: string, work: () => Result | Promise<Result>): Promise<Result>
 ```
 
 

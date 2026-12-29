@@ -35,13 +35,6 @@ All spaces share the same database, schemas, and media storage. If you need a se
 
 <InteractiveDemo id="spaces" />
 
-:::prerequisites
-- A license for the CMS Enterprise plan.
-- The [Spaces add-on](https://strapi.io/contact-sales).
-- Strapi 5.68.0 or later.
-- The [new Media Library](/cms/features/media-library). The legacy Media Library (`useLegacyMediaLibrary`) is not compatible with Spaces.
-:::
-
 The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentation pages use these concepts with the following meaning:
 
 | Concept | Description |
@@ -55,6 +48,13 @@ The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentat
 | Place | A space or the Control center. Roles are made available in places, and users hold roles in places. |
 
 ## Installation
+
+:::prerequisites
+- A license for the CMS Enterprise plan.
+- The [Spaces add-on](https://strapi.io/contact-sales).
+- Strapi 5.68.0 or later.
+- The [new Media Library](/cms/features/media-library). The legacy Media Library (`useLegacyMediaLibrary`) is not compatible with Spaces.
+:::
 
 The Spaces plugin installs from the Strapi package registry, like every [Enterprise plugin](/cms/plugins/installing-enterprise-plugins).
 
@@ -84,7 +84,9 @@ pnpm strapi enterprise install plugin-spaces@experimental-<commit>
 </TabItem>
 </Tabs>
 
+:::info No Spaces on Strapi Cloud during the beta
 During the beta, the plugin can only be installed on self-hosted projects.
+:::
 
 Installing the plugin changes nothing for the existing project until you declare a space:
 
