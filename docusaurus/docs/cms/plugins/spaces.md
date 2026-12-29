@@ -419,7 +419,7 @@ To uninstall the plugin:
 2. Back up your database.
 3. Revoke the Space tokens, or replace the Space tokens with tokens you can expose to the whole project.
 4. If you deleted a space, or removed a space from a content type, wait until the logs say that the deletion is done. Content that is not deleted yet would become visible in the whole project.
-5. Remove the duplicate unique values: 2 entries of different spaces can hold the same unique value, and Strapi does not start without the plugin until only one entry holds the value.
+5. Remove the duplicate values of each unique index declared in the `indexes` of your content types: 2 entries of different spaces can hold the same value, and Strapi does not start without the plugin until only one entry holds the value.
 6. Turn on `database.settings.forceMigration`.
 7. Stop every server, then remove the plugin from your dependencies and the `spaces` entry from `/config/plugins`.
 8. Start Strapi on every server. Every server of a project must run the same plugins.
