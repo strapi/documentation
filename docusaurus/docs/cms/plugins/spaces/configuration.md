@@ -115,7 +115,8 @@ Strapi does not start when:
 - `mode` has an unknown value, or a non-`api::` content type sets `"mode": "per-space"`,
 - a type has no `mode` but some of its entries are in a space,
 - the database has spaces but the project has no `/src/spaces` folder,
-- a file of `/src/spaces` is missing from the build: build the project again.
+- a file of `/src/spaces` is missing from the build: build the project again,
+- a content type has an attribute named `strapiSpace`, or an attribute stored in a `space_id` column, such as `spaceId`: rename the attribute.
 
 A project with more space files than its license allows still starts, but creating is disabled in the whole project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).
 
