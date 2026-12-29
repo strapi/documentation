@@ -54,7 +54,7 @@ To run code in one space, wrap it in `runInSpace()`:
 
 ```js title="/config/cron-tasks.js"
 module.exports = {
-  publishFrenchHighlights: {
+  createFrenchHighlight: {
     task: async ({ strapi }) => {
       await strapi
         .plugin('spaces')
@@ -77,7 +77,7 @@ module.exports = {
 
 ```ts title="/config/cron-tasks.ts"
 export default {
-  publishFrenchHighlights: {
+  createFrenchHighlight: {
     task: async ({ strapi }) => {
       await strapi
         .plugin('spaces')
