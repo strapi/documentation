@@ -353,7 +353,7 @@ The Spaces plugin changes how many features of the admin panel work. The followi
 | [Content History](/cms/features/content-history#working-with-spaces) | Versions belong to the space of their entry, and each place only shows the history of the entries it can read. |
 | [Content Manager](/cms/features/content-manager#working-with-spaces) | A space lists its own entries, and the central entries as read-only. The Control center lists every entry, and creates per-space entries on behalf of a space. |
 | [Content-type Builder](/cms/features/content-type-builder#working-with-spaces) | A _Content availability_ setting makes a content-type central, per-space, or, for a single type, available in one space. The Content-type Builder is not displayed in a space. |
-| [Data Management](/cms/features/data-management#working-with-spaces) | Exports, imports, and transfers cover the whole project, and each entry keeps its space. |
+| [Data Management](/cms/features/data-management#working-with-spaces) | Exports, imports, and transfers cover the whole project. During the beta, do not import or transfer data into a project that uses Spaces. |
 | [Draft & Publish](/cms/features/draft-and-publish#working-with-spaces) | An entry has one publication status for every space, and unique values are checked within the space of the entry. |
 | [Internationalization](/cms/features/internationalization#working-with-spaces) | Locales are project-wide: every space has every locale, and all the locales of an entry belong to the same space. |
 | [MCP server](/cms/features/strapi-mcp-server#working-with-spaces) | The MCP server uses admin tokens, so MCP requests run in the Control center and reach every space. Entries of per-space collection types cannot be created through the MCP server yet. |
@@ -376,9 +376,15 @@ The token of a REST or GraphQL request, and its `space` parameter, decide which 
 
 ### Importing and transferring data
 
-The [`strapi import` and `strapi transfer`](/cms/features/data-management#working-with-spaces) commands write entries with the space they carry, so a transfer keeps the space of each entry. An entry of a per-space type imported with no space is unassigned: the next start moves the entry to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
+The [`strapi export`, `strapi import`, and `strapi transfer`](/cms/features/data-management#working-with-spaces) commands always cover the whole project.
 
-<!-- TODO: document how a transfer behaves between projects with different space files once decided. -->
+:::warning
+During the beta, do not run `strapi import` or `strapi transfer` into a project that uses Spaces. The import replaces the spaces of that project: the next start deletes each space that has no file in `/src/spaces`, with all the content of the space. API tokens, roles, and releases do not keep their space.
+:::
+
+If you import or transfer data from a project with Spaces into a project without the plugin, every entry loses its space, as after an [uninstallation](#uninstallation): the content of all spaces becomes project-wide. Strapi lists the schema differences and asks you to confirm, unless you use the `--force` option. Entries of different spaces can hold the same unique value. These duplicates stay, or make the import or transfer fail if the database has a unique index on the field. Back up the target project first, because the import or transfer replaces the content of the target project.
+
+An imported entry keeps the space recorded in the imported data. An entry of a per-space type imported with no space is unassigned: the next start moves the entry to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
 
 ### Deleting a space
 
