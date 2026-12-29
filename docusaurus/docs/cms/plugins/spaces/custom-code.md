@@ -34,7 +34,6 @@ The space filter does not apply to:
 
 - raw SQL and `strapi.db.connection`,
 - the `max` and `min` functions of the Query Engine,
-- Query Engine queries on a component model, because components have no space,
 - Query Engine reads of a component model: components have no space, so the read returns the components of every space,
 - the tables that a plugin creates and queries on its own.
 
