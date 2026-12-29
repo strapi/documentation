@@ -85,7 +85,7 @@ The `spaces` object can accept the following properties:
 |---|---|---|---|
 | `mode` | String | `"per-space"` or `"central"`. A type with no `mode` is central. A single type that belongs to one space uses `"per-space"`. | No |
 | `availableIn` | String or array of strings | The spaces that hold entries of the type: `"*"` for every space, including spaces added later, or a list of slugs. A per-space single type lists exactly one space. Ignored on a central type, with a warning. | For per-space types |
-| `moveEntriesTo` | String | Per-space collection types only. The space that receives, at each start, the entries of the type that have no space. Must be listed in `availableIn`, or `availableIn` must be `"*"`. | No |
+| `moveEntriesTo` | String | Per-space collection types only. The space that receives, at each start, the entries of the type that have no space. Must be listed in `availableIn`, or `availableIn` must be `"*"`. With another value, Strapi still starts, logs an error, and moves no entry. | No |
 
 Only the content types of your application (`api::` content types) can be per-space. Plugin content types, such as the Users & Permissions User type, are always central.
 
