@@ -1,0 +1,64 @@
+# Spaces tour, written from description.md.
+# Runs against an app with the Spaces plugin and an Enterprise license that includes Spaces,
+# set up with:
+# - 2 spaces, France and Spain (src/spaces/france.json and src/spaces/spain.json),
+# - a Recipe collection type, per space, available in all spaces, with 3 entries in each space,
+# - a Category collection type, central, with a "Desserts" entry.
+
+title: Spaces
+viewport:
+  width: 1280
+  height: 800
+start: /admin/content-manager/collection-types/api::recipe.recipe
+
+intro:
+  text: Welcome to the guided tour of the Spaces plugin!
+  button: Let's start 🚀
+
+steps:
+  # Control center
+  - explain: main
+    text: You are in the Control center, where the whole project is managed. The list shows the recipes of every space.
+  # The header and the last cell of the column: the highlight covers everything in between.
+  - explain:
+      - table th:has-text("Space")
+      - table tbody tr:last-child td:has-text("France")
+    text: The Space column shows which space each entry belongs to.
+  - click: role=link[name="Create new entry"]
+    text: From the Control center, you can create an entry on behalf of a space.
+  - click: role=option[name="France"]
+    text: Choose the space of the new entry first.
+    before:
+      - click: role=dialog >> role=combobox
+  - click: role=dialog >> role=button[name="Continue"]
+    text: Then click *Continue*.
+
+  # New entry
+  - fill: input[name=title]
+    value: Crêpes
+    text: Give a title to the recipe.
+  - click: role=button[name="Save"]
+    text: Click on *Save*.
+  - explain: '[role=complementary]:has(h2:text-is("Space")), aside:has(h2:text-is("Space"))'
+    text: The Space panel confirms that the entry belongs to France.
+    zoom: true
+
+  # Switch to the France space
+  - click: 'role=button[name="Space: Control center"]'
+    text: Use the space switcher to move from one place to another.
+  - click: role=menuitem[name="France"]
+    text: Open the France space.
+
+  # France space
+  - explain: main
+    text: In a space, editors only see the recipes of that space, including the one you just created. The recipes of Spain are not listed.
+  - click: nav[aria-label="Content Manager"] a:has-text("Category")
+    text: Central content is available in every space.
+  - click: table tbody td:has-text("Desserts") >> nth=0
+    text: Let's open a central entry.
+  - explain: '[role=complementary]:has(h2:text-is("Space")), aside:has(h2:text-is("Space"))'
+    text: 'In a space, central content is read-only: it is managed from the Control center.'
+    zoom: true
+
+outro:
+  text: Thank you for following this guided tour!

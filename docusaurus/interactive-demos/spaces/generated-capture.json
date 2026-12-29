@@ -1,0 +1,178 @@
+{
+  "id": "spaces",
+  "title": "Spaces",
+  "width": 1280,
+  "height": 800,
+  "bytes": {
+    "light": 396636,
+    "dark": 381190
+  },
+  "intro": {
+    "text": "Welcome to the guided tour of the Spaces plugin!",
+    "button": "Let's start 🚀",
+    "image": "/img/assets/interactive-demos/spaces/01"
+  },
+  "steps": [
+    {
+      "type": "explain",
+      "image": "/img/assets/interactive-demos/spaces/01",
+      "text": "You are in the Control center, where the whole project is managed. The list shows the recipes of every space.",
+      "rect": {
+        "x": 22.03,
+        "y": 0,
+        "w": 77.97,
+        "h": 90.19
+      }
+    },
+    {
+      "type": "explain",
+      "image": "/img/assets/interactive-demos/spaces/01",
+      "text": "The Space column shows which space each entry belongs to.",
+      "rect": {
+        "x": 46.13,
+        "y": 26.88,
+        "w": 9.5,
+        "h": 57.19
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/01",
+      "text": "From the Control center, you can create an entry on behalf of a space.",
+      "rect": {
+        "x": 83.18,
+        "y": 7.5,
+        "w": 12.45,
+        "h": 4
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/02",
+      "text": "Choose the space of the new entry first.",
+      "rect": {
+        "x": 30.31,
+        "y": 56.71,
+        "w": 39.38,
+        "h": 4.25
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/03",
+      "text": "Then click *Continue*.",
+      "rect": {
+        "x": 63.18,
+        "y": 59.56,
+        "w": 6.82,
+        "h": 4
+      }
+    },
+    {
+      "type": "fill",
+      "image": "/img/assets/interactive-demos/spaces/04",
+      "text": "Give a title to the recipe.",
+      "rect": {
+        "x": 28.91,
+        "y": 35.37,
+        "w": 22.89,
+        "h": 4.75
+      },
+      "value": "Crêpes"
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/05",
+      "text": "Click on *Save*.",
+      "rect": {
+        "x": 80.7,
+        "y": 40.25,
+        "w": 13.59,
+        "h": 4
+      }
+    },
+    {
+      "type": "explain",
+      "image": "/img/assets/interactive-demos/spaces/06",
+      "text": "The Space panel confirms that the entry belongs to France.",
+      "rect": {
+        "x": 78.91,
+        "y": 59.36,
+        "w": 17.19,
+        "h": 11.99
+      },
+      "zoom": true
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/06",
+      "text": "Use the space switcher to move from one place to another.",
+      "rect": {
+        "x": 0.59,
+        "y": 87,
+        "w": 3.13,
+        "h": 5
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/07",
+      "text": "Open the France space.",
+      "rect": {
+        "x": 4.11,
+        "y": 81.24,
+        "w": 17.97,
+        "h": 4.75
+      }
+    },
+    {
+      "type": "explain",
+      "image": "/img/assets/interactive-demos/spaces/08",
+      "text": "In a space, editors only see the recipes of that space, including the one you just created. The recipes of Spain are not listed.",
+      "rect": {
+        "x": 22.03,
+        "y": 0,
+        "w": 77.97,
+        "h": 73.94
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/08",
+      "text": "Central content is available in every space.",
+      "rect": {
+        "x": 5,
+        "y": 28.38,
+        "w": 16.8,
+        "h": 4
+      }
+    },
+    {
+      "type": "click",
+      "image": "/img/assets/interactive-demos/spaces/09",
+      "text": "Let's open a central entry.",
+      "rect": {
+        "x": 39.24,
+        "y": 34.63,
+        "w": 12.98,
+        "h": 8.13
+      }
+    },
+    {
+      "type": "explain",
+      "image": "/img/assets/interactive-demos/spaces/10",
+      "text": "In a space, central content is read-only: it is managed from the Control center.",
+      "rect": {
+        "x": 78.91,
+        "y": 43.24,
+        "w": 17.19,
+        "h": 22.74
+      },
+      "zoom": true
+    }
+  ],
+  "outro": {
+    "text": "Thank you for following this guided tour!",
+    "image": "/img/assets/interactive-demos/spaces/10"
+  }
+}
