@@ -218,7 +218,9 @@ A content type sets its mode under `pluginOptions.spaces` in its `schema.json` f
 }
 ```
 
-Changing the mode of a type, or the spaces it is available in, changes its existing entries at the next start. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) before you deploy such a change.
+If the collection type already has entries, also set `moveEntriesTo` to the space that receives these entries, for example `"moveEntriesTo": "france"`. Without `moveEntriesTo`, the existing entries have no space, and the Content API does not return these entries. The Content-type Builder sets this option for you.
+
+Changing the mode of a type, or the spaces the type is available in, changes the existing entries of the type at the next start. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) before you deploy such a change.
 
 #### Locking Spaces
 
