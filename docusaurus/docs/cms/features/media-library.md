@@ -1427,9 +1427,14 @@ Folder names are checked among the folders that the current place can see in the
 
 Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space assignment of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home does not change the space assignment of the items.
 
-Moving files or folders to another space is refused when an entry that uses a moved file cannot reach the file from that space. Remove the file from the entry first.
+From the Control center, you can also change the space of an item without moving the item, with the _Content availability_ field:
 
-To change the space of a top-level folder from the Control center, click <Icon name="pencil-simple" /> **Rename folder** in the context menu of the folder, then choose _Central_ or _One space_ in the _Content availability_ field. The change applies to everything in the folder, including the nested folders. The space of a single file in Home cannot be changed yet.
+- For a top-level folder, click <Icon name="pencil-simple" /> **Rename folder** in the context menu of the folder, then choose _Central_ or _One space_. The change applies to everything in the folder, including the nested folders.
+- For a file in Home, click the file to open the [details panel](#managing-assets), choose _Central_ or _One space_ in the _Spaces_ section, then click **Save changes**. For a file in a folder, the panel only displays the space inherited from the top-level folder: change the space of that folder, or move the file to Home first.
+
+When you open the details panel from the media field of an entry that belongs to a space, the file can only become central or take the space of that entry.
+
+Moving a file or folder to another space, or changing the space of a file or folder, is refused when an entry that uses one of the files cannot reach the file from the new space. Remove the file from the entry first. Making a file central keeps the links from entries to the file.
 
 In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read why the item is read-only:
 
