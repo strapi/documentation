@@ -1423,6 +1423,8 @@ In the Control center, the table view of the Media Library adds a _Space_ column
   }}
 />
 
+In the grid view, a badge on each card shows the space of the file or folder, or a building icon for central items. Hover over the badge to read the name of the space. In a space, only central items have a badge.
+
 Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
 
 Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space assignment of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home does not change the space assignment of the items.
