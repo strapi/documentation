@@ -187,7 +187,7 @@ When you create a token from the Control center, choose the scope of the token i
 
 Token names are unique across the project, including across spaces. A space only lists the tokens of that space. Tokens that already exist become Project-wide tokens when the plugin is first installed.
 
-The permissions of a _Custom_ token list every content-type, whatever the scope of the token. A Space token can still only reach the content available in its space, even when the permissions include a content-type that is not available in that space.
+In the Control center, the permissions of a _Custom_ token list every content-type. In a space, the permissions leave out the content-types that are not available in that space. A Space token can only reach the content available in its space, even when the permissions of the token include another content-type.
 
 In the Control center, the list of API tokens has a _Space_ column that shows the space of each token, or _Project-wide_, and a filter on the space:
 
