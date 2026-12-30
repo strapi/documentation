@@ -227,7 +227,7 @@ module.exports = ({ env }) => ({
     client: 'postgres',
     connection: {
       ...
-      ssl: env('DATABASE_SSL', false)
+      ssl: env.bool('DATABASE_SSL', false)
     },
   },
 });
