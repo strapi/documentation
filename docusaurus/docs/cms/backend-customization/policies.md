@@ -92,7 +92,7 @@ Policies can be configured using a `config` object:
 ```js title="./src/api/[api-name]/policies/my-policy.js"
 
 module.exports = (policyContext, config, { strapi }) => {
-    if (policyContext.state.user.role.code === config.role) { // if user's role is the same as the one described in configuration
+    if (policyContext.state.user?.role?.type === config.role) { // if user's role is the same as the one described in configuration
       return true;
     }
 
@@ -107,7 +107,7 @@ module.exports = (policyContext, config, { strapi }) => {
 ```ts title="./src/api/[api-name]/policies/my-policy.ts"
 
 export default (policyContext, config, { strapi }) => {
-    if (policyContext.state.user.role.code === config.role) { // if user's role is the same as the one described in configuration
+    if (policyContext.state.user?.role?.type === config.role) { // if user's role is the same as the one described in configuration
       return true;
     }
 
@@ -147,7 +147,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           Before executing the find action in the Restaurant.js controller,
@@ -172,7 +172,7 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           Before executing the find action in the Restaurant.js controller,
@@ -191,7 +191,7 @@ export default {
 
 ### Plugin policies
 
-Plugins can add and expose policies to an application. For example, the [Users & Permissions feature](/cms/features/users-permissions) comes with policies to ensure that the user is authenticated or has the rights to perform an action:
+Plugins can add and expose policies to an application (see [server policies for plugins](/cms/plugins-development/server-policies-middlewares#policies)). For example, a plugin named `my-plugin` with an `is-active` policy can be used as follows:
 
 <Tabs groupId="js-ts">
 
@@ -204,13 +204,13 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
-          The `isAuthenticated` policy prodived with the `users-permissions` plugin 
+          The `is-active` policy provided with the `my-plugin` plugin
           is executed before the `find` action in the `Restaurant.js` controller.
         */
-        policies: ['plugin::users-permissions.isAuthenticated']
+        policies: ['plugin::my-plugin.is-active']
       }
     }
   ]
@@ -228,13 +228,13 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
-          The `isAuthenticated` policy prodived with the `users-permissions` plugin 
+          The `is-active` policy provided with the `my-plugin` plugin
           is executed before the `find` action in the `Restaurant.js` controller.
         */
-        policies: ['plugin::users-permissions.isAuthenticated']
+        policies: ['plugin::my-plugin.is-active']
       }
     }
   ]
@@ -255,7 +255,7 @@ API policies are associated to the routes defined in the API where they have bee
 ```js title="./src/api/restaurant/policies/is-admin.js."
 
 module.exports = async (policyContext, config, { strapi }) => {
-  if (policyContext.state.user.role.name === 'Administrator') {
+  if (policyContext.state.user?.role?.name === 'Administrator') {
     // Go to next policy or will reach the controller's action.
     return true;
   }
@@ -271,7 +271,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -293,7 +293,7 @@ module.exports = {
 ```ts title="./src/api/restaurant/policies/is-admin.ts"
 
 export default (policyContext, config, { strapi }) => {
-  if (policyContext.state.user.role.name === 'Administrator') {
+  if (policyContext.state.user?.role?.name === 'Administrator') {
     // Go to next policy or will reach the controller's action.
     return true;
   }
@@ -310,7 +310,7 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -340,7 +340,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/categories',
-      handler: 'Category.find',
+      handler: 'api::category.category.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -364,7 +364,7 @@ export default {
     {
       method: 'GET',
       path: '/categories',
-      handler: 'Category.find',
+      handler: 'api::category.category.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.ts`
