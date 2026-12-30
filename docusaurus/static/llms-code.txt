@@ -44654,11 +44654,11 @@ if (!originalLoadConfigDir.__tsRuntimePatched) {
 // ============================================
 // This section normalizes database client names for testing.
 // Maps Strapi's client names (sqlite, mysql, postgres) to actual driver names
-// (sqlite3, mysql2, pg) and handles connection pooling.
+// (better-sqlite3, mysql2, pg) and handles connection pooling.
 
 databaseConnection.createConnection = (() => {
   const clientMap = {
-    sqlite: 'sqlite3',
+    sqlite: 'better-sqlite3',
     mysql: 'mysql2',
     postgres: 'pg',
   };
@@ -44707,8 +44707,6 @@ if (typeof jest !== 'undefined' && typeof jest.setTimeout === 'function') {
   jest.setTimeout(30000);
 }
 
-const { createStrapi } = require('@strapi/strapi');
-
 process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 process.env.APP_KEYS = process.env.APP_KEYS || 'testKeyOne,testKeyTwo';
 process.env.API_TOKEN_SALT = process.env.API_TOKEN_SALT || 'test-api-token-salt';
@@ -44721,10 +44719,14 @@ process.env.DATABASE_FILENAME = process.env.DATABASE_FILENAME || ':memory:';
 process.env.STRAPI_DISABLE_CRON = 'true';
 process.env.PORT = process.env.PORT || '0';
 
+// Requiring Strapi loads the .env file, which does not override the variables already set.
+// Require it after setting the variables above, so that tests don't use the development database.
+const { createStrapi } = require('@strapi/strapi');
+
 const databaseClient = process.env.DATABASE_CLIENT || 'sqlite';
 const clientMap = {
-  sqlite: 'sqlite3',
-  'better-sqlite3': 'sqlite3',
+  sqlite: 'better-sqlite3',
+  'better-sqlite3': 'better-sqlite3',
   mysql: 'mysql2',
   postgres: 'pg',
 };
@@ -44847,6 +44849,22 @@ module.exports = { setupStrapi, cleanupStrapi };
 ```
 
 
+## Hello service
+Description: The harness registers a /api/hello route that uses a hello service.
+(Source: https://docs.strapi.io/cms/testing#hello-service)
+
+Language: JavaScript
+File path: ./src/api/hello/services/hello.js
+
+```js
+module.exports = ({ strapi }) => ({
+  getMessage() {
+    return 'Hello World!';
+  },
+});
+```
+
+
 ## (optional) Seed predictable test data
 Description: Export a seeding function from your project script (e.g.
 (Source: https://docs.strapi.io/cms/testing#optional-seed-predictable-test-data)
@@ -44950,9 +44968,6 @@ afterAll(async () => {
 it('strapi is defined', () => {
   expect(strapi).toBeDefined();
 });
-
-require('./hello');
-require('./user');
 ```
 
 Language: YAML
