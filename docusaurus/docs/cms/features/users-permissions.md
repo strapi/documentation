@@ -664,7 +664,7 @@ create: async ctx => {
     depositor: id,
   };
 
-  const data = await strapi.services.deposit.add(depositObj);
+  const data = await strapi.service('api::deposit.deposit').create({ data: depositObj });
 
   // Send 201 `created`
   ctx.created(data);
