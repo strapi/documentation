@@ -101,7 +101,7 @@ tar -xf my-export.tar
 
 After adjusting the `.jsonl` files, re‑create the archive (`tar -cf my-export.tar assets configuration entities links schemas metadata.json`) and import it with `strapi import -f my-export.tar`. If the export has no `assets` folder, leave `assets` out of the command. Encryption and compression are detected automatically based on the file extension.
 
-:::caution
+:::danger
 If the export contains an `assets` folder, keep it in the archive. Importing an archive or a directory without the `assets` folder deletes the existing uploaded files, including when the export was created with `--exclude files`. To leave the existing files untouched, pass [the `--exclude files` option](#exclude-data-types-during-import) to the import command.
 :::
 
