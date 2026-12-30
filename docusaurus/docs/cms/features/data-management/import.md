@@ -33,7 +33,7 @@ The `strapi import` command is part of the [Data Management feature](/cms/featur
 - schemas,
 - the `metadata.json` file.
 
-The archive follows the same structure as the one produced by [`strapi export`](/cms/features/data-management/export): a `.tar` containing `configuration`, `entities`, `links`, and `schemas` folders filled with numbered <ExternalLink to="https://jsonlines.org/" text="JSON lines" /> files. Compression (`.gz`) and encryption (`.enc`) are detected from the file extension, so a plain `.tar` can be imported as well. You can also point `-f` at an unpacked export directory (see [Import from a directory](#import-from-a-directory)).
+The archive follows the same structure as the one produced by [`strapi export`](/cms/features/data-management/export): a `.tar` containing `configuration`, `entities`, `links`, and `schemas` folders filled with numbered <ExternalLink to="https://jsonlines.org/" text="JSON lines" /> files, and an `assets` folder for the uploaded files. Compression (`.gz`) and encryption (`.enc`) are detected from the file extension, so a plain `.tar` can be imported as well. You can also point `-f` at an unpacked export directory (see [Import from a directory](#import-from-a-directory)).
 
 The following documentation details the available options to customize your data import. The import command and all of the available options are run using the [Strapi CLI](/cms/cli#strapi-import).
 
@@ -54,9 +54,10 @@ The following documentation details the available options to customize your data
 - `entities/`: entity records
 - `links/`: relations between entities
 - `schemas/`: schema definitions
+- `assets/`: uploaded files (`assets/uploads`) and their metadata (`assets/metadata`)
 - `metadata.json`: metadata about the export
 
-Each folder contains one or more `.jsonl` (<ExternalLink to="https://jsonlines.org/" text="JSON lines" />) files where each line represents a single record. The format allows you to edit or transform data before re‑importing it.
+Except for `assets/`, each folder contains one or more `.jsonl` (<ExternalLink to="https://jsonlines.org/" text="JSON lines" />) files where each line represents a single record. The format allows you to edit or transform data before re‑importing it.
 
 ### Asset metadata validation
 
@@ -98,7 +99,11 @@ tar -xf my-export.tar
 
 </Tabs>
 
-After adjusting the `.jsonl` files, re‑create the archive (`tar -cf my-export.tar configuration entities links schemas metadata.json`) and import it with `strapi import -f my-export.tar`. Encryption and compression are detected automatically based on the file extension.
+After adjusting the `.jsonl` files, re‑create the archive (`tar -cf my-export.tar assets configuration entities links schemas metadata.json`) and import it with `strapi import -f my-export.tar`. If the export has no `assets` folder, leave `assets` out of the command. Encryption and compression are detected automatically based on the file extension.
+
+:::caution
+If the export contains an `assets` folder, keep it in the archive. Importing an archive or a directory without the `assets` folder deletes the existing uploaded files, including when the export was created with `--exclude files`. To leave the existing files untouched, pass [the `--exclude files` option](#exclude-data-types-during-import) to the import command.
+:::
 
 ## Import from a directory
 
