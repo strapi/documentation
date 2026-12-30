@@ -319,8 +319,14 @@ Both [core routers](#configuring-core-routers) and [custom routers](#creating-cu
 
 [Policies](/cms/backend-customization/policies) can be added to a route configuration:
 
-- by pointing to a policy registered in `./src/policies`, with or without passing a custom configuration
-- or by declaring the policy implementation directly, as a function that takes `policyContext` to extend <ExternalLink to="https://koajs.com/#context" text="Koa's context"/> (`ctx`) and the `strapi` instance as arguments (see [policies documentation](/cms/backend-customization/routes))
+- by pointing to a registered policy by its name (e.g., `global::policy-name` for a policy registered in `./src/policies`),
+- or by passing an object with the `name` of the registered policy and a custom configuration in `config`.
+
+See the [policies documentation](/cms/backend-customization/policies#usage) for the names to use with global, API, and plugin policies.
+
+:::note
+Unlike [middlewares](#middlewares), policies cannot be declared directly in the route configuration as functions.
+:::
 
 <Tabs groupId="core-vs-custom-router">
 
@@ -338,15 +344,10 @@ module.exports = createCoreRouter('api::restaurant.restaurant', {
     find: {
       policies: [
         // point to a registered policy
-        'policy-name',
+        'global::policy-name',
 
         // point to a registered policy with some custom configuration
-        { name: 'policy-name', config: {} }, 
-        
-        // pass a policy implementation directly
-        (policyContext, config, { strapi }) => {
-          return true;
-        },
+        { name: 'global::policy-name', config: {} }, 
       ]
     }
   }
@@ -366,15 +367,10 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
     find: {
       policies: [
         // point to a registered policy
-        'policy-name',
+        'global::policy-name',
 
         // point to a registered policy with some custom configuration
-        { name: 'policy-name', config: {} }, 
-        
-        // pass a policy implementation directly
-        (policyContext, config, { strapi }) => {
-          return true;
-        },
+        { name: 'global::policy-name', config: {} }, 
       ]
     }
   }
@@ -402,15 +398,10 @@ module.exports = {
       config: {
         policies: [
           // point to a registered policy
-          'policy-name',
+          'global::policy-name',
 
           // point to a registered policy with some custom configuration
-          { name: 'policy-name', config: {} }, 
-
-          // pass a policy implementation directly
-          (policyContext, config, { strapi }) => {
-            return true;
-          },
+          { name: 'global::policy-name', config: {} }, 
         ]
       },
     },
@@ -433,15 +424,10 @@ export default {
       config: {
         policies: [
           // point to a registered policy
-          'policy-name',
+          'global::policy-name',
 
           // point to a registered policy with some custom configuration
-          { name: 'policy-name', config: {} }, 
-
-          // pass a policy implementation directly
-          (policyContext, config, { strapi }) => {
-            return true;
-          },
+          { name: 'global::policy-name', config: {} }, 
         ]
       },
     },
@@ -460,7 +446,7 @@ export default {
 
 [Middlewares](/cms/backend-customization/middlewares) can be added to a route configuration:
 
-- by pointing to a middleware registered in `./src/middlewares`, with or without passing a custom configuration
+- by pointing to a middleware registered in `./src/middlewares` with the `global::middleware-name` syntax, with or without passing a custom configuration
 - or by declaring the middleware implementation directly, as a function that takes <ExternalLink to="https://koajs.com/#context" text="Koa's context"/> (`ctx`) and the `strapi` instance as arguments:
 
 <Tabs groupId="core-vs-custom-router">
@@ -480,10 +466,10 @@ module.exports = createCoreRouter('api::restaurant.restaurant', {
     find: {
       middlewares: [
         // point to a registered middleware
-        'middleware-name', 
+        'global::middleware-name', 
 
         // point to a registered middleware with some custom configuration
-        { name: 'middleware-name', config: {} }, 
+        { name: 'global::middleware-name', config: {} }, 
 
         // pass a middleware implementation directly
         (ctx, next) => {
@@ -508,10 +494,10 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
     find: {
       middlewares: [
         // point to a registered middleware
-        'middleware-name', 
+        'global::middleware-name', 
 
         // point to a registered middleware with some custom configuration
-        { name: 'middleware-name', config: {} }, 
+        { name: 'global::middleware-name', config: {} }, 
 
         // pass a middleware implementation directly
         (ctx, next) => {
@@ -545,10 +531,10 @@ module.exports = {
       config: {
         middlewares: [
           // point to a registered middleware
-          'middleware-name', 
+          'global::middleware-name', 
 
           // point to a registered middleware with some custom configuration
-          { name: 'middleware-name', config: {} }, 
+          { name: 'global::middleware-name', config: {} }, 
 
           // pass a middleware implementation directly
           (ctx, next) => {
@@ -576,10 +562,10 @@ export default  {
       config: {
         middlewares: [
           // point to a registered middleware
-          'middleware-name', 
+          'global::middleware-name', 
 
           // point to a registered middleware with some custom configuration
-          { name: 'middleware-name', config: {} }, 
+          { name: 'global::middleware-name', config: {} }, 
 
           // pass a middleware implementation directly
           (ctx, next) => {

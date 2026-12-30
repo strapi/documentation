@@ -34,7 +34,7 @@ Use this table to pick the right mechanism before writing any code:
 | Need | Mechanism |
 | --- | --- |
 | Block a request based on user role or state | [Policy](#policies) |
-| Block a request based on request content (body, headers) | [Policy](#policies) or inline policy in route config |
+| Block a request based on request content (body, headers) | [Policy](#policies) |
 | Return a 403 when a condition is not met | [Policy](#policies) |
 | Reuse the same access rule across multiple routes | Named [policy](#policies) (registered and referenced by name) |
 | Add headers to every response for your plugin's routes | [Route-level middleware](#route-level-middlewares) |
@@ -172,15 +172,6 @@ module.exports = [
       policies: [{ name: 'plugin::my-plugin.hasRole', config: { role: 'editor' } }], // with per-route config
     },
   },
-  {
-    method: 'GET',
-    path: '/public',
-    handler: 'article.findAll',
-    config: {
-      // highlight-next-line
-      policies: [(policyContext, config, { strapi }) => true], // inline policy, no registration needed
-    },
-  },
 ];
 ```
 
@@ -207,15 +198,6 @@ export default [
     config: {
       // highlight-next-line
       policies: [{ name: 'plugin::my-plugin.hasRole', config: { role: 'editor' } }], // with per-route config
-    },
-  },
-  {
-    method: 'GET' as const,
-    path: '/public',
-    handler: 'article.findAll',
-    config: {
-      // highlight-next-line
-      policies: [(policyContext: Core.PolicyContext, config: unknown, { strapi }: { strapi: Core.Strapi }) => true], // inline policy, no registration needed
     },
   },
 ];

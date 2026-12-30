@@ -807,13 +807,13 @@ export default {
 
 [Policies](/cms/backend-customization/policies) can be applied to a GraphQL resolver through the `resolversConfig.[MyResolverName].policies` key.
 
-The `policies` key is an array accepting a list of policies, each item in this list being either a reference to an already registered policy or an implementation that is passed directly (see [policies configuration documentation](/cms/backend-customization/routes#policies)).
+The `policies` key is an array accepting a list of references to already registered policies, with or without a custom configuration (see [policies configuration documentation](/cms/backend-customization/routes#policies)).
 
-Policies directly implemented in `resolversConfig` are functions that take a `context` object and the `strapi` instance as arguments.
-The `context` object gives access to:
+Policies applied to a resolver take a `policyContext` object, the `config` object, and the `strapi` instance as arguments.
+The `policyContext` object gives access to:
 
 * the `parent`, `args`, `context` and `info` arguments of the GraphQL resolver,
-* Koa's <ExternalLink to="https://koajs.com/#context" text="context"/> with `context.http` and <ExternalLink to="https://koajs.com/#ctx-state" text="state"/> with `context.state`.
+* Koa's <ExternalLink to="https://koajs.com/#context" text="context"/> with `policyContext.http` and <ExternalLink to="https://koajs.com/#ctx-state" text="state"/> with `policyContext.state`.
 
 <details>
 <summary> Example of GraphQL policies applied to resolvers</summary>
@@ -832,14 +832,6 @@ module.exports = {
       resolversConfig: {
         'Query.categories': {
           policies: [
-            (context, { strapi }) => {
-              console.log('hello', context.parent)
-              /**
-               * If 'categories' have a parent, the function returns true,
-               * so the request won't be blocked by the policy.
-               */ 
-              return context.parent !== undefined;
-            }
             /**
              * Uses a policy already created in Strapi.
              */
@@ -872,14 +864,6 @@ export default {
       resolversConfig: {
         'Query.categories': {
           policies: [
-            (context, { strapi }) => {
-              console.log('hello', context.parent)
-              /**
-               * If 'categories' have a parent, the function returns true,
-               * so the request won't be blocked by the policy.
-               */ 
-              return context.parent !== undefined;
-            }
             /**
              * Uses a policy already created in Strapi.
              */
@@ -927,7 +911,7 @@ Middlewares with GraphQL can even act on nested resolvers, which offer a more gr
 
 <TabItem value="javascript" label="JavaScript">
 
-```js title"/src/index.js"
+```js title="/src/index.js"
 
 module.exports = {
   register({ strapi }) {
@@ -964,12 +948,12 @@ module.exports = {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
               return resolve(parent, ...rest);
-            }
+            },
             /**
              * Basic middleware example #4
              * Uses a middleware already created in Strapi.
@@ -994,7 +978,7 @@ module.exports = {
 
 <TabItem value="typescript" label="TypeScript">
 
-```ts title"/src/index.ts"
+```ts title="/src/index.ts"
 
 export default {
   register({ strapi }) {
@@ -1031,12 +1015,12 @@ export default {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
               return resolve(parent, ...rest);
-            }
+            },
 
             /**
              * Basic middleware example #4
