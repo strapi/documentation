@@ -222,6 +222,8 @@ module.exports = ({ env }) => {
 
 This configuration mirrors the defaults used in production but converts `better-sqlite3` to the `sqlite` client Strapi expects.
 
+The tests use SQLite, even if your project uses another database. If `better-sqlite3` is not installed in your project, add it as a development dependency.
+
 <details>
 <summary>Dist directory and multiple database configurations:</summary>
 
@@ -727,6 +729,18 @@ What the test harness does:
 :::note
 The code example for the `tests/strapi.js` harness highlights lines 313-321 because these are optional, to be used if you [seed predictable test data](#optional-seed-predictable-test-data).
 :::
+
+### Hello service
+
+The harness registers a `/api/hello` route that uses a `hello` service. Create `src/api/hello/services/hello.js` with the following content:
+
+```js title="./src/api/hello/services/hello.js"
+module.exports = ({ strapi }) => ({
+  getMessage() {
+    return 'Hello World!';
+  },
+});
+```
 
 Once these files are in place, the harness handles several Strapi 5 requirements automatically, letting you focus on writing actual test logic rather than configuration boilerplate.
 
