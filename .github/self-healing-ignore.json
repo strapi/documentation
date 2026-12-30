@@ -3449,6 +3449,11 @@
       "number": 29303,
       "reason": "Router: Internal bug fix to Document Service backend implementation. No changes to public API surface (methods, signatures, or types that users interact with). The fix enables a previously-failing scenario but doesn't require updates to user-facing API documentation.",
       "added": "2026-12-25"
+    },
+    {
+      "number": 29316,
+      "reason": "Router: Internal admin UI bug fix for permission handling in Live Preview. Fixes a UX issue where users could see edit controls for fields they lack permission to update. No new features, configuration, or user-facing behavioral changes that require documentation.",
+      "added": "2026-12-30"
     }
   ]
 }
