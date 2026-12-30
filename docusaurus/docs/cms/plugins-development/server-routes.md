@@ -365,9 +365,9 @@ Each route accepts an optional `config` object with the following properties:
 
 ### `policies`
 
-**Type:** `Array<string | PolicyHandler | { name: string; config?: object }>`
+**Type:** `Array<string | { name: string; config?: object }>`
 
-Policies to run before the controller action. Each item is either a policy name string, an inline function, or an object with required `name` and optional `config`.
+Policies to run before the controller action. Each item is either a policy name string or an object with required `name` and optional `config`.
 
 The `config` object is passed as-is to the policy function's second argument. The shape of this object depends on the policy.
 
