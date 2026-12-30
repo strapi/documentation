@@ -23368,7 +23368,7 @@ strapi import -f ./my-export
 
 ### `strapi transfer`
 
-[Transfers data](/cms/features/data-management/transfer) between 2 Strapi instances. This command is primarily intended for use between a local instance and a remote instance or 2 remote instances. The `transfer` command requires a Transfer token, which is generated in the destination instance Admin panel. See the [User Guide](/cms/features/data-management#admin-panel-settings) for detailed documentation on creating Transfer tokens.
+[Transfers data](/cms/features/data-management/transfer) between 2 Strapi instances. This command is primarily intended for use between a local instance and a remote instance or 2 remote instances. The `transfer` command requires a Transfer token, which is generated in the Admin panel of the remote instance: the destination instance with `--to`, or the source instance with `--from`. See the [User Guide](/cms/features/data-management#admin-panel-settings) for detailed documentation on creating Transfer tokens.
 
 :::caution
 The destination Strapi instance should be running with the `start` command and not the `develop` command.
@@ -37478,11 +37478,16 @@ The following documentation details the available options to customize your data
 
 ## Understand the exported archive
 
-The exported `.tar` archive contains a flat structure of numbered [JSON lines](https://jsonlines.org/) files arranged in folders for each exported resource:
+The exported `.tar` archive contains the uploaded files and a flat structure of numbered [JSON lines](https://jsonlines.org/) files arranged in folders for each exported resource:
 
 ```text
 export_202401011230.tar
 ├── metadata.json
+├── assets/
+│   ├── metadata/
+│   │   └── my_image_c5c0bd8e29.png.json
+│   └── uploads/
+│       └── my_image_c5c0bd8e29.png
 ├── configuration/
 │   └── configuration_00001.jsonl
 ├── entities/
@@ -37493,7 +37498,7 @@ export_202401011230.tar
     └── schemas_00001.jsonl
 ```
 
-Each folder (except for `metadata.json`) contains one or more `.jsonl` files named sequentially (e.g., `entities_00001.jsonl`). Each line in these `.jsonl` files represents a single record, making the archive convenient for line‑by‑line processing or conversion to formats such as CSV. To inspect these files directly, export without compression or encryption:
+Each folder (except for `assets/`) contains one or more `.jsonl` files named sequentially (e.g., `entities_00001.jsonl`). Each line in these `.jsonl` files represents a single record, making the archive convenient for line‑by‑line processing or conversion to formats such as CSV. To inspect these files directly, export without compression or encryption:
 
 ```bash
 yarn strapi export --no-encrypt --no-compress -f my-export
@@ -37689,7 +37694,7 @@ The `strapi import` command is part of the [Data Management feature](/cms/featur
 - schemas,
 - the `metadata.json` file.
 
-The archive follows the same structure as the one produced by [`strapi export`](/cms/features/data-management/export): a `.tar` containing `configuration`, `entities`, `links`, and `schemas` folders filled with numbered [JSON lines](https://jsonlines.org/) files. Compression (`.gz`) and encryption (`.enc`) are detected from the file extension, so a plain `.tar` can be imported as well. You can also point `-f` at an unpacked export directory (see [Import from a directory](#import-from-a-directory)).
+The archive follows the same structure as the one produced by [`strapi export`](/cms/features/data-management/export): a `.tar` containing `configuration`, `entities`, `links`, and `schemas` folders filled with numbered [JSON lines](https://jsonlines.org/) files, and an `assets` folder for the uploaded files. Compression (`.gz`) and encryption (`.enc`) are detected from the file extension, so a plain `.tar` can be imported as well. You can also point `-f` at an unpacked export directory (see [Import from a directory](#import-from-a-directory)).
 
 The following documentation details the available options to customize your data import. The import command and all of the available options are run using the [Strapi CLI](/cms/cli#strapi-import).
 
@@ -37710,9 +37715,10 @@ The following documentation details the available options to customize your data
 - `entities/`: entity records
 - `links/`: relations between entities
 - `schemas/`: schema definitions
+- `assets/`: uploaded files (`assets/uploads`) and their metadata (`assets/metadata`)
 - `metadata.json`: metadata about the export
 
-Each folder contains one or more `.jsonl` ([JSON lines](https://jsonlines.org/)) files where each line represents a single record. The format allows you to edit or transform data before re‑importing it.
+Except for `assets/`, each folder contains one or more `.jsonl` ([JSON lines](https://jsonlines.org/)) files where each line represents a single record. The format allows you to edit or transform data before re‑importing it.
 
 ### Asset metadata validation
 
@@ -37740,7 +37746,11 @@ npm run strapi export -- --no-encrypt --no-compress -f my-export
 tar -xf my-export.tar
 ```
 
-After adjusting the `.jsonl` files, re‑create the archive (`tar -cf my-export.tar configuration entities links schemas metadata.json`) and import it with `strapi import -f my-export.tar`. Encryption and compression are detected automatically based on the file extension.
+After adjusting the `.jsonl` files, re‑create the archive (`tar -cf my-export.tar assets configuration entities links schemas metadata.json`) and import it with `strapi import -f my-export.tar`. If the export has no `assets` folder, leave `assets` out of the command. Encryption and compression are detected automatically based on the file extension.
+
+:::danger
+If the export contains an `assets` folder, keep it in the archive. Importing an archive or a directory without the `assets` folder deletes the existing uploaded files, including when the export was created with `--exclude files`. To leave the existing files untouched, pass [the `--exclude files` option](#exclude-data-types-during-import) to the import command.
+:::
 
 ## Import from a directory
 
@@ -37931,7 +37941,7 @@ You cannot pass both `--to` and `--from`. If you pass neither, the command runs 
 A salt transfer token should be defined in the [admin panel configuration](/cms/configurations/admin-panel) file.
 :::
 
-The `strapi transfer` command requires a transfer token issued by the destination instance. To generate a transfer token in the admin panel use the instructions in the [User Guide](/cms/features/data-management#admin-panel-settings).
+The `strapi transfer` command requires a transfer token issued by the remote instance: the destination instance when pushing data with `--to`, or the source instance when pulling data with `--from`. To generate a transfer token in the admin panel use the instructions in the [User Guide](/cms/features/data-management#admin-panel-settings).
 
 Transfer tokens are [managed from the admin panel](/cms/features/data-management#admin-panel-settings), where you can also manage role-based permissions to tokens including `view`, `create`, `read`, `regenerate`, and `delete`.
 

@@ -27064,7 +27064,7 @@ export default ({ env }) => ({
 Source: https://docs.strapi.io/cms/features/data-management/export
 
 ## Understand the exported archive
-Description: The exported .tar archive contains a flat structure of numbered files arranged in folders for each exported resource:
+Description: The exported .tar archive contains the uploaded files and a flat structure of numbered files arranged in folders for each exported resource:
 (Source: https://docs.strapi.io/cms/features/data-management/export#understand-the-exported-archive)
 
 Language: Bash
@@ -27088,6 +27088,11 @@ File path: N/A
 ```text
 export_202401011230.tar
 ├── metadata.json
+├── assets/
+│   ├── metadata/
+│   │   └── my_image_c5c0bd8e29.png.json
+│   └── uploads/
+│       └── my_image_c5c0bd8e29.png
 ├── configuration/
 │   └── configuration_00001.jsonl
 ├── entities/
