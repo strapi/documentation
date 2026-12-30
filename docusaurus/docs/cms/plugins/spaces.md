@@ -19,7 +19,7 @@ The Spaces plugin splits one Strapi project into spaces, such as one space per b
 </Tldr>
 
 :::info Closed beta
-Please note that this feature is currently only available as a closed beta. Its public release is planned for Q1 2027.
+Please note that this feature is currently only available as a closed beta.
 :::
 
 With the Spaces plugin, teams that manage several brands, markets, or websites run one Strapi project instead of one project for each. Each space keeps its own content, and the Control center, above the spaces, is where administrators manage the shared content, the users, and the roles of the whole project.
