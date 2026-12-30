@@ -24,3 +24,5 @@ docs/superpowers/
 
 # Local git worktrees created inside the repository. Never tracked.
 .worktrees/
+.vercel
+.env*

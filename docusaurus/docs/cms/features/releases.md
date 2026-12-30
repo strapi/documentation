@@ -419,3 +419,28 @@ Plugin developers can find how to add these extensions in [Admin hooks](/cms/plu
 :::caution
 Some hooks used to extend Releases, whose name is prefixed with `unstable_` are unstable and may change in a minor release.
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), a release either belongs to a space or is project-wide:
+
+- A space release belongs to one space, and can only hold the entries of that space.
+- A project-wide release can hold central entries and the entries of every space. A space sees the project-wide releases, and can add or remove the entries of the space, but cannot change the settings of a project-wide release, publish the release, or delete the release. In a project-wide release, each space only sees the entries of that space and the central entries.
+
+A space release is created from its space, or from the Control center by choosing the space. A project-wide release is created from the Control center only.
+
+When you create a release from the Control center, choose _Project-wide_ (default) or _One space_ in the _Content availability_ field. For _One space_, also select the space in the _Space_ field. The choice cannot be changed after the release is created.
+
+<ThemedImage
+  alt="Spaces section of the form used to create a release"
+  sources={{
+    light: '/img/assets/spaces/release-create-space.png',
+    dark: '/img/assets/spaces/release-create-space_DARK.png',
+  }}
+/>
+
+In a space, the releases list shows the releases of that space and the project-wide releases. Central entries are added from the Control center, and only to project-wide releases.
+
+The releases list has a _Spaces_ column that shows the space of each release, or _Project-wide_. In the Control center, the list also has a filter on the space. On the page of a release, a _Space_ column shows the space of each entry, and the **Group by** dropdown can group the entries by space.
+
+The status and the entry counts of a release cover the entries of every space. A project-wide release blocked by an entry of one space stays blocked for every space.

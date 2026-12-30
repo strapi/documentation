@@ -143,3 +143,17 @@ The `strapi transfer` command verifies asset integrity using SHA-256 checksums b
 <CustomDocCard icon="terminal" title="Export" description="Learn how to export data from a Strapi instance." link="/cms/features/data-management/export"/>
 <CustomDocCard icon="terminal" title="Transfer" description="Learn how to transfer data from a Strapi instance to another one." link="/cms/features/data-management/transfer"/>
 </CustomDocCardsWrapper>
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), an export, import, or transfer always covers the whole project.
+
+:::warning
+During the beta, do not run `strapi import` or `strapi transfer` into a project that uses Spaces. The import replaces the spaces of that project: the next start deletes each space that has no file in `/src/spaces`, with all the content of the space. API tokens, roles, and releases do not keep their space.
+:::
+
+If you import or transfer data from a project with Spaces into a project without the plugin, every entry loses its space, as after an [uninstallation](/cms/plugins/spaces#uninstallation): the content of all spaces becomes project-wide. Strapi lists the schema differences and asks you to confirm, unless you use the `--force` option. Entries of different spaces can hold the same unique value. These duplicates stay, or make the import or transfer fail if the database has a unique index on the field. Back up the target project first, because the import or transfer replaces the content of the target project.
+
+An imported entry keeps the space recorded in the imported data. An entry of a per-space content-type imported with no space is unassigned: the next start moves the entry to the space set by `moveEntriesTo`, if any (see [Changing the mode of a content type](/cms/plugins/spaces/configuration#from-central-to-per-space)).
+
+Without a valid Spaces license, creating content is disabled, but transfer tokens can still be created, so that you can transfer the data of the project (see [License and number of spaces](/cms/plugins/spaces#license-and-number-of-spaces)).

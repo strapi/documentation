@@ -29027,6 +29027,34 @@ export default async function fetchContentType(
 ```
 
 
+## Working with Spaces
+Description: Use both values to open the website that matches the space.
+(Source: https://docs.strapi.io/cms/features/preview#working-with-spaces)
+
+Language: JavaScript
+File path: config/admin.ts|js
+
+```js
+// …
+async handler(uid, { documentId, locale, status, space, ownerSpace }) {
+  const document = await strapi.documents(uid).findOne({ documentId });
+  const pathname = getPreviewPathname(uid, { locale, document });
+
+  if (!pathname) {
+    return null;
+  }
+
+  const websiteSpace = space ?? ownerSpace;
+  const website = websiteSpace
+    ? `https://${websiteSpace.slug}.example.com`
+    : 'https://www.example.com';
+
+  return `${website}${pathname}?status=${status}`;
+},
+// …
+```
+
+
 
 # MCP server
 Source: https://docs.strapi.io/cms/features/strapi-mcp-server
@@ -43442,6 +43470,345 @@ const sentryInstance = strapi
   .plugin('sentry')
   .service('sentry')
   .getInstance();
+```
+
+
+
+# Spaces plugin
+Source: https://docs.strapi.io/cms/plugins/spaces
+
+## Installation
+Description: During the closed beta, Spaces has no stable release, and the install command needs the tag of a beta version.
+(Source: https://docs.strapi.io/cms/plugins/spaces#installation)
+
+Language: Bash
+File path: N/A
+
+```bash
+yarn strapi enterprise install plugin-spaces@experimental-<commit>
+```
+
+---
+Language: Bash
+File path: N/A
+
+```bash
+npm run strapi enterprise install plugin-spaces@experimental-<commit>
+```
+
+---
+Language: Bash
+File path: N/A
+
+```bash
+pnpm strapi enterprise install plugin-spaces@experimental-<commit>
+```
+
+
+## Declaring a space
+Description: Each space is declared in its own file, /src/spaces/ .json, as in the following example:
+(Source: https://docs.strapi.io/cms/plugins/spaces#declaring-a-space)
+
+Language: JSON
+File path: /src/spaces/spain.json
+
+```json
+{
+  "slug": "spain",
+  "name": "Spain",
+  "description": "The Spanish website",
+  "initials": "ES",
+  "color": "rose",
+  "tintNavigation": true
+}
+```
+
+
+## Setting the mode of a content type
+Description: A content type sets its mode under pluginOptions.spaces in its schema.json file.
+(Source: https://docs.strapi.io/cms/plugins/spaces#setting-the-mode-of-a-content-type)
+
+Language: JSON
+File path: /src/api/article/content-types/article/schema.json
+
+```json
+{
+  "kind": "collectionType",
+  "collectionName": "articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "Article"
+  },
+  "pluginOptions": {
+    "spaces": {
+      "mode": "per-space",
+      "availableIn": ["france", "spain"]
+    }
+  },
+  "attributes": {
+    "title": { "type": "string" }
+  }
+}
+```
+
+
+## Locking Spaces
+Description: To stop the creation of new content without losing data, for example before you uninstall the plugin, set the locked option to true in the plugins configuration file, either directly or through an environment variable, then restart Strapi:
+(Source: https://docs.strapi.io/cms/plugins/spaces#locking-spaces)
+
+Language: JavaScript
+File path: /config/plugins.js
+
+```js
+module.exports = ({ env }) => ({
+  spaces: {
+    config: {
+      locked: env.bool('STRAPI_SPACES_LOCKED', false),
+    },
+  },
+});
+```
+
+---
+Language: TypeScript
+File path: /config/plugins.ts
+
+```ts
+export default ({ env }) => ({
+  spaces: {
+    config: {
+      locked: env.bool('STRAPI_SPACES_LOCKED', false),
+    },
+  },
+});
+```
+
+
+
+# Spaces configuration
+Source: https://docs.strapi.io/cms/plugins/spaces/configuration
+
+## Space files
+Description: Each space has one file in /src/spaces, named after its slug, as in the following example:
+(Source: https://docs.strapi.io/cms/plugins/spaces/configuration#space-files)
+
+Language: JSON
+File path: /src/spaces/spain.json
+
+```json
+{
+  "slug": "spain",
+  "name": "Spain",
+  "description": "The Spanish website",
+  "initials": "ES",
+  "color": "rose",
+  "tintNavigation": true
+}
+```
+
+
+## Spaces options of content types
+Description: A content type sets its spaces options under pluginOptions.spaces in its schema.json file, as in the following example:
+(Source: https://docs.strapi.io/cms/plugins/spaces/configuration#spaces-options-of-content-types)
+
+Language: JSON
+File path: /src/api/article/content-types/article/schema.json
+
+```json
+{
+  "pluginOptions": {
+    "spaces": {
+      "mode": "per-space",
+      "availableIn": ["france", "spain"],
+      "moveEntriesTo": "france"
+    }
+  }
+}
+```
+
+
+## From central to per-space
+Description: moveEntriesTo is part of the schema file, so the choice applies in every environment where you deploy the schema.
+(Source: https://docs.strapi.io/cms/plugins/spaces/configuration#from-central-to-per-space)
+
+Language: JSON
+File path: N/A
+
+```json
+[spaces] Put 12 documents of api::article.article with no space in france
+```
+
+
+## Removing a space from a content type
+Description: Removing a space from the availableIn list of a per-space collection type deletes the entries of the type in that space, at the next start, in every environment:
+(Source: https://docs.strapi.io/cms/plugins/spaces/configuration#removing-a-space-from-a-content-type)
+
+Language: JSON
+File path: N/A
+
+```json
+[spaces] Deleted 12 documents of api::article.article in spain: spain is no longer in its availableIn
+```
+
+
+## Deleting a space
+Description: To delete a space, remove its file from /src/spaces, or delete the space from Settings > Spaces in the admin panel while in development mode (see deleting a space).
+(Source: https://docs.strapi.io/cms/plugins/spaces/configuration#deleting-a-space)
+
+Language: JSON
+File path: N/A
+
+```json
+[spaces] Deleting space spain: its file is gone
+```
+
+
+
+# Spaces and the Content API
+Source: https://docs.strapi.io/cms/plugins/spaces/content-api
+
+## Resolving the space of a request
+Description: Code example from "Resolving the space of a request"
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#resolving-the-space-of-a-request)
+
+Language: JavaScript
+File path: .config.js
+
+```js
+GET /api/articles?space=france
+```
+
+---
+Language: JavaScript
+File path: .config.js
+
+```js
+POST /graphql?space=france
+```
+
+
+## Reading content
+Description: Without the space parameter, sorting and pagination run on the entries of every space as one list.
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#reading-content)
+
+Language: JavaScript
+File path: .config.js
+
+```js
+GET /api/articles?space=france&locale=fr
+```
+
+
+## Identifying the space of an entry
+Description: Each entry in a REST or GraphQL response has a read-only strapiSpace key: the slug of its space, or null for a central entry.
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#identifying-the-space-of-an-entry)
+
+Language: JSON
+File path: .config.js
+
+```json
+{
+  "data": [
+    {
+      "documentId": "a1b2c3d4e5f6g7h8i9j0klm",
+      "title": "Spring collection",
+      "strapiSpace": "france"
+    },
+    {
+      "documentId": "znrlzntu9ei5onjvwfaalu2v",
+      "title": "Terms and conditions",
+      "strapiSpace": null
+    }
+  ]
+}
+```
+
+Language: JavaScript
+File path: .config.js
+
+```js
+{
+  articles {
+    title
+    strapiSpace
+  }
+}
+```
+
+
+## Creating entries
+Description: A Space token creates in its space.
+(Source: https://docs.strapi.io/cms/plugins/spaces/content-api#creating-entries)
+
+Language: JavaScript
+File path: .config.js
+
+```js
+POST /api/articles?space=france
+```
+
+
+
+# Spaces and custom code
+Source: https://docs.strapi.io/cms/plugins/spaces/custom-code
+
+## Code that runs outside a request
+Description: To run code in one space, wrap it in runInSpace():
+(Source: https://docs.strapi.io/cms/plugins/spaces/custom-code#code-that-runs-outside-a-request)
+
+Language: JavaScript
+File path: /config/cron-tasks.js
+
+```js
+module.exports = {
+  createFrenchHighlight: {
+    task: async ({ strapi }) => {
+      await strapi
+        .plugin('spaces')
+        .service('request-space')
+        .runInSpace('france', async () => {
+          // Reads the entries of the 'france' space and the central entries,
+          // and creates in the 'france' space
+          await strapi.documents('api::highlight.highlight').create({
+            data: { title: 'Weekly highlight' },
+          });
+        });
+    },
+    options: { rule: '0 9 * * 1' },
+  },
+};
+```
+
+---
+Language: TypeScript
+File path: /config/cron-tasks.ts
+
+```ts
+export default {
+  createFrenchHighlight: {
+    task: async ({ strapi }) => {
+      await strapi
+        .plugin('spaces')
+        .service('request-space')
+        .runInSpace('france', async () => {
+          // Reads the entries of france and the central entries,
+          // and creates in france
+          await strapi.documents('api::highlight.highlight').create({
+            data: { title: 'Weekly highlight' },
+          });
+        });
+    },
+    options: { rule: '0 9 * * 1' },
+  },
+};
+```
+
+Language: TypeScript
+File path: N/A
+
+```ts
+runInSpace<Result>(spaceSlug: string, work: () => Result | Promise<Result>): Promise<Result>
 ```
 
 

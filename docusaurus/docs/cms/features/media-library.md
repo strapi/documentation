@@ -1403,3 +1403,49 @@ Because an API may need to serve static assets, every new Strapi project include
 :::caution
 The dotfiles are not exposed. It means that every file name that starts with `.`, such as `.htaccess` or `.gitignore`, are not served.
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), a file or folder is either central, which means managed from the Control center and read-only in every space, or belongs to one space. The following rules apply:
+
+- A file uploaded to Home from a space belongs to that space. A file uploaded to Home from the Control center is central.
+- A folder created in a space belongs to that space. When you create a folder in Home from the Control center, choose whether the folder is central or belongs to a space.
+- A nested file or folder inherits the space of its parent folder.
+- A space can use central files in the entries of the space, but cannot add anything to a central folder, and cannot move, replace, or delete central files and folders.
+
+In the Control center, the table view of the Media Library adds a _Space_ column, showing _Central_ or the space of each file and folder, and a filter on the space:
+
+<ThemedImage
+  alt="Space column and space filter in the Media Library table view of the Control center"
+  sources={{
+    light: '/img/assets/spaces/ml-control-center-table.png',
+    dark: '/img/assets/spaces/ml-control-center-table_DARK.png',
+  }}
+/>
+
+In the grid view, a badge on each card shows the space of the file or folder, or a building icon for central items. Hover over the badge to read the name of the space. In a space, only central items have a badge.
+
+Folder names are checked among the folders that the current place can see in the same parent folder. 2 spaces can each hold a folder with the same name, but a space cannot reuse the name of a central folder, and the Control center cannot reuse the name of a folder of any space.
+
+Moving files or folders into a folder gives the moved items, and everything a moved folder contains, the space assignment of the top-level folder of the destination. Moving items into a central folder makes the items central, and entries keep the links to the moved files. Moving items to Home does not change the space assignment of the items.
+
+From the Control center, you can also change the space of an item without moving the item, with the _Content availability_ field:
+
+- For a top-level folder, click <Icon name="pencil-simple" /> **Rename folder** in the context menu of the folder, then choose _Central_ or _One space_. The change applies to everything in the folder, including the nested folders.
+- For a file in Home, click the file to open the [details panel](#managing-assets), choose _Central_ or _One space_ in the _Spaces_ section, then click **Save changes**. For a file in a folder, the panel only displays the space inherited from the top-level folder: change the space of that folder, or move the file to Home first.
+
+When you open the details panel from the media field of an entry that belongs to a space, the file can only become central or take the space of that entry.
+
+Moving a file or folder to another space, or changing the space of a file or folder, is refused when an entry that uses one of the files cannot reach the file from the new space. Remove the file from the entry first. Making a file central keeps the links from entries to the file.
+
+In a space, central files and folders show a lock icon next to the file or folder name. Hover over the icon to read why the item is read-only:
+
+<ThemedImage
+  alt="Lock icon on a central file in the Media Library of a space"
+  sources={{
+    light: '/img/assets/spaces/ml-central-asset-in-space.png',
+    dark: '/img/assets/spaces/ml-central-asset-in-space_DARK.png',
+  }}
+/>
+
+The public URL of a file works whatever the space of the file: Spaces separates files in the admin panel and in the APIs only.

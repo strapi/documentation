@@ -201,3 +201,17 @@ sources={{
     dark: '/img/assets/getting-started/login-page-sso-dark.png',
   }}
 />
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the admin panel shows one place at a time: a space, or the Control center. The space switcher at the bottom of the main navigation shows the current place, and lets users who hold roles in several places move to another one. For a user who holds roles in one space only, the space switcher shows that space and does not open.
+
+<ThemedImage
+  alt="Space switcher"
+  sources={{
+    light: '/img/assets/spaces/spaces-switcher.png',
+    dark: '/img/assets/spaces/spaces-switcher_DARK.png',
+  }}
+/>
+
+In a space, the main navigation and the settings only show what the space can use. Project-wide settings, such as the Content-type Builder, webhooks, or transfer tokens, are managed from the Control center.

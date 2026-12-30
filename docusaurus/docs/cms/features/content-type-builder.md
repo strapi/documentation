@@ -994,3 +994,38 @@ Content-types that the Content-type Builder does not manage, such as the ones co
 To keep all the content-types, use **Delete folder** instead.
 :::
 
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), the *Basic settings* tab of a content-type has a _Content availability_ setting:
+
+- _Central_: the entries are managed in the Control center and are read-only in every space. This is the default.
+- _Per space_, for collection types: each space creates and owns the entries of that space. In the _Available in_ field, choose _All spaces_, which includes the spaces added later, or a list of spaces.
+- _One space_, for single types: the entry belongs to a single space and is editable in that space and in the Control center. Choose the space in the _Space_ field.
+
+<ThemedImage
+  alt="Content availability setting of a content-type"
+  sources={{
+    light: '/img/assets/spaces/ctb-content-availability.png',
+    dark: '/img/assets/spaces/ctb-content-availability_DARK.png',
+  }}
+/>
+
+The setting is saved in the `pluginOptions.spaces` object of the content-type schema, and like any schema change, the setting is only editable in development. The Content-type Builder is only available in the Control center.
+
+When you change the content availability of a saved content-type, the Content-type Builder shows what the change does at the next start:
+
+- A central collection type that becomes per-space shows an _Assign existing entries to_ field. Choose the space that receives the existing entries at the next start. The Content-type Builder saves the choice as `moveEntriesTo` in the schema of the content-type, so each environment moves the existing entries at the next start of that environment, for example after you deploy the change. A warning also says that the links that the new space cannot reach are deleted.
+- A single type moved to another space shows a warning: the entry moves to the new space, and the links that the new space cannot reach are deleted.
+- A per-space content-type that becomes central shows a warning: the entries of the content-type become central. The change cannot be undone.
+
+<ThemedImage
+  alt="Assign existing entries to field of a central collection type that becomes per-space"
+  sources={{
+    light: '/img/assets/spaces/ctb-assign-existing-entries.png',
+    dark: '/img/assets/spaces/ctb-assign-existing-entries_DARK.png',
+  }}
+/>
+
+:::caution
+Removing a space from the _Available in_ field of a saved collection type deletes the entries of the content-type in that space at the next start of every environment. Like any other change in the Content-type Builder, the removal applies when you click **Finish** and save. See [Changing the mode of a content type](/cms/plugins/spaces/configuration#changing-the-mode-of-a-content-type) for what happens to existing entries.
+:::

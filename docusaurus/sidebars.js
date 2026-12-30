@@ -194,6 +194,14 @@ const sidebars = {
         },
         {
           type: 'doc',
+          label: 'Spaces',
+          id: 'cms/plugins/spaces',
+          customProps: {
+            enterprise: true
+          }
+        },
+        {
+          type: 'doc',
           label: 'Strapi AI Enterprise',
           id: 'cms/plugins/strapi-ai-enterprise',
           customProps: {

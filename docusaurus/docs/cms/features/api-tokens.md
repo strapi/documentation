@@ -53,6 +53,7 @@ sources={{
 
 Most configuration options for API tokens are available in the admin panel, and your Strapi project's code can be used to alter how API tokens are generated.
 
+
 ### Admin panel settings
 
 **Path to configure the feature:** <Icon name="gear-six" /> _Settings > Global settings > API Tokens_
@@ -165,3 +166,41 @@ When performing a request to Strapi's REST API, the API token should be added to
 :::note
 Read-only API tokens can only access the `find` and `findOne` actions. This includes the Media Library folder endpoints of the [REST API](/cms/api/rest/upload#browse-folders) and the folder queries of the [GraphQL API](/cms/api/graphql#upload-folders), which return the name and path of every folder.
 :::
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+
+With the [Spaces plugin](/cms/plugins/spaces), an API token works in one space or in the whole project:
+
+- A _Space token_ is bound to one space. A Space token reads the content of that space and the central content, and only writes the content of that space.
+- A _Project-wide token_ is not bound to a space. A Project-wide token reads and writes the content of every space and the central content.
+
+When you create a token from the Control center, choose _Project-wide token_ or _Space token_ in the _Token scope_ field. The scope cannot be changed later. When you create a token from inside a space, the token is always a Space token for that space.
+
+<ThemedImage
+  alt="Spaces section of the API token form"
+  sources={{
+    light: '/img/assets/spaces/api-tokens-create-space.png',
+    dark: '/img/assets/spaces/api-tokens-create-space_DARK.png',
+  }}
+/>
+
+Token names are unique across the project, including across spaces. A space only lists the tokens of that space. Tokens that already exist become Project-wide tokens when the plugin is first installed.
+
+In the Control center, the permissions of a _Custom_ token list every content-type. In a space, the permissions leave out the content-types that are not available in that space. A Space token can only reach the content available in its space, even when the permissions of the token include another content-type.
+
+In the Control center, the list of API tokens has a _Space_ column that shows the space of each token, or _Project-wide_, and a filter on the space:
+
+<ThemedImage
+  alt="API tokens list with the Space column"
+  sources={{
+    light: '/img/assets/spaces/api-tokens-space-column.png',
+    dark: '/img/assets/spaces/api-tokens-space-column_DARK.png',
+  }}
+/>
+
+A website usually reads with a Space token, to only get the content of its space and the central content. An integration that aggregates the content of several spaces should use a Project-wide token instead. The Spaces and the Content API page explains how each kind of token reads and writes content:
+
+<CustomDocCardsWrapper>
+<CustomDocCard icon="cube" title="Spaces and the Content API" description="Space tokens, Project-wide tokens, the space parameter, and errors." link="/cms/plugins/spaces/content-api" />
+</CustomDocCardsWrapper>

@@ -194,3 +194,13 @@ A plugin can display information:
 - Between the workflow settings and the stages, when creating or editing a workflow.
 
 Plugin developers can find how to add this information in [Admin injection zones](/cms/plugins-development/admin-injection-zones#injecting-into-review-workflows-zones).
+
+### Working with Spaces <EnterpriseBadge tooltip="This is available as a paid plugin with the Enterprise plan."/> <AddonBadge name="spaces" /> {#working-with-spaces}
+
+With the [Spaces plugin](/cms/plugins/spaces), review workflows and their stages are project-wide: each workflow applies to the entries of its content-types, in every space. Workflows are managed from the Control center, and are read-only in a space.
+
+To move an entry between stages, a user needs a role allowed on that stage in the space of the entry, or in the Control center when working from the Control center. If no role available in a space allows a stage, only a super admin, or a user working from the Control center, can move the entries of that space through the stage.
+
+In the _Review stage_ drop-down list of an entry, the stages that the roles of the user do not allow in the current place are displayed but disabled.
+
+An entry can only be assigned to a user who holds a role in the space of the entry, or in the Control center. A central entry can only be assigned to a user who holds a role in the Control center.
