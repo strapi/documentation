@@ -48,11 +48,14 @@ In configuration files, a `env()` utility allows defining defaults and [casting 
 ```js title="./config/database.js"
 
 module.exports = ({ env }) => ({
-  connections: {
-    default: {
-      settings: {
-        password: env('DATABASE_PASSWORD'),
-      },
+  connection: {
+    client: 'postgres',
+    connection: {
+      host: env('DATABASE_HOST', 'localhost'),
+      port: env.int('DATABASE_PORT', 5432),
+      database: env('DATABASE_NAME', 'strapi'),
+      user: env('DATABASE_USERNAME', 'strapi'),
+      password: env('DATABASE_PASSWORD', 'strapi'),
     },
   },
 });
@@ -66,11 +69,14 @@ module.exports = ({ env }) => ({
 import type { Core } from '@strapi/strapi';
 
 export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database => ({
-  connections: {
-    default: {
-      settings: {
-        password: env('DATABASE_PASSWORD'),
-      },
+  connection: {
+    client: 'postgres',
+    connection: {
+      host: env('DATABASE_HOST', 'localhost'),
+      port: env.int('DATABASE_PORT', 5432),
+      database: env('DATABASE_NAME', 'strapi'),
+      user: env('DATABASE_USERNAME', 'strapi'),
+      password: env('DATABASE_PASSWORD', 'strapi'),
     },
   },
 });
