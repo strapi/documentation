@@ -1,0 +1,205 @@
+/* 1997 theme. Class names with a trailing underscore match CSS modules, whose
+   hashed suffix differs between dev and production builds. */
+
+.n90-return {
+  position: fixed; right: 12px; bottom: 12px; z-index: 300; padding: 4px 10px;
+  border: 2px outset #fff; background: #c0c0c0; color: #000;
+  font: 13px Tahoma, 'MS Sans Serif', sans-serif; cursor: pointer;
+}
+
+html[data-era='1997'] {
+  --n90-ui: Tahoma, 'MS Sans Serif', Geneva, sans-serif;
+  --n90-fun: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive;
+  --n90-text: 'Times New Roman', Times, serif;
+  --n90-mono: 'Courier New', Courier, monospace;
+  --ifm-link-color: #00f;
+  --ifm-color-primary: #00f;
+  --ifm-background-color: transparent;
+  --ifm-font-color-base: #000;
+  --ifm-heading-color: #000080;
+  --ifm-code-font-size: 95%;
+  color-scheme: light;
+  background: #000028 url('./assets/stars.gif') !important;
+  image-rendering: pixelated;
+}
+html[data-era='1997'] body { background: transparent !important; padding-bottom: 40px; color: #000; }
+html[data-era='1997'] #__docusaurus,
+html[data-era='1997'] .main-wrapper,
+html[data-era='1997'] [class*='docsWrapper_'],
+html[data-era='1997'] [class*='docRoot_'],
+html[data-era='1997'] main { background: transparent !important; }
+
+html[data-era='1997'] #__docusaurus *,
+html[data-era='1997'] #__docusaurus *::before,
+html[data-era='1997'] #__docusaurus *::after { border-radius: 0 !important; box-shadow: none; transition: none !important; letter-spacing: normal !important; }
+html[data-era='1997'] #__docusaurus :not(i):not(code):not(code *):not(pre):not(pre *) { font-family: var(--n90-text) !important; }
+
+/* ---------- Navbar: a browser toolbar ---------- */
+html[data-era='1997'] .navbar { background: #c0c0c0 !important; border: 0 !important; border-bottom: 3px outset #fff !important; backdrop-filter: none !important; }
+html[data-era='1997'] #__docusaurus .navbar :not(i) { font-family: var(--n90-ui) !important; color: #000 !important; }
+html[data-era='1997'] .navbar__brand::after { content: 'Strapi Docs: The Homepage'; margin-left: 10px; font: bold italic 17px var(--n90-fun); color: #000080; }
+html[data-era='1997'] #__docusaurus [class*='navbarBreadcrumbs_'] { background: #fff !important; border: 2px inset #fff; padding: 2px 8px !important; margin-left: 12px; }
+html[data-era='1997'] #__docusaurus [class*='navbarBreadcrumbs_'] > [class*='separator_'] { display: none; }
+html[data-era='1997'] #__docusaurus [class*='navbarBreadcrumbs_']::before { content: 'Location: http://'; font: 13px var(--n90-ui); }
+html[data-era='1997'] #__docusaurus .navbar [class*='wrapper_'] { background: transparent !important; border: 0 !important; gap: 4px; }
+html[data-era='1997'] [class*='colorModeToggle_'] { display: none !important; }
+
+/* Every button looks like a button */
+html[data-era='1997'] #__docusaurus :is(
+  .docsearch-btn, [class*='askAI_'], .button, [class*='homepage-ai-button_'], [class*='codeCopyBtn_'],
+  main button:not([class*='tab_']):not([class*='tabActive_']):not(.clean-btn), .pagination-nav__link),
+html[data-era='1997'] .n90-button,
+html[data-era='1997'] .n90-start {
+  background: #c0c0c0 !important; color: #000 !important; border: 2px outset #fff !important;
+  font-family: var(--n90-ui) !important; opacity: 1; cursor: pointer;
+}
+html[data-era='1997'] #__docusaurus main button *, html[data-era='1997'] #__docusaurus main button i { color: #000 !important; }
+html[data-era='1997'] :is(.n90-button, .n90-start, .docsearch-btn, main button):active,
+html[data-era='1997'] .n90-button[aria-pressed='true'], html[data-era='1997'] .n90-start[aria-expanded='true'] { border-style: inset !important; }
+html[data-era='1997'] :is(a, button):focus-visible { outline: 2px dotted #f0f !important; outline-offset: 2px; }
+
+/* ---------- Sidebar: a file explorer ---------- */
+html[data-era='1997'] .theme-doc-sidebar-container { background: #c0c0c0 !important; border: 3px outset #fff !important; }
+html[data-era='1997'] .theme-doc-sidebar-container :is(.sidebar-v3-wrapper, .sidebar-v3-content, [class*='sidebar_'], [class*='sidebarViewport_']) { background: transparent !important; border: 0 !important; }
+html[data-era='1997'] .sidebar-v3-header { background: linear-gradient(90deg, #000080, #1084d0) !important; border: 0 !important; }
+html[data-era='1997'] #__docusaurus .sidebar-v3-header > :not(button) { color: #fff !important; font: bold 13px var(--n90-ui) !important; }
+html[data-era='1997'] .theme-doc-sidebar-menu { background: #fff; border: 2px inset #fff; padding: 6px !important; margin: 4px !important; }
+html[data-era='1997'] #__docusaurus .theme-doc-sidebar-menu :not(i) { font-family: var(--n90-ui) !important; }
+html[data-era='1997'] #__docusaurus .theme-doc-sidebar-menu .menu__link { background: transparent !important; color: #000 !important; font-size: 13px; padding-block: 3px !important; }
+html[data-era='1997'] #__docusaurus .theme-doc-sidebar-menu .theme-doc-sidebar-item-link > .menu__link::before { content: '📄'; margin-right: 5px; }
+html[data-era='1997'] #__docusaurus .theme-doc-sidebar-menu .menu__link:hover { text-decoration: underline; }
+html[data-era='1997'] #__docusaurus .theme-doc-sidebar-menu .theme-doc-sidebar-item-link > .menu__link--active { background: #000080 !important; color: #fff !important; outline: 1px dotted #ff0; }
+
+/* ---------- Doc page: a browser window ---------- */
+html[data-era='1997'] [class*='docItemContainer_'] { background: #fff; border: 3px outset #fff; padding: 0 24px 24px; }
+html[data-era='1997'] [class*='docItemContainer_']::before {
+  content: 'Netscape - [Strapi 5 Documentation]'; display: block; margin: 0 -24px 18px; padding: 4px 8px;
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: bold 13px var(--n90-ui);
+}
+html[data-era='1997'] .markdown { font-size: 18px; line-height: 1.45; color: #000; }
+html[data-era='1997'] #__docusaurus .markdown :is(p, li, td, dd, summary) { color: #000; }
+html[data-era='1997'] #__docusaurus .markdown :is(h1, h2, h3, h4, h5) { font-family: var(--n90-fun) !important; }
+html[data-era='1997'] #__docusaurus .markdown h1 { font-size: 44px !important; line-height: 1.15; color: #f00 !important; text-shadow: 2px 2px 0 #ff0, 4px 4px 0 #00f; padding-bottom: 32px; background: url('./assets/fire.gif') repeat-x bottom; }
+html[data-era='1997'] #__docusaurus .markdown h2 { font-size: 28px !important; color: #000080 !important; border: 0 !important; padding: 0 0 8px 40px !important; background: url('./assets/globe.gif') no-repeat 0 2px; }
+html[data-era='1997'] #__docusaurus .markdown h2::after { content: ''; display: block; height: 5px; margin: 6px 0 0 -40px; background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, magenta); }
+html[data-era='1997'] #__docusaurus .markdown h3 { font-size: 22px !important; color: #800080 !important; }
+html[data-era='1997'] #__docusaurus .markdown h4 { font-size: 18px !important; color: #008080 !important; }
+html[data-era='1997'] #__docusaurus .markdown a:not([class*='button']) { color: #00f !important; text-decoration: underline !important; border: 0; }
+html[data-era='1997'] #__docusaurus .markdown a:not([class*='button']):visited { color: #800080 !important; }
+html[data-era='1997'] #__docusaurus .markdown a:not([class*='button']):hover { color: #f00 !important; }
+html[data-era='1997'] .markdown hr { height: 24px; border: 0; background: url('./assets/fire.gif') repeat-x; }
+html[data-era='1997'] .markdown table { display: table; border: 3px outset #ddd; border-collapse: separate; border-spacing: 2px; background: #c0c0c0; }
+html[data-era='1997'] #__docusaurus .markdown :is(th, td) { border: 2px inset #ddd !important; background: #ffffe0 !important; }
+html[data-era='1997'] #__docusaurus .markdown th { background: #000080 !important; color: #ff0 !important; }
+html[data-era='1997'] .markdown img { max-width: 100%; }
+html[data-era='1997'] #__docusaurus .markdown [class*='tldr' i] { background: #ffc !important; border: 3px dashed #f0f !important; padding: 12px !important; }
+html[data-era='1997'] #__docusaurus .markdown [class*='tldr' i] [class*='tldr' i] { border: 0 !important; padding: 0 !important; }
+html[data-era='1997'] #__docusaurus .markdown code { font-family: var(--n90-mono) !important; background: #ddd !important; color: #800000 !important; border: 0 !important; font-weight: bold; }
+html[data-era='1997'] #__docusaurus .markdown pre { background: #000 !important; border: 3px inset #ccc !important; }
+html[data-era='1997'] #__docusaurus .markdown pre code, html[data-era='1997'] #__docusaurus .markdown pre code * { background: transparent !important; color: #0f0 !important; font-family: var(--n90-mono) !important; }
+html[data-era='1997'] #__docusaurus .theme-code-block > div:first-child:not(:last-child) { background: #c0c0c0 !important; color: #000 !important; border: 2px outset #fff !important; }
+
+/* Callouts: under construction */
+html[data-era='1997'] #__docusaurus .theme-admonition { background: #ffc !important; border: 10px solid !important; border-image: repeating-linear-gradient(-45deg, #ff0 0 12px, #000 12px 24px) 10 !important; padding: 12px 16px !important; }
+html[data-era='1997'] #__docusaurus .theme-admonition * { color: #000; }
+
+/* Tabs: a properties dialog */
+html[data-era='1997'] #__docusaurus .tabs-container > .tabs { background: transparent !important; border: 0 !important; }
+html[data-era='1997'] #__docusaurus .tabs__item { background: #c0c0c0 !important; color: #000 !important; border: 2px outset #fff !important; border-bottom: 0 !important; padding: 4px 14px !important; font-family: var(--n90-ui) !important; }
+html[data-era='1997'] #__docusaurus .tabs__item--active { background: #fff !important; font-weight: bold; }
+
+/* Table of contents */
+html[data-era='1997'] .toc-v3-wrapper { background: #c0c0c0 !important; border: 3px outset #fff !important; padding: 6px !important; }
+html[data-era='1997'] #__docusaurus .toc-v3-wrapper :not(i) { font-family: var(--n90-ui) !important; }
+html[data-era='1997'] #__docusaurus .toc-v3-wrapper * { color: #000 !important; border-color: #808080 !important; }
+html[data-era='1997'] #__docusaurus .toc-v3-wrapper a:hover { color: #00f !important; text-decoration: underline; }
+html[data-era='1997'] #__docusaurus .toc-v3-wrapper .table-of-contents__link--active { background: #000080 !important; color: #fff !important; }
+
+/* ---------- Homepage ---------- */
+html[data-era='1997'] [class*='home_'] { color: #fff; }
+html[data-era='1997'] [class*='heroGrid_'] { display: none; }
+html[data-era='1997'] #__docusaurus [class*='hero_'] { background: transparent !important; }
+html[data-era='1997'] #__docusaurus [class*='hero_']::before,
+html[data-era='1997'] #__docusaurus [class*='hero_']::after { background: none !important; }
+html[data-era='1997'] #__docusaurus [class*='heroLabel_'] { font-family: var(--n90-fun) !important; font-size: 18px; color: #0ff !important; animation: n90-blink 1.4s steps(1) infinite; }
+html[data-era='1997'] #__docusaurus [class*='heroTitle_'],
+html[data-era='1997'] #__docusaurus [class*='heroTitle_'] * { font-family: Impact, 'Arial Black', sans-serif !important; font-weight: 400; }
+html[data-era='1997'] #__docusaurus [class*='heroTitle_'] {
+  color: transparent !important; background: linear-gradient(180deg, #ff0 15%, #f80 45%, #f00 60%, #f0f 90%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(3px 3px 0 #00f) drop-shadow(3px 3px 0 #0ff); transform: skewY(-4deg); padding: 10px 0;
+}
+html[data-era='1997'] #__docusaurus [class*='heroTitle_'] * { color: transparent !important; background: none !important; -webkit-text-fill-color: transparent; }
+html[data-era='1997'] #__docusaurus [class*='heroSub_'], html[data-era='1997'] #__docusaurus [class*='heroSub_'] * { font-family: var(--n90-fun) !important; color: #0f0 !important; }
+html[data-era='1997'] #__docusaurus :is([class*='sectionLabel_'], [class*='exploreLabel_'], [class*='explorerLabel_']) {
+  font: bold 24px var(--n90-fun) !important; color: #ff0 !important; text-transform: none; padding: 0 0 28px; background: url('./assets/fire.gif') repeat-x bottom;
+}
+html[data-era='1997'] #__docusaurus :is([class*='sectionLabel_'], [class*='exploreLabel_'], [class*='explorerLabel_'])::after { display: none; }
+html[data-era='1997'] #__docusaurus :is([class*='quickstartCard_'], [class*='exploreCard_'], [class*='featureCard_'], [class*='showcaseCard_'], [class*='deployCard_'], [class*='explorerCard_']) {
+  background: #c0c0c0 !important; border: 3px outset #fff !important; transform: none !important;
+}
+html[data-era='1997'] #__docusaurus :is([class*='CardIcon_'], [class*='CardBody_'], [class*='CardTitle_'], [class*='CardDesc_'], [class*='CardStat_'], [class*='CardStatLabel_'], [class*='CardCta_']) { background: transparent !important; border: 0 !important; }
+html[data-era='1997'] #__docusaurus :is([class*='quickstartCard_'], [class*='exploreCard_'], [class*='featureCard_'], [class*='showcaseCard_'], [class*='deployCard_']) *:not([class*='code']) { color: #000 !important; }
+html[data-era='1997'] #__docusaurus :is([class*='quickstartTitle_'], [class*='CardTitle_'], [class*='deployTitle_'], [class*='CardBody_'] > :first-child) { font-family: var(--n90-fun) !important; color: #00f !important; text-decoration: underline; }
+html[data-era='1997'] #__docusaurus [class*='home_'] :is([class*='codeBlock_'], [class*='CardCode_']) { background: #000 !important; border: 2px inset #fff !important; padding: 10px; }
+html[data-era='1997'] #__docusaurus [class*='home_'] :is([class*='codeBlock_'], [class*='CardCode_']) *:not(button):not(button *) { color: #0f0 !important; background: transparent !important; font-family: var(--n90-mono) !important; font-weight: bold; opacity: 1; }
+html[data-era='1997'] #__docusaurus [class*='explorerCard_'] * { color: #000 !important; border-color: #808080 !important; }
+html[data-era='1997'] #__docusaurus [class*='explorerCard_'] pre, html[data-era='1997'] #__docusaurus [class*='explorerCard_'] pre * { background: #000 !important; color: #0f0 !important; }
+
+/* Identity card */
+html[data-era='1997'] #__docusaurus [class*='identity-card'] { background: #c0c0c0 !important; }
+html[data-era='1997'] #__docusaurus [class*='identity-card'] * { color: #000 !important; }
+
+/* ---------- Footer ---------- */
+html[data-era='1997'] .footer { border: 0 !important; padding-top: 48px; background: url('./assets/fire.gif') repeat-x top !important; }
+html[data-era='1997'] #__docusaurus .footer :not(i) { font-family: var(--n90-fun) !important; }
+html[data-era='1997'] .footer::after { filter: brightness(0) invert(1); }
+html[data-era='1997'] #__docusaurus .footer__title { color: #ff0 !important; }
+html[data-era='1997'] #__docusaurus .footer a { color: #0ff !important; text-decoration: underline; }
+html[data-era='1997'] .footer > .container::after { content: '🚧 This page is under construction since 1997 🚧  Best viewed in Netscape Navigator at 800x600'; display: block; padding: 20px 0; text-align: center; color: #0f0; font: 15px var(--n90-fun); }
+
+/* ---------- Taskbar, Start menu, dialogs ---------- */
+html[data-era='1997'] .n90-taskbar { position: fixed; inset: auto 0 0; z-index: 390; display: flex; align-items: center; gap: 5px; height: 36px; padding: 3px 5px; background: #c0c0c0; border-top: 2px outset #fff; font: 13px var(--n90-ui); color: #000; }
+html[data-era='1997'] .n90-taskbar button { height: 28px; font-size: 13px; white-space: nowrap; }
+html[data-era='1997'] .n90-start { font-weight: bold; }
+html[data-era='1997'] .n90-start b { display: inline-block; width: 18px; background: #4945ff; color: #fff; }
+html[data-era='1997'] .n90-task { display: flex; align-items: center; gap: 6px; flex: 0 1 280px; min-width: 0; height: 28px; padding: 0 8px; border: 2px inset #fff; font-weight: bold; }
+html[data-era='1997'] .n90-task span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-era='1997'] .n90-tray { display: flex; align-items: center; gap: 8px; margin-left: auto; height: 28px; padding: 0 8px; border: 2px inset #fff; white-space: nowrap; }
+html[data-era='1997'] .n90-counter { padding: 0 4px; background: #000; color: #f33; font: bold 13px var(--n90-mono); letter-spacing: 2px; }
+html[data-era='1997'] .n90-menu { position: fixed; left: 4px; bottom: 36px; z-index: 391; display: flex; background: #c0c0c0; border: 3px outset #fff; font: 14px var(--n90-ui); }
+html[data-era='1997'] .n90-menu[hidden] { display: none; }
+html[data-era='1997'] .n90-menu-side { writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 4px; background: linear-gradient(#1084d0, #000080); color: #c0c0c0; font-size: 20px; }
+html[data-era='1997'] .n90-menu-side b { color: #fff; }
+html[data-era='1997'] .n90-menu-items { display: flex; flex-direction: column; min-width: 200px; }
+html[data-era='1997'] .n90-menu-items :is(a, button) { padding: 8px 14px; border: 0; background: none; color: #000; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+html[data-era='1997'] .n90-menu-items :is(a, button):is(:hover, :focus-visible) { background: #000080; color: #fff; }
+html[data-era='1997'] .n90-menu-items hr { margin: 3px; border: 1px inset #fff; background: none; height: auto; }
+html[data-era='1997'] .n90-dialog { position: fixed; left: 50%; top: 50%; z-index: 395; width: min(430px, calc(100vw - 24px)); transform: translate(-50%, -50%); padding: 3px; background: #c0c0c0; border: 3px outset #fff; color: #000; font: 14px/1.4 var(--n90-ui); }
+html[data-era='1997'] .n90-titlebar { display: flex; justify-content: space-between; align-items: center; padding: 3px 4px 3px 8px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; }
+html[data-era='1997'] .n90-titlebar button { width: 22px; height: 20px; padding: 0; border: 2px outset #fff; background: #c0c0c0; color: #000; line-height: 1; cursor: pointer; }
+html[data-era='1997'] .n90-dialog-body { display: flex; gap: 16px; align-items: center; padding: 16px; }
+html[data-era='1997'] .n90-dialog-body p { margin: 0 0 8px; }
+html[data-era='1997'] .n90-dialog-buttons { display: flex; justify-content: center; gap: 10px; padding-bottom: 14px; }
+html[data-era='1997'] .n90-dialog-buttons button { min-width: 100px; padding: 5px 12px; }
+html[data-era='1997'] .n90-shutdown { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center; width: 100%; border: 0; background: #000; color: #f80; font: bold clamp(24px, 5vw, 48px)/1.3 var(--n90-ui); cursor: pointer; }
+html[data-era='1997'] .n90-shutdown small { font-size: 15px; font-weight: normal; }
+
+/* Dolphins swim above the taskbar, and never catch a click */
+html[data-era='1997'] .n90-pod img { position: fixed; left: 0; bottom: 38px; z-index: 380; width: 96px; pointer-events: none; transform: translateX(-120px); animation: n90-swim 45s linear infinite; animation-delay: calc(var(--i) * 1.3s); }
+
+@keyframes n90-swim { 0% { transform: translate(-120px, 0); } 12% { transform: translate(25vw, -24px); } 24% { transform: translate(50vw, 0); } 36% { transform: translate(75vw, -24px); } 48%, 100% { transform: translate(105vw, 0); } }
+@keyframes n90-blink { 50% { opacity: 0; } }
+
+@media (max-width: 996px) {
+  html[data-era='1997'] #__docusaurus [class*='navbarBreadcrumbs_'], html[data-era='1997'] .navbar__brand::after, html[data-era='1997'] .n90-task { display: none; }
+  html[data-era='1997'] [class*='docItemContainer_'] { padding-inline: 12px; }
+  html[data-era='1997'] [class*='docItemContainer_']::before { margin-inline: -12px; }
+  html[data-era='1997'] .navbar-sidebar { background: #c0c0c0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-era='1997'] .n90-pod { display: none; }
+  html[data-era='1997'] #__docusaurus [class*='heroLabel_'] { animation: none; }
+}
+
+@media print { .n90-taskbar, .n90-pod, .n90-return, .n90-dialog { display: none !important; } }

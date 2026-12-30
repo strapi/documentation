@@ -413,6 +413,9 @@ const config = {
         siteName: 'Strapi Documentation',
       },
     ],
+    // 1997 theme (April Fools' Day), only with DOCS_1997=true at build time.
+    // The typeof check is needed because SearchBar imports this file into the client bundle.
+    typeof process !== 'undefined' && process.env.DOCS_1997 === 'true' && './plugins/nineties',
     // [ // Disabled
     //   '@docusaurus/plugin-client-redirects',
     //   {
