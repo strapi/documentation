@@ -9362,29 +9362,19 @@ Language: JSON
 File path: N/A
 
 ```json
-{
-  "data": [
-    {
-      "id": 1,
-      "documentId": "znrlzntu9ei5onjvwfaalu2v",
-      "username": "John",
-      "email": "john@test.com",
-      "provider": "local",
-      "confirmed": true,
-      "blocked": false,
-      "createdAt": "2021-12-03T20:08:17.740Z",
-      "updatedAt": "2021-12-03T20:08:17.740Z"
-    }
-  ],
-  "meta": {
-    "pagination": {
-      "page": 1,
-      "pageSize": 25,
-      "pageCount": 1,
-      "total": 1
-    }
+[
+  {
+    "id": 1,
+    "documentId": "znrlzntu9ei5onjvwfaalu2v",
+    "username": "John",
+    "email": "john@test.com",
+    "provider": "local",
+    "confirmed": true,
+    "blocked": false,
+    "createdAt": "2021-12-03T20:08:17.740Z",
+    "updatedAt": "2021-12-03T20:08:17.740Z"
   }
-}
+]
 ```
 
 
@@ -29339,28 +29329,38 @@ export default ({ env }) => ({
 
 
 ## Security configuration
-Description: If you want to use a different environment variable, you can update the configuration file.
+Description: If you want to use a different environment variable, set jwtSecret in the /config/plugins file:
 (Source: https://docs.strapi.io/cms/features/users-permissions#security-configuration)
 
 Language: JavaScript
-File path: /src/extensions/users-permissions/config/jwt.js
+File path: /config/plugins.js
 
 ```js
-
-module.exports = {
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+module.exports = ({ env }) => ({
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
 ---
 Language: TypeScript
-File path: /src/extensions/users-permissions/config/jwt.ts
+File path: /config/plugins.ts
 
 ```ts
+import type { Core } from '@strapi/strapi';
 
-export default {
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
 
@@ -29446,7 +29446,7 @@ create: async ctx => {
     depositor: id,
   };
 
-  const data = await strapi.services.deposit.add(depositObj);
+  const data = await strapi.service('api::deposit.deposit').create({ data: depositObj });
 
   // Send 201 `created`
   ctx.created(data);
@@ -29620,7 +29620,7 @@ File path: N/A
 
 ```graphql
 mutation {
-  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!" }) {
+  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!", role: "1" }) {
     data {
       documentId
       username
@@ -30493,7 +30493,7 @@ File path: N/A
 ```json
 {
   "role": {
-    "connect": ["x74detpqybxw0bn6ormua5g2"]  // role documentId (longhand)
+    "connect": [{ "documentId": "x74detpqybxw0bn6ormua5g2" }]  // role documentId (longhand)
   }
 }
 ```
@@ -30691,7 +30691,19 @@ File path: N/A
 curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{"description": "Updated description"}'
+  -d '{
+    "description": "Updated description",
+    "permissions": {
+      "api::article": {
+        "controllers": {
+          "article": {
+            "find": { "enabled": true, "policy": "" },
+            "findOne": { "enabled": true, "policy": "" }
+          }
+        }
+      }
+    }
+  }'
 ```
 
 Language: JSON
@@ -30710,7 +30722,19 @@ File path: N/A
 curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{"description": "Updated description"}'
+  -d '{
+    "description": "Updated description",
+    "permissions": {
+      "api::article": {
+        "controllers": {
+          "article": {
+            "find": { "enabled": true, "policy": "" },
+            "findOne": { "enabled": true, "policy": "" }
+          }
+        }
+      }
+    }
+  }'
 ```
 
 ---

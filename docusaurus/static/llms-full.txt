@@ -12369,29 +12369,19 @@ await request(`/api/users?${query}`);
 ```
 
 ```json
-{
-  "data": [
-    {
-      "id": 1,
-      "documentId": "znrlzntu9ei5onjvwfaalu2v",
-      "username": "John",
-      "email": "john@test.com",
-      "provider": "local",
-      "confirmed": true,
-      "blocked": false,
-      "createdAt": "2021-12-03T20:08:17.740Z",
-      "updatedAt": "2021-12-03T20:08:17.740Z"
-    }
-  ],
-  "meta": {
-    "pagination": {
-      "page": 1,
-      "pageSize": 25,
-      "pageCount": 1,
-      "total": 1
-    }
+[
+  {
+    "id": 1,
+    "documentId": "znrlzntu9ei5onjvwfaalu2v",
+    "username": "John",
+    "email": "john@test.com",
+    "provider": "local",
+    "confirmed": true,
+    "blocked": false,
+    "createdAt": "2021-12-03T20:08:17.740Z",
+    "updatedAt": "2021-12-03T20:08:17.740Z"
   }
-}
+]
 ```
 
 ## Example: Find multiple restaurants with ids 3, 6,8
@@ -42387,19 +42377,28 @@ The following variables can be used:
 
 JWTs can be verified and trusted because the information is digitally signed. To sign a token, a _secret_ is required. By default, Strapi stores it as the `JWT_SECRET` environment variable in the `.env` file.
 
-If you want to use a different environment variable, you can update the configuration file.
+If you want to use a different environment variable, set `jwtSecret` in [the `/config/plugins` file](/cms/configurations/plugins):
 
-```js title="/src/extensions/users-permissions/config/jwt.js"
-
-module.exports = {
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+```js title="/config/plugins.js"
+module.exports = ({ env }) => ({
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
-```ts title="/src/extensions/users-permissions/config/jwt.ts"
+```ts title="/config/plugins.ts"
 
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
 #### Creating a custom callback validator {#creating-a-custom-password-validation}
@@ -42461,10 +42460,10 @@ Registering new end users in a front-end application with the Users & Permission
     | --------- | ---------------------------- |
     | Username  | Write the username of the end user.    |
     | Email     | Write the complete email address of the end user in the textbox.   |
-    | Password  | (optional) Write a new password in the textbox. You can click on the  icon for the password to be shown. |
+    | Password  | Write the password of the end user in the textbox. You can click on the  icon for the password to be shown. |
     | Confirmed | (optional) Click **ON** for the end-user account to be confirmed.                                           |
     | Blocked   | (optional) Click **ON** to block the account of the end user, to prevent them to access content.            |
-    | Role      | (optional) Indicate the role that should be granted to the new end user. If this field is not filled in, the end user will be attributed the role set as default (see "Default role" option in [advanced settings](#advanced-settings)). |
+    | Role      | Indicate the role that should be granted to the new end user. |
 4. Click on the **Save** button.
 
 :::note
@@ -42476,7 +42475,7 @@ If end users can register themselves on your front-end application (see "Enable 
 Each time an API request is sent the server checks if an `Authorization` header is present and verifies if the user making the request has access to the resource.
 
 :::note
-When you create a user without a role, or if you use the `/api/auth/local/register` route, the `authenticated` role is given to the user.
+If you use the `/api/auth/local/register` route, the user is given the role set as default (see "Default role" option in [advanced settings](#advanced-settings)), which is `authenticated` in a new project.
 :::
 
 The Users & Permissions feature exposes authentication, user management, and role/permission endpoints through both the REST API and the GraphQL API. Full endpoint references with request and response examples are available on the dedicated sub-pages:
@@ -42526,7 +42525,7 @@ create: async ctx => {
     depositor: id,
   };
 
-  const data = await strapi.services.deposit.add(depositObj);
+  const data = await strapi.service('api::deposit.deposit').create({ data: depositObj });
 
   // Send 201 `created`
   ctx.created(data);
@@ -42755,7 +42754,7 @@ The `createUsersPermissionsUser` mutation creates a new user record:
 
 ```graphql
 mutation {
-  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!" }) {
+  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!", role: "1" }) {
     data {
       documentId
       username
@@ -42765,7 +42764,7 @@ mutation {
 }
 ```
 
-Input: `UsersPermissionsUserInput` (auto-generated from User content-type schema, with `password` field added)
+Input: `UsersPermissionsUserInput` (auto-generated from User content-type schema, with `password` field added). The `role` field is required.
 
 Auth: Requires `plugin::users-permissions.user.create` permission
 
@@ -42833,6 +42832,10 @@ mutation {
   }
 }
 ```
+
+:::caution
+The mutation removes all the permissions of the role, even if you pass the `permissions` field. To update a role without losing its permissions, use the [REST API](/cms/features/users-permissions/rest-api#update-a-role).
+:::
 
 Auth: Requires `plugin::users-permissions.role.updateRole` permission
 
@@ -42916,7 +42919,7 @@ Possible errors:
 | 400 | `"Your account email is not confirmed"` | Email confirmation required but not completed |
 | 400 | `"Your account has been blocked by an administrator"` | Account blocked |
 
-This endpoint is rate limited (default: 5 requests per 5 minutes).
+This endpoint is rate limited (default: 10 requests per minute).
 
 ### Register
 
@@ -43195,7 +43198,11 @@ curl http://localhost:1337/api/users/me \
 
 `GET /api/users`
 
-Returns a list of users. Supports `filters`, `sort`, and `pagination` query parameters.
+Returns a list of users. Supports the `filters`, `sort`, `fields`, and `populate` query parameters.
+
+:::note
+The `pagination` parameter is ignored. To paginate the results, use the root-level `start` and `limit` parameters (e.g., `GET /api/users?start=0&limit=25`). Without `limit`, every user is returned.
+:::
 
 **Example request: List users:**
 ```bash
@@ -43235,7 +43242,7 @@ curl http://localhost:1337/api/users/count \
 
 `POST /api/users`
 
-Creates a new user. If `role` is omitted, the default role is assigned.
+Creates a new user. The `role` field is required. To create a user with the default role, use the [registration endpoint](#register) instead.
 
 **Example request: Create a user:**
 ```bash
@@ -43287,7 +43294,7 @@ or
 ```json
 {
   "role": {
-    "connect": ["x74detpqybxw0bn6ormua5g2"]  // role documentId (longhand)
+    "connect": [{ "documentId": "x74detpqybxw0bn6ormua5g2" }]  // role documentId (longhand)
   }
 }
 ```
@@ -43366,14 +43373,30 @@ curl -X POST http://localhost:1337/api/users-permissions/roles \
 
 `PUT /api/users-permissions/roles/:id`
 
-Updates an existing role.
+Updates an existing role and its permissions.
+
+:::caution
+Updating a role replaces all the permissions of the role. If `permissions` is omitted, every permission of the role is removed. To change only the name or description, first get the role with `GET /api/users-permissions/roles/:id`, then send the `permissions` object of the response back with your changes.
+:::
 
 **Example request: Update a role:**
 ```bash
 curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{"description": "Updated description"}'
+  -d '{
+    "description": "Updated description",
+    "permissions": {
+      "api::article": {
+        "controllers": {
+          "article": {
+            "find": { "enabled": true, "policy": "" },
+            "findOne": { "enabled": true, "policy": "" }
+          }
+        }
+      }
+    }
+  }'
 ```
 
 :::note
