@@ -927,7 +927,7 @@ Middlewares with GraphQL can even act on nested resolvers, which offer a more gr
 
 <TabItem value="javascript" label="JavaScript">
 
-```js title"/src/index.js"
+```js title="/src/index.js"
 
 module.exports = {
   register({ strapi }) {
@@ -964,7 +964,7 @@ module.exports = {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
@@ -994,7 +994,7 @@ module.exports = {
 
 <TabItem value="typescript" label="TypeScript">
 
-```ts title"/src/index.ts"
+```ts title="/src/index.ts"
 
 export default {
   register({ strapi }) {
@@ -1031,7 +1031,7 @@ export default {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
