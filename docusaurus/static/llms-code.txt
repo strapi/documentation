@@ -7596,11 +7596,13 @@ Language: TypeScript
 File path: /src/policies/limit-public-results.ts
 
 ```ts
-export default async (policyContext, config, { strapi }) => {
+import type { Core } from '@strapi/strapi';
+
+export default async (policyContext: any, config: unknown, { strapi }: { strapi: Core.Strapi }) => {
   const { state, args } = policyContext;
 
   if (!state.user) {
-    args.limit = 4; // only return 4 results for public
+    args.pagination = { limit: 4 }; // only return 4 results for public
   }
 
   return true;
@@ -7608,40 +7610,66 @@ export default async (policyContext, config, { strapi }) => {
 ```
 
 Language: TypeScript
-File path: /config/policies.ts
+File path: /src/index.ts
 
 ```ts
+import type { Core } from '@strapi/strapi';
+
 export default {
-  'api::restaurant.restaurant': {
-    find: [ 'global::limit-public-results' ],
+  register({ strapi }: { strapi: Core.Strapi }) {
+    const extensionService = strapi.plugin('graphql').service('extension');
+
+    extensionService.use({
+      resolversConfig: {
+        'Query.restaurants': {
+          policies: ['global::limit-public-results'],
+        },
+      },
+    });
   },
 };
 ```
 
 
 ## Group membership
-Description: Policies can access policyContext.state.user to check group membership, as in the following example:
+Description: Policies can access policyContext.state.user to check group membership.
 (Source: https://docs.strapi.io/cms/api/graphql/advanced-policies#group-membership)
 
 Language: TypeScript
 File path: /src/policies/is-group-member.ts
 
 ```ts
-export default async ({ state }, config, { strapi }) => {
-  const userGroups = await strapi.db.query('plugin::users-permissions.group').findMany({
-    where: { users: { id: state.user.id } },
+import type { Core } from '@strapi/strapi';
+
+export default async ({ state }: any, config: { group: string }, { strapi }: { strapi: Core.Strapi }) => {
+  if (!state.user) {
+    return false;
+  }
+
+  const userGroups = await strapi.documents('api::group.group').findMany({
+    filters: { users: { id: state.user.id } },
   });
   return userGroups.some(g => g.name === config.group);
 };
 ```
 
 Language: TypeScript
-File path: /config/policies.ts
+File path: /src/index.ts
 
 ```ts
+import type { Core } from '@strapi/strapi';
+
 export default {
-  'api::restaurant.restaurant': {
-    find: [{ name: 'global::is-group-member', config: { group: 'editors' } }],
+  register({ strapi }: { strapi: Core.Strapi }) {
+    const extensionService = strapi.plugin('graphql').service('extension');
+
+    extensionService.use({
+      resolversConfig: {
+        'Query.restaurants': {
+          policies: [{ name: 'global::is-group-member', config: { group: 'editors' } }],
+        },
+      },
+    });
   },
 };
 ```
@@ -16212,7 +16240,7 @@ File path: ./src/api/[api-name]/policies/my-policy.js
 ```js
 
 module.exports = (policyContext, config, { strapi }) => {
-    if (policyContext.state.user.role.code === config.role) { // if user's role is the same as the one described in configuration
+    if (policyContext.state.user?.role?.type === config.role) { // if user's role is the same as the one described in configuration
       return true;
     }
 
@@ -16227,7 +16255,7 @@ File path: ./src/api/[api-name]/policies/my-policy.ts
 ```ts
 
 export default (policyContext, config, { strapi }) => {
-    if (policyContext.state.user.role.code === config.role) { // if user's role is the same as the one described in configuration
+    if (policyContext.state.user?.role?.type === config.role) { // if user's role is the same as the one described in configuration
       return true;
     }
 
@@ -16250,7 +16278,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           Before executing the find action in the Restaurant.js controller,
@@ -16275,7 +16303,7 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           Before executing the find action in the Restaurant.js controller,
@@ -16291,7 +16319,7 @@ export default {
 
 
 ## Plugin policies
-Description: Plugins can add and expose policies to an application.
+Description: Plugins can add and expose policies to an application (see server policies for plugins).
 (Source: https://docs.strapi.io/cms/backend-customization/policies#plugin-policies)
 
 Language: JavaScript
@@ -16304,13 +16332,13 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
-          The `isAuthenticated` policy prodived with the `users-permissions` plugin 
+          The `is-active` policy provided with the `my-plugin` plugin
           is executed before the `find` action in the `Restaurant.js` controller.
         */
-        policies: ['plugin::users-permissions.isAuthenticated']
+        policies: ['plugin::my-plugin.is-active']
       }
     }
   ]
@@ -16328,13 +16356,13 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
-          The `isAuthenticated` policy prodived with the `users-permissions` plugin 
+          The `is-active` policy provided with the `my-plugin` plugin
           is executed before the `find` action in the `Restaurant.js` controller.
         */
-        policies: ['plugin::users-permissions.isAuthenticated']
+        policies: ['plugin::my-plugin.is-active']
       }
     }
   ]
@@ -16352,7 +16380,7 @@ File path: ./src/api/restaurant/policies/is-admin.js.
 ```js
 
 module.exports = async (policyContext, config, { strapi }) => {
-  if (policyContext.state.user.role.name === 'Administrator') {
+  if (policyContext.state.user?.role?.name === 'Administrator') {
     // Go to next policy or will reach the controller's action.
     return true;
   }
@@ -16372,7 +16400,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -16392,7 +16420,7 @@ File path: ./src/api/restaurant/policies/is-admin.ts
 ```ts
 
 export default (policyContext, config, { strapi }) => {
-  if (policyContext.state.user.role.name === 'Administrator') {
+  if (policyContext.state.user?.role?.name === 'Administrator') {
     // Go to next policy or will reach the controller's action.
     return true;
   }
@@ -16412,7 +16440,7 @@ export default {
     {
       method: 'GET',
       path: '/restaurants',
-      handler: 'Restaurant.find',
+      handler: 'api::restaurant.restaurant.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -16435,7 +16463,7 @@ module.exports = {
     {
       method: 'GET',
       path: '/categories',
-      handler: 'Category.find',
+      handler: 'api::category.category.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.js`
@@ -16459,7 +16487,7 @@ export default {
     {
       method: 'GET',
       path: '/categories',
-      handler: 'Category.find',
+      handler: 'api::category.category.find',
       config: {
         /**
           The `is-admin` policy found at `./src/api/restaurant/policies/is-admin.ts`
@@ -16718,7 +16746,7 @@ export default config
 
 
 ## Policies
-Description: by pointing to a policy registered in ./src/policies, with or without passing a custom configuration - or by declaring the policy implementation directly, as a function that takes policyContext to extend (ctx) and the strapi instance as arguments (see policies documentation)
+Description: :::note Unlike middlewares, policies cannot be declared directly in the route configuration as functions.
 (Source: https://docs.strapi.io/cms/backend-customization/routes#policies)
 
 Language: JavaScript
@@ -16733,15 +16761,10 @@ module.exports = createCoreRouter('api::restaurant.restaurant', {
     find: {
       policies: [
         // point to a registered policy
-        'policy-name',
+        'global::policy-name',
 
         // point to a registered policy with some custom configuration
-        { name: 'policy-name', config: {} }, 
-        
-        // pass a policy implementation directly
-        (policyContext, config, { strapi }) => {
-          return true;
-        },
+        { name: 'global::policy-name', config: {} }, 
       ]
     }
   }
@@ -16761,15 +16784,10 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
     find: {
       policies: [
         // point to a registered policy
-        'policy-name',
+        'global::policy-name',
 
         // point to a registered policy with some custom configuration
-        { name: 'policy-name', config: {} }, 
-        
-        // pass a policy implementation directly
-        (policyContext, config, { strapi }) => {
-          return true;
-        },
+        { name: 'global::policy-name', config: {} }, 
       ]
     }
   }
@@ -16790,15 +16808,10 @@ module.exports = {
       config: {
         policies: [
           // point to a registered policy
-          'policy-name',
+          'global::policy-name',
 
           // point to a registered policy with some custom configuration
-          { name: 'policy-name', config: {} }, 
-
-          // pass a policy implementation directly
-          (policyContext, config, { strapi }) => {
-            return true;
-          },
+          { name: 'global::policy-name', config: {} }, 
         ]
       },
     },
@@ -16821,15 +16834,10 @@ export default {
       config: {
         policies: [
           // point to a registered policy
-          'policy-name',
+          'global::policy-name',
 
           // point to a registered policy with some custom configuration
-          { name: 'policy-name', config: {} }, 
-
-          // pass a policy implementation directly
-          (policyContext, config, { strapi }) => {
-            return true;
-          },
+          { name: 'global::policy-name', config: {} }, 
         ]
       },
     },
@@ -16839,7 +16847,7 @@ export default {
 
 
 ## Middlewares
-Description: by pointing to a middleware registered in ./src/middlewares, with or without passing a custom configuration - or by declaring the middleware implementation directly, as a function that takes (ctx) and the strapi instance as arguments:
+Description: by pointing to a middleware registered in ./src/middlewares with the global::middleware-name syntax, with or without passing a custom configuration - or by declaring the middleware implementation directly, as a function that takes (ctx) and the strapi instance as arguments:
 (Source: https://docs.strapi.io/cms/backend-customization/routes#middlewares)
 
 Language: JavaScript
@@ -16854,10 +16862,10 @@ module.exports = createCoreRouter('api::restaurant.restaurant', {
     find: {
       middlewares: [
         // point to a registered middleware
-        'middleware-name', 
+        'global::middleware-name', 
 
         // point to a registered middleware with some custom configuration
-        { name: 'middleware-name', config: {} }, 
+        { name: 'global::middleware-name', config: {} }, 
 
         // pass a middleware implementation directly
         (ctx, next) => {
@@ -16882,10 +16890,10 @@ export default factories.createCoreRouter('api::restaurant.restaurant', {
     find: {
       middlewares: [
         // point to a registered middleware
-        'middleware-name', 
+        'global::middleware-name', 
 
         // point to a registered middleware with some custom configuration
-        { name: 'middleware-name', config: {} }, 
+        { name: 'global::middleware-name', config: {} }, 
 
         // pass a middleware implementation directly
         (ctx, next) => {
@@ -16911,10 +16919,10 @@ module.exports = {
       config: {
         middlewares: [
           // point to a registered middleware
-          'middleware-name', 
+          'global::middleware-name', 
 
           // point to a registered middleware with some custom configuration
-          { name: 'middleware-name', config: {} }, 
+          { name: 'global::middleware-name', config: {} }, 
 
           // pass a middleware implementation directly
           (ctx, next) => {
@@ -16942,10 +16950,10 @@ export default  {
       config: {
         middlewares: [
           // point to a registered middleware
-          'middleware-name', 
+          'global::middleware-name', 
 
           // point to a registered middleware with some custom configuration
-          { name: 'middleware-name', config: {} }, 
+          { name: 'global::middleware-name', config: {} }, 
 
           // pass a middleware implementation directly
           (ctx, next) => {
@@ -41555,15 +41563,6 @@ module.exports = [
       policies: [{ name: 'plugin::my-plugin.hasRole', config: { role: 'editor' } }], // with per-route config
     },
   },
-  {
-    method: 'GET',
-    path: '/public',
-    handler: 'article.findAll',
-    config: {
-      // highlight-next-line
-      policies: [(policyContext, config, { strapi }) => true], // inline policy, no registration needed
-    },
-  },
 ];
 ```
 
@@ -41591,15 +41590,6 @@ export default [
     config: {
       // highlight-next-line
       policies: [{ name: 'plugin::my-plugin.hasRole', config: { role: 'editor' } }], // with per-route config
-    },
-  },
-  {
-    method: 'GET' as const,
-    path: '/public',
-    handler: 'article.findAll',
-    config: {
-      // highlight-next-line
-      policies: [(policyContext: Core.PolicyContext, config: unknown, { strapi }: { strapi: Core.Strapi }) => true], // inline policy, no registration needed
     },
   },
 ];
@@ -42890,14 +42880,6 @@ module.exports = {
       resolversConfig: {
         'Query.categories': {
           policies: [
-            (context, { strapi }) => {
-              console.log('hello', context.parent)
-              /**
-               * If 'categories' have a parent, the function returns true,
-               * so the request won't be blocked by the policy.
-               */ 
-              return context.parent !== undefined;
-            }
             /**
              * Uses a policy already created in Strapi.
              */
@@ -42930,14 +42912,6 @@ export default {
       resolversConfig: {
         'Query.categories': {
           policies: [
-            (context, { strapi }) => {
-              console.log('hello', context.parent)
-              /**
-               * If 'categories' have a parent, the function returns true,
-               * so the request won't be blocked by the policy.
-               */ 
-              return context.parent !== undefined;
-            }
             /**
              * Uses a policy already created in Strapi.
              */
@@ -42962,7 +42936,7 @@ Description: Examples of GraphQL middlewares applied to a resolver
 (Source: https://docs.strapi.io/cms/plugins/graphql#middlewares)
 
 Language: JavaScript
-File path: N/A
+File path: /src/index.js
 
 ```js
 
@@ -43001,12 +42975,12 @@ module.exports = {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
               return resolve(parent, ...rest);
-            }
+            },
             /**
              * Basic middleware example #4
              * Uses a middleware already created in Strapi.
@@ -43028,10 +43002,10 @@ module.exports = {
 ```
 
 ---
-Language: JavaScript
-File path: N/A
+Language: TypeScript
+File path: /src/index.ts
 
-```js
+```ts
 
 export default {
   register({ strapi }) {
@@ -43068,12 +43042,12 @@ export default {
              * change the 'name' attribute of parent with id 1 to 'foobar'
              */
             (resolve, parent, ...rest) => {
-              if (parent.id === 1) {
+              if (parent?.id === 1) {
                 return resolve({...parent, name: 'foobar' }, ...rest);
               }
 
               return resolve(parent, ...rest);
-            }
+            },
 
             /**
              * Basic middleware example #4
