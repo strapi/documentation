@@ -65,7 +65,7 @@ You cannot pass both `--to` and `--from`. If you pass neither, the command runs 
 A salt transfer token should be defined in the [admin panel configuration](/cms/configurations/admin-panel) file.
 :::
 
-The `strapi transfer` command requires a transfer token issued by the destination instance. To generate a transfer token in the admin panel use the instructions in the [User Guide](/cms/features/data-management#admin-panel-settings).
+The `strapi transfer` command requires a transfer token issued by the remote instance: the destination instance when pushing data with `--to`, or the source instance when pulling data with `--from`. To generate a transfer token in the admin panel use the instructions in the [User Guide](/cms/features/data-management#admin-panel-settings).
 
 Transfer tokens are [managed from the admin panel](/cms/features/data-management#admin-panel-settings), where you can also manage role-based permissions to tokens including `view`, `create`, `read`, `regenerate`, and `delete`.
 

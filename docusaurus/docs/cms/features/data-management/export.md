@@ -43,11 +43,16 @@ The following documentation details the available options to customize your data
 
 ## Understand the exported archive
 
-The exported `.tar` archive contains a flat structure of numbered <ExternalLink to="https://jsonlines.org/" text="JSON lines" /> files arranged in folders for each exported resource:
+The exported `.tar` archive contains the uploaded files and a flat structure of numbered <ExternalLink to="https://jsonlines.org/" text="JSON lines" /> files arranged in folders for each exported resource:
 
 ```text
 export_202401011230.tar
 ├── metadata.json
+├── assets/
+│   ├── metadata/
+│   │   └── my_image_c5c0bd8e29.png.json
+│   └── uploads/
+│       └── my_image_c5c0bd8e29.png
 ├── configuration/
 │   └── configuration_00001.jsonl
 ├── entities/
@@ -58,7 +63,7 @@ export_202401011230.tar
     └── schemas_00001.jsonl
 ```
 
-Each folder (except for `metadata.json`) contains one or more `.jsonl` files named sequentially (e.g., `entities_00001.jsonl`). Each line in these `.jsonl` files represents a single record, making the archive convenient for line‑by‑line processing or conversion to formats such as CSV. To inspect these files directly, export without compression or encryption:
+Each folder (except for `assets/`) contains one or more `.jsonl` files named sequentially (e.g., `entities_00001.jsonl`). Each line in these `.jsonl` files represents a single record, making the archive convenient for line‑by‑line processing or conversion to formats such as CSV. To inspect these files directly, export without compression or encryption:
 
 <Tabs groupId="yarn-npm">
 
