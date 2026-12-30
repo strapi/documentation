@@ -60515,7 +60515,7 @@ Source: https://docs.strapi.io/cms/plugins/spaces
 The Spaces plugin splits one Strapi project into spaces, such as one space per brand, market, or website. Each space has its own content, members, media, and API tokens, while the content model, the users, and the shared content stay in one project, managed from the Control center.
 
 :::info Closed beta
-Please note that this feature is currently only available as a closed beta. Its public release is planned for Q1 2027.
+Please note that this feature is currently only available as a closed beta.
 :::
 
 With the Spaces plugin, teams that manage several brands, markets, or websites run one Strapi project instead of one project for each. Each space keeps its own content, and the Control center, above the spaces, is where administrators manage the shared content, the users, and the roles of the whole project.
@@ -60538,13 +60538,6 @@ Spaces are declared in `/src/spaces`, and each content type sets its mode in its
 
 [Installing Enterprise plugins](/cms/plugins/installing-enterprise-plugins)
 
-:::prerequisites
-- A license for the CMS Enterprise plan.
-- The [Spaces add-on](https://strapi.io/contact-sales).
-- Strapi 5.68.0 or later.
-- The [new Media Library](/cms/features/media-library). The legacy Media Library (`useLegacyMediaLibrary`) is not compatible with Spaces.
-:::
-
 The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentation pages use these concepts with the following meaning:
 
 | Concept | Description |
@@ -60558,6 +60551,13 @@ The Spaces plugin adds a few concepts to a Strapi project. The Spaces documentat
 | Place | A space or the Control center. Roles are made available in places, and users hold roles in places. |
 
 ## Installation
+
+:::prerequisites
+- A license for the CMS Enterprise plan.
+- The [Spaces add-on](https://strapi.io/contact-sales).
+- Strapi 5.68.0 or later.
+- The [new Media Library](/cms/features/media-library). The legacy Media Library (`useLegacyMediaLibrary`) is not compatible with Spaces.
+:::
 
 The Spaces plugin installs from the Strapi package registry, like every [Enterprise plugin](/cms/plugins/installing-enterprise-plugins).
 
@@ -60573,7 +60573,9 @@ npm run strapi enterprise install plugin-spaces@experimental-<commit>
 pnpm strapi enterprise install plugin-spaces@experimental-<commit>
 ```
 
+:::info No Spaces on Strapi Cloud during the beta
 During the beta, the plugin can only be installed on self-hosted projects.
+:::
 
 Installing the plugin changes nothing for the existing project until you declare a space:
 
