@@ -861,9 +861,6 @@ afterAll(async () => {
 it('strapi is defined', () => {
   expect(strapi).toBeDefined();
 });
-
-require('./hello');
-require('./user');
 ```
 
 Running `yarn test` or `npm run test` should now yield:
