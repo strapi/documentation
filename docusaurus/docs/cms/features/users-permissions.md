@@ -481,28 +481,38 @@ The following variables can be used:
 
 JWTs can be verified and trusted because the information is digitally signed. To sign a token, a _secret_ is required. By default, Strapi stores it as the `JWT_SECRET` environment variable in the `.env` file.
 
-If you want to use a different environment variable, you can update the configuration file.
+If you want to use a different environment variable, set `jwtSecret` in [the `/config/plugins` file](/cms/configurations/plugins):
 
 <Tabs groupId="js-ts">
 
 <TabItem value="javascript" label="JavaScript">
 
-```js title="/src/extensions/users-permissions/config/jwt.js"
-
-module.exports = {
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+```js title="/config/plugins.js"
+module.exports = ({ env }) => ({
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
 </TabItem>
 
 <TabItem value="typescript" label="TypeScript">
 
-```ts title="/src/extensions/users-permissions/config/jwt.ts"
+```ts title="/config/plugins.ts"
+import type { Core } from '@strapi/strapi';
 
-export default {
-  jwtSecret: process.env.SOME_ENV_VAR,
-};
+export default ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+  // ... other plugins configuration ...
+  'users-permissions': {
+    config: {
+      jwtSecret: env('SOME_ENV_VAR'),
+    },
+  },
+});
 ```
 
 </TabItem>
