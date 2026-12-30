@@ -876,7 +876,11 @@ curl -X POST http://localhost:1337/api/users-permissions/roles \
 
 `PUT /api/users-permissions/roles/:id`
 
-Updates an existing role.
+Updates an existing role and its permissions.
+
+:::caution
+Updating a role replaces all the permissions of the role. If `permissions` is omitted, every permission of the role is removed. To change only the name or description, first get the role with `GET /api/users-permissions/roles/:id`, then send the `permissions` object of the response back with your changes.
+:::
 
 <ApiCall>
 
@@ -886,7 +890,19 @@ Updates an existing role.
 curl -X PUT http://localhost:1337/api/users-permissions/roles/1 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{"description": "Updated description"}'
+  -d '{
+    "description": "Updated description",
+    "permissions": {
+      "api::article": {
+        "controllers": {
+          "article": {
+            "find": { "enabled": true, "policy": "" },
+            "findOne": { "enabled": true, "policy": "" }
+          }
+        }
+      }
+    }
+  }'
 ```
 
 </Request>

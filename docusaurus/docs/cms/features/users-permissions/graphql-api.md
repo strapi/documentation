@@ -305,6 +305,10 @@ mutation {
 }
 ```
 
+:::caution
+The mutation removes all the permissions of the role, even if you pass the `permissions` field. To update a role without losing its permissions, use the [REST API](/cms/features/users-permissions/rest-api#update-a-role).
+:::
+
 Auth: Requires `plugin::users-permissions.role.updateRole` permission
 
 ### Delete a role
