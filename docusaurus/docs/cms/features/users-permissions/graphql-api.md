@@ -226,7 +226,7 @@ The `createUsersPermissionsUser` mutation creates a new user record:
 
 ```graphql
 mutation {
-  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!" }) {
+  createUsersPermissionsUser(data: { username: "newuser", email: "new@example.com", password: "Password123!", role: "1" }) {
     data {
       documentId
       username
@@ -236,7 +236,7 @@ mutation {
 }
 ```
 
-Input: `UsersPermissionsUserInput` (auto-generated from User content-type schema, with `password` field added)
+Input: `UsersPermissionsUserInput` (auto-generated from User content-type schema, with `password` field added). The `role` field is required.
 
 Auth: Requires `plugin::users-permissions.user.create` permission
 

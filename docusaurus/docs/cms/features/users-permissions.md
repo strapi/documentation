@@ -596,10 +596,10 @@ Registering new end users in a front-end application with the Users & Permission
     | --------- | ---------------------------- |
     | Username  | Write the username of the end user.    |
     | Email     | Write the complete email address of the end user in the textbox.   |
-    | Password  | (optional) Write a new password in the textbox. You can click on the <Icon name="eye" /> icon for the password to be shown. |
+    | Password  | Write the password of the end user in the textbox. You can click on the <Icon name="eye" /> icon for the password to be shown. |
     | Confirmed | (optional) Click **ON** for the end-user account to be confirmed.                                           |
     | Blocked   | (optional) Click **ON** to block the account of the end user, to prevent them to access content.            |
-    | Role      | (optional) Indicate the role that should be granted to the new end user. If this field is not filled in, the end user will be attributed the role set as default (see "Default role" option in [advanced settings](#advanced-settings)). |
+    | Role      | Indicate the role that should be granted to the new end user. |
 4. Click on the **Save** button.
 
 :::note
@@ -611,7 +611,7 @@ If end users can register themselves on your front-end application (see "Enable 
 Each time an API request is sent the server checks if an `Authorization` header is present and verifies if the user making the request has access to the resource.
 
 :::note
-When you create a user without a role, or if you use the `/api/auth/local/register` route, the `authenticated` role is given to the user.
+If you use the `/api/auth/local/register` route, the user is given the role set as default (see "Default role" option in [advanced settings](#advanced-settings)), which is `authenticated` in a new project.
 :::
 
 The Users & Permissions feature exposes authentication, user management, and role/permission endpoints through both the REST API and the GraphQL API. Full endpoint references with request and response examples are available on the dedicated sub-pages:

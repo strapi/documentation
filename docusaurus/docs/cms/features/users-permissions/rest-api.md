@@ -71,7 +71,7 @@ Possible errors:
 | 400 | `"Your account email is not confirmed"` | Email confirmation required but not completed |
 | 400 | `"Your account has been blocked by an administrator"` | Account blocked |
 
-This endpoint is rate limited (default: 5 requests per 5 minutes).
+This endpoint is rate limited (default: 10 requests per minute).
 
 ### Register
 
@@ -591,7 +591,11 @@ curl http://localhost:1337/api/users/me \
 
 `GET /api/users`
 
-Returns a list of users. Supports `filters`, `sort`, and `pagination` query parameters.
+Returns a list of users. Supports the `filters`, `sort`, `fields`, and `populate` query parameters.
+
+:::note
+The `pagination` parameter is ignored. To paginate the results, use the root-level `start` and `limit` parameters (e.g., `GET /api/users?start=0&limit=25`). Without `limit`, every user is returned.
+:::
 
 <ApiCall>
 
@@ -660,7 +664,7 @@ curl http://localhost:1337/api/users/count \
 
 `POST /api/users`
 
-Creates a new user. If `role` is omitted, the default role is assigned.
+Creates a new user. The `role` field is required. To create a user with the default role, use the [registration endpoint](#register) instead.
 
 <ApiCall>
 
@@ -726,7 +730,7 @@ or
 ```json
 {
   "role": {
-    "connect": ["x74detpqybxw0bn6ormua5g2"]  // role documentId (longhand)
+    "connect": [{ "documentId": "x74detpqybxw0bn6ormua5g2" }]  // role documentId (longhand)
   }
 }
 ```

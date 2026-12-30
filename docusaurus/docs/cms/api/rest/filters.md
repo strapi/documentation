@@ -155,29 +155,19 @@ await request(`/api/users?${query}`);
 <ResponseTab status={200} statusText="OK">
 
 ```json
-{
-  "data": [
-    {
-      "id": 1,
-      "documentId": "znrlzntu9ei5onjvwfaalu2v",
-      "username": "John",
-      "email": "john@test.com",
-      "provider": "local",
-      "confirmed": true,
-      "blocked": false,
-      "createdAt": "2021-12-03T20:08:17.740Z",
-      "updatedAt": "2021-12-03T20:08:17.740Z"
-    }
-  ],
-  "meta": {
-    "pagination": {
-      "page": 1,
-      "pageSize": 25,
-      "pageCount": 1,
-      "total": 1
-    }
+[
+  {
+    "id": 1,
+    "documentId": "znrlzntu9ei5onjvwfaalu2v",
+    "username": "John",
+    "email": "john@test.com",
+    "provider": "local",
+    "confirmed": true,
+    "blocked": false,
+    "createdAt": "2021-12-03T20:08:17.740Z",
+    "updatedAt": "2021-12-03T20:08:17.740Z"
   }
-}
+]
 ```
 
 </ResponseTab>
