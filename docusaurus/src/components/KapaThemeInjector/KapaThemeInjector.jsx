@@ -104,6 +104,11 @@ const LIGHT_STYLES = `
   .mantine-Modal-body .mantine-Text-root {
     color: #27272A !important;
   }
+  /* Table row hover — subtle, readable highlight that keeps the dark cell
+     text legible (defined here too so the hover is intentional in both modes). */
+  .mantine-Modal-body tbody tr:hover {
+    background: rgba(0, 0, 0, 0.03) !important;
+  }
   /* Suggestion buttons (default variant, no icon) */
   .mantine-Button-root[data-variant="default"]:not([data-with-left-section]) {
     background: #FFFFFF !important;
@@ -206,6 +211,13 @@ const DARK_STYLES = `
   .mantine-Modal-body td,
   .mantine-Modal-body th {
     border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  /* Table row hover — Kapa forces a light color scheme, so an un-themed
+     hovered row turns near-white and hides the light cell text (the first
+     column of the answer's tables becomes unreadable). Use a subtle dark
+     overlay so the existing light text stays legible on hover. */
+  .mantine-Modal-body tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
   }
   .mantine-Modal-body a {
     color: #7B79FF !important;
