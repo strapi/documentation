@@ -3454,6 +3454,11 @@
       "number": 29316,
       "reason": "Router: Internal admin UI bug fix for permission handling in Live Preview. Fixes a UX issue where users could see edit controls for fields they lack permission to update. No new features, configuration, or user-facing behavioral changes that require documentation.",
       "added": "2026-12-30"
+    },
+    {
+      "number": 29162,
+      "reason": "Triage: Internal optimization fixing ReDoS vulnerability; no API, config, or behavior changes",
+      "added": "2026-12-31"
     }
   ]
 }
