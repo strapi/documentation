@@ -153,6 +153,9 @@ const sidebars = {
           type: 'doc',
           label: 'Users & Permissions',
           id: 'cms/features/users-permissions',
+          customProps: {
+            updated: true
+          }
         },
 
       ],
@@ -250,20 +253,20 @@ const sidebars = {
               label: 'Endpoints',
             },
             'cms/api/rest/parameters',
-            'cms/api/rest/filters',
+            {
+              type: 'doc',
+              id: 'cms/api/rest/filters',
+              customProps: {
+                updated: true
+              }
+            },
             'cms/api/rest/locale',
             'cms/api/rest/status',
             'cms/api/rest/publication-filter',
             'cms/api/rest/populate-select',
             'cms/api/rest/relations',
             'cms/api/rest/sort-pagination',
-            {
-              type: 'doc',
-              id: 'cms/api/rest/upload',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/api/rest/upload',
             'cms/api/rest/interactive-query-builder',
             'cms/api/rest/guides/intro',
           ],
@@ -274,13 +277,7 @@ const sidebars = {
           id: 'cms/api/client',
         },
         'cms/api/openapi',
-        {
-          type: 'doc',
-          id: 'cms/api/graphql',
-          customProps: {
-            updated: true
-          }
-        },
+        'cms/api/graphql',
         {
           type: 'category',
           label: 'Document Service API',
@@ -434,13 +431,7 @@ const sidebars = {
           id: 'cms/customization', // TODO: rename to Introduction
           label: 'Introduction',
         },
-        {
-          type: 'doc',
-          id: 'cms/configurations/functions',
-          customProps: {
-            updated: true
-          }
-        },
+        'cms/configurations/functions',
         {
           // Backend customization
           type: 'category',
@@ -522,7 +513,13 @@ const sidebars = {
         'cms/error-handling',
         'cms/strapi-utils',
         'cms/templates',
-        'cms/testing',
+        {
+          type: 'doc',
+          id: 'cms/testing',
+          customProps: {
+            updated: true
+          }
+        },
       ],
     },
     { // TypeScript
@@ -546,9 +543,6 @@ const sidebars = {
           type: 'doc',
           id: 'cms/typescript/development',
           label: 'Development',
-          customProps: {
-            updated: true
-          }
         },
         {
           type: 'doc',
@@ -591,21 +585,9 @@ const sidebars = {
             'cms/plugins-development/admin-navigation-settings',
             'cms/plugins-development/main-nav-extensions',
             'cms/plugins-development/content-manager-apis',
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/admin-injection-zones',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/plugins-development/admin-injection-zones',
             'cms/plugins-development/admin-redux-store',
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/admin-hooks',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/plugins-development/admin-hooks',
             {
               type: 'doc',
               id: 'cms/plugins-development/list-extensions',
@@ -613,13 +595,7 @@ const sidebars = {
                 updated: true
               }
             },
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/admin-form-extensions',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/plugins-development/admin-form-extensions',
             'cms/plugins-development/admin-localization',
             {
               type: 'doc',
@@ -630,11 +606,14 @@ const sidebars = {
               type: 'doc',
               id: 'cms/plugins-development/admin-request-headers',
               label: 'Request headers',
+            },
+            {
+              type: 'doc',
+              id: 'cms/plugins-development/media-library-extensions',
               customProps: {
                 updated: true
               }
             },
-            'cms/plugins-development/media-library-extensions',
           ],
         },
         {
@@ -651,13 +630,7 @@ const sidebars = {
             'cms/plugins-development/server-policies-middlewares',
             'cms/plugins-development/server-getters-usage',
             'cms/plugins-development/extend-mcp-server',
-            {
-              type: 'doc',
-              id: 'cms/plugins-development/server-form-extensions',
-              customProps: {
-                updated: true
-              }
-            },
+            'cms/plugins-development/server-form-extensions',
           ],
         },
         {

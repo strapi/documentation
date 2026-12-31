@@ -29,7 +29,73 @@ New versions (minor or patch) are generally released weekly, on Wednesdays.
 
 
 
-_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.67.0](https://github.com/strapi/strapi/releases/tag/v5.67.0)._
+_Reminder: Version numbers on this page are for the Strapi Docs package. The latest Strapi CMS version is [5.68.0](https://github.com/strapi/strapi/releases/tag/v5.68.0)._
+
+## 7.12.0
+
+<br />
+### <Icon name='sparkle' /> New content
+
+<br />
+
+#### Repository
+- [Enable Christmas Mode](https://github.com/strapi/documentation/pull/3817)
+
+### <Icon name='pen-nib' /> Updated content
+
+<br />
+
+#### CMS
+- [Fix the testing guide harness so it doesn't use the development database](https://github.com/strapi/documentation/pull/3831)
+- [Fix the SQLite, SSL and env() database configuration examples](https://github.com/strapi/documentation/pull/3830)
+- [Fix policy examples that stop the server or never run](https://github.com/strapi/documentation/pull/3828)
+- [Fix the Users & Permissions reference for roles, users, and the JWT secret](https://github.com/strapi/documentation/pull/3827)
+- [Document the Media Library item badges API](https://github.com/strapi/documentation/pull/3824)
+- [Document the Release details column hook](https://github.com/strapi/documentation/pull/3823)
+
+### <Icon name='broom' /> Chore, fixes, typos, and other improvements
+
+<br />
+
+#### CMS
+- [Keep the assets folder when re-creating an import archive](https://github.com/strapi/documentation/pull/3829)
+- [Fix the Strapi type import in the TypeScript testing example](https://github.com/strapi/documentation/pull/3826)
+- [Document disabled review stages in the stage select](https://github.com/strapi/documentation/pull/3825)
+- [Fix Heroku deploy link to point to the community site](https://github.com/strapi/documentation/pull/3822)
+- [Document Media Library file form extensions](https://github.com/strapi/documentation/pull/3819)
+- [Explain how to republish an entry to include its draft relations](https://github.com/strapi/documentation/pull/3811)
+- [Document automatic non-interactive mode for coding agents](https://github.com/strapi/documentation/pull/3810)
+- [Add Node.js example for upload entry files](https://github.com/strapi/documentation/pull/3808)
+
+#### Repository
+- [Keep answer table rows readable on hover in AI popup](https://github.com/strapi/documentation/pull/3832)
+- [[test] Add blank line at end of CONTRIBUTING.md](https://github.com/strapi/documentation/pull/3816)
+- [Modify absence notice settings and messages](https://github.com/strapi/documentation/pull/3815)
+
+***
+This release was made possible thanks to the following contributors. Thank you! 🫶
+<div>
+<a href="https://github.com/Chickenboi1188" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/88686941?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="Chickenboi1188"/>
+</a>
+<a href="https://github.com/Lucastrombini567" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/97818604?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="Lucastrombini567"/>
+</a>
+<a href="https://github.com/nilesh271080-hash" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/238213237?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="nilesh271080-hash"/>
+</a>
+<a href="https://github.com/pwizla" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/4233866?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="pwizla"/>
+</a>
+<a href="https://github.com/wenayy" target="_blank">
+    <img className="no-zoom" src="https://avatars.githubusercontent.com/u/178035525?v=4" width="40" height="40" style={{borderRadius: '50%'}} alt="wenayy"/>
+</a>
+</div>
+<br/>
+<br/>
+
+
+
 
 ## 7.11.0
 
