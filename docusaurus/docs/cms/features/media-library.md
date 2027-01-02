@@ -88,7 +88,7 @@ Both settings still apply to the media field of the <Icon name="feather" /> Cont
     | Setting name              | Instructions                                                              |
     | ------------------------- | ------------------------------------------------------------------------- |
     | Entries per page          | Use the dropdown to define the number of assets displayed by default per page. |
-    | Default sort order        | Use the dropdown to define the default order in which assets are displayed. This can be overriden when sorting assets in the Media Library. |
+    | Default sort order        | Use the dropdown to define the default order in which assets are displayed. This can be overridden when sorting assets in the Media Library. |
 
 :::note
 Both settings are used as the defaults in the Content Manager's media upload modal. These settings are global across the entire Strapi project for all users.
